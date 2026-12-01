@@ -910,12 +910,38 @@ body { background: var(--cream); color: #2c2c2a; }
   .rt-go { min-width: 92px; padding: 12px 10px; }
 }
 
+/* ---- 目次のページ（2026-12-01）：ログインしたら最初に出る。上の目次バーは隠す ---- */
+.top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
+.top-tab-menu { font-size: 13px; }
+body.on-menu .top-nav { display: none; }
+.menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
+.menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
+.menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
+.menu-who { text-align: center; margin: 0 0 6px; color: var(--ink-2); font-size: 14px; min-height: 1em; }
+.menu-lead { text-align: center; margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.menu-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+  margin: 0 0 12px; padding: 18px 20px; box-sizing: border-box; cursor: pointer; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-left: 10px solid var(--mc); border-radius: 16px;
+}
+.menu-card:hover, .menu-card:focus-visible { filter: brightness(.97); outline: 2px solid var(--mc); }
+.mc-name { font-size: 20px; font-weight: bold; color: var(--mc); }
+.mc-desc { font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .top-tab-menu { font-size: 12px; }
+}
+
+/* ---- 単語帳（2026-12-01。tango.js の画面）：英検のタブは8つ ---- */
+.tabs.tabs-8 { grid-template-columns: repeat(8, 1fr); }
+.tab[data-tab="tango"]::before { content: "📖"; }
+
 </style>
 </head>
 <body>
 
 <!-- ============ 目次（いつも画面の上に出る） ============ -->
 <nav id="top-nav" class="top-nav" role="tablist" aria-label="目次">
+  <button class="top-tab top-tab-menu" data-app="menu" role="tab" title="目次のページへ">目次</button>
   <button class="top-tab is-active" data-app="eiken"  role="tab">英検対策</button>
   <button class="top-tab"           data-app="bunpo"  role="tab">英文法対策</button>
   <button class="top-tab"           data-app="kyotsu" role="tab">共通テスト単語</button>
@@ -945,6 +971,12 @@ body { background: var(--cream); color: #2c2c2a; }
         この端末で初めての人は、そのまま新しく登録されます（パスワードは自分で決めます）。
       </p>
 
+      <!-- 制作者ログイン（2026-12-01）：学年・組・番号・氏名を隠してパスワードだけにする -->
+      <p id="setup-creator-note" class="notice hidden">
+        <strong>制作者としてログイン</strong>します。パスワードだけ入れてください。<br>
+        記録はこの端末と保管先に残り、ほかの端末でも同じパスワードで引き継げます。結果は先生へ自動送信せず、順位にも入りません。
+      </p>
+      <div id="setup-student">
       <div class="field-row">
         <label class="field">
           <span>学年 <em class="req">必須</em></span>
@@ -965,6 +997,7 @@ body { background: var(--cream); color: #2c2c2a; }
           <span>氏名 <em class="req">必須</em></span>
           <input type="text" id="setup-name" autocomplete="off" placeholder="例：宮崎 太郎">
         </label>
+      </div>
       </div>
 
       <label class="field">
@@ -994,6 +1027,9 @@ body { background: var(--cream); color: #2c2c2a; }
       <button id="btn-setup-save" class="primary-btn wide">ログイン</button>
       <p class="hint" style="text-align:center">
         <button id="btn-forgot" class="link-btn">パスワードを忘れた</button>
+      </p>
+      <p class="hint" style="text-align:center">
+        <button id="btn-creator" class="link-btn">制作者の方はこちら（パスワードだけでログイン）</button>
       </p>
 
       <!-- パスワードの再設定（先生からもらう4けたのコードで、新しいパスワードを決め直す） -->
@@ -1028,9 +1064,10 @@ body { background: var(--cream); color: #2c2c2a; }
     <div id="today-strip" class="today-strip"></div>
     <p id="sync-note" class="hint hidden"></p>
 
-    <nav class="tabs tabs-7" role="tablist">
+    <nav class="tabs tabs-7 tabs-8" role="tablist">
       <button class="tab is-active" data-tab="start"  role="tab">出題</button>
       <button class="tab"           data-tab="word"   role="tab">単語</button>
+      <button class="tab"           data-tab="tango"  role="tab">単語帳</button>
       <button class="tab"           data-tab="essay"  role="tab">英作文</button>
       <button class="tab"           data-tab="speak"  role="tab">面接</button>
       <button class="tab"           data-tab="rating" role="tab">レート戦</button>
@@ -1056,6 +1093,14 @@ body { background: var(--cream); color: #2c2c2a; }
       </p>
       <div id="word-switch"></div>
       <div id="list-word" class="menu-list"></div>
+    </div>
+
+    <div id="tab-tango" class="tab-panel hidden">
+      <p class="lead">
+        単語を1語ずつカードで見て、<strong>「覚えた」「まだ」</strong>を押していきます。<br>
+        「まだの語」を選ぶと、覚えていない語だけで復習できます。同じ単語は、ほかの級でも同じ印になります。
+      </p>
+      <div id="tango-host"></div>
     </div>
 
     <div id="tab-essay" class="tab-panel hidden">
@@ -1474,6 +1519,27 @@ body { background: var(--cream); color: #2c2c2a; }
       <button id="btn-goal-save"  class="primary-btn">保存</button>
       <button id="btn-goal-close" class="ghost-btn">閉じる</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ 目次のページ（ログインしたら最初に出る。2026-12-01） ============ -->
+<div id="app-menu" class="menu-page hidden">
+  <div class="menu-wrap">
+    <h1 class="menu-title">英語マスター</h1>
+    <p class="menu-who" id="menu-who"></p>
+    <p class="menu-lead">学習するものを選んでください。各ページの左上の「目次」で、いつでもここへ戻れます。</p>
+    <button class="menu-card" data-app="eiken" style="--mc:#534AB7">
+      <span class="mc-name">英検対策</span><span class="mc-desc">第1問・単語・英作文・面接・レート戦</span>
+    </button>
+    <button class="menu-card" data-app="bunpo" style="--mc:#0F6E56">
+      <span class="mc-name">英文法対策</span><span class="mc-desc">12の文法項目のテスト・練習・大学入試</span>
+    </button>
+    <button class="menu-card" data-app="kyotsu" style="--mc:#993C1D">
+      <span class="mc-name">共通テスト単語</span><span class="mc-desc">基礎・標準・ハイレベルの単語</span>
+    </button>
+    <button class="menu-card" data-app="chugaku" style="--mc:#185FA5">
+      <span class="mc-name">中学必修単語</span><span class="mc-desc">中学で習う単語の総まとめ</span>
+    </button>
   </div>
 </div>
 
@@ -2187,6 +2253,31 @@ body { background: var(--cream); color: #2c2c2a; }
   .rt-num { font-size: 38px; }
   .rt-go { min-width: 92px; padding: 12px 10px; }
 }
+
+/* ---- 目次のページ（2026-12-01）：ログインしたら最初に出る。上の目次バーは隠す ---- */
+.top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
+.top-tab-menu { font-size: 13px; }
+body.on-menu .top-nav { display: none; }
+.menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
+.menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
+.menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
+.menu-who { text-align: center; margin: 0 0 6px; color: var(--ink-2); font-size: 14px; min-height: 1em; }
+.menu-lead { text-align: center; margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.menu-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+  margin: 0 0 12px; padding: 18px 20px; box-sizing: border-box; cursor: pointer; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-left: 10px solid var(--mc); border-radius: 16px;
+}
+.menu-card:hover, .menu-card:focus-visible { filter: brightness(.97); outline: 2px solid var(--mc); }
+.mc-name { font-size: 20px; font-weight: bold; color: var(--mc); }
+.mc-desc { font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .top-tab-menu { font-size: 12px; }
+}
+
+/* ---- 単語帳（2026-12-01。tango.js の画面）：英検のタブは8つ ---- */
+.tabs.tabs-8 { grid-template-columns: repeat(8, 1fr); }
+.tab[data-tab="tango"]::before { content: "📖"; }
 
 :root { --ac: #0F6E56; --ac-dark: #085041; --ac-soft: #E1F5EE; }
 </style>
@@ -6688,6 +6779,10 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
   .result-actions .ghost-btn { flex: 1 1 100%; }
 }
 
+/* 単語帳を足してタブが5つ（英語マスターの中でレート戦も出ると6つ）。2026-12-01 */
+.tabs.tabs-5 { grid-template-columns: repeat(5, 1fr); }
+.tabs.tabs-6 { grid-template-columns: repeat(6, 1fr); }
+
 </style>
 <style>
 /* ============================================================
@@ -6891,6 +6986,31 @@ body { background: var(--cream); color: #2c2c2a; }
   .rt-go { min-width: 92px; padding: 12px 10px; }
 }
 
+/* ---- 目次のページ（2026-12-01）：ログインしたら最初に出る。上の目次バーは隠す ---- */
+.top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
+.top-tab-menu { font-size: 13px; }
+body.on-menu .top-nav { display: none; }
+.menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
+.menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
+.menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
+.menu-who { text-align: center; margin: 0 0 6px; color: var(--ink-2); font-size: 14px; min-height: 1em; }
+.menu-lead { text-align: center; margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.menu-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+  margin: 0 0 12px; padding: 18px 20px; box-sizing: border-box; cursor: pointer; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-left: 10px solid var(--mc); border-radius: 16px;
+}
+.menu-card:hover, .menu-card:focus-visible { filter: brightness(.97); outline: 2px solid var(--mc); }
+.mc-name { font-size: 20px; font-weight: bold; color: var(--mc); }
+.mc-desc { font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .top-tab-menu { font-size: 12px; }
+}
+
+/* ---- 単語帳（2026-12-01。tango.js の画面）：英検のタブは8つ ---- */
+.tabs.tabs-8 { grid-template-columns: repeat(8, 1fr); }
+.tab[data-tab="tango"]::before { content: "📖"; }
+
 :root { --ac: #993C1D; --ac-dark: #712B13; --ac-soft: #FAECE7; }
 </style>
 </head>
@@ -6943,10 +7063,11 @@ body { background: var(--cream); color: #2c2c2a; }
   <section id="screen-home" class="screen hidden">
     <p id="words-notice" class="words-notice hidden"></p>
 
-    <nav class="tabs" role="tablist">
+    <nav class="tabs tabs-5" role="tablist">
       <button class="tab is-active" data-tab="test"     role="tab">テスト</button>
       <button class="tab"           data-tab="pretest"  role="tab">プレテスト</button>
       <button class="tab"           data-tab="practice" role="tab">練習</button>
+      <button class="tab"           data-tab="tango"    role="tab">単語帳</button>
       <button class="tab hidden"    data-tab="rating"   role="tab" id="tab-btn-rating">レート戦</button>
       <button class="tab"           data-tab="record"   role="tab">学習記録</button>
     </nav>
@@ -6994,6 +7115,15 @@ body { background: var(--cream); color: #2c2c2a; }
       <p id="style-note" class="hint style-note"></p>
 
       <div id="list-practice" class="menu-list"></div>
+    </div>
+
+    <\!-- 単語帳（2026-12-01。英語マスターの tango.js） -->
+    <div id="tab-tango" class="tab-panel hidden">
+      <p class="lead">
+        単語を1語ずつカードで見て、<strong>「覚えた」「まだ」</strong>を押していきます。<br>
+        「まだの語」を選ぶと、覚えていない語だけで復習できます。
+      </p>
+      <div id="tango-host"></div>
     </div>
 
     <\!-- レーティング戦（英語マスターの中でだけ出す。単体版ではタブごと隠れたまま） -->
@@ -8298,6 +8428,256 @@ var WORDS = [
 
   root.EMRating = R;
 })(window);
+
+<\/script>
+<\!-- 単語帳の共通部品（英検1問対策アプリの tango.js） -->
+<script>
+/* ============================================================
+   tango.js -- 単語帳（2026-12-01）
+   英語マスターの「英検の単語」「共通テスト単語」「中学必修単語」で共通に使う部品。
+   ・記録は各アプリの record.tango に { 英単語: 数 }。数は分（1970年から）で、＋＝覚えた、−＝まだ。
+     押していない語は「まだ」と同じに扱う。端末間で合わせるときは語ごとに新しい方（EMTango.merge）。
+   ・画面：区分を選ぶ → 覚えた数 → 「まだの語」「すべての語」「覚えた語」から語数を選んでカードを始める。
+     カードは英語 → 「意味を見る」で意味・例文 → 「覚えた」「まだ」を押すと次へ。
+   ・一覧（たたんである）で、語ごとの覚えた／まだが見られ、押すと切り替わる。
+   ・画像は付けない（先生の判断で後回し。2026-12-01）。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CSS =
+    '.tg-groups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}' +
+    '.tg-gbtn{flex:1 1 auto;min-width:64px;padding:10px 8px;border:2px solid #ddd;border-radius:12px;background:#fff;font-weight:bold;cursor:pointer;color:inherit;font-size:14px}' +
+    '.tg-gbtn.is-on{background:var(--ac,#534AB7);border-color:var(--ac,#534AB7);color:#fff}' +
+    '.tg-sum{background:#fff;border:2px solid #eee;border-radius:16px;padding:14px 16px;margin:0 0 12px}' +
+    '.tg-sum-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}' +
+    '.tg-sum-line b{font-size:22px;color:var(--ac,#534AB7)}' +
+    '.tg-bar{height:10px;border-radius:999px;background:#eee;margin-top:8px;overflow:hidden}' +
+    '.tg-bar span{display:block;height:100%;background:var(--ac,#534AB7)}' +
+    '.tg-row{background:#fff;border:2px solid #eee;border-radius:16px;padding:12px 16px;margin:0 0 10px}' +
+    '.tg-row-h{font-weight:bold;margin:0 0 8px}' +
+    '.tg-row-h small{font-weight:normal;color:#777;margin-left:6px}' +
+    '.tg-btns{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.tg-btn{padding:10px 14px;border:0;border-radius:12px;background:var(--ac-soft,#EEEDFE);color:var(--ac-dark,#3C3489);font-weight:bold;cursor:pointer;font-size:14px}' +
+    '.tg-btn:disabled{opacity:.45;cursor:default}' +
+    '.tg-none{color:#888;font-size:13px;margin:0}' +
+    '.tg-list{background:#fff;border:2px solid #eee;border-radius:16px;padding:10px 16px;margin:0 0 10px}' +
+    '.tg-list summary{cursor:pointer;font-weight:bold;padding:4px 0}' +
+    '.tg-li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f0f0f0;font-size:14px}' +
+    '.tg-li-en{font-weight:bold;min-width:30%}' +
+    '.tg-li-ja{flex:1;color:#555}' +
+    '.tg-mark{flex:none;border:2px solid #ccc;border-radius:999px;background:#fff;padding:4px 10px;font-size:12.5px;font-weight:bold;cursor:pointer;color:#777}' +
+    '.tg-mark.is-yes{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32}' +
+    '.tg-card{background:#fff;border:2px solid #eee;border-radius:20px;padding:16px;margin:0 0 12px}' +
+    '.tg-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#777;margin-bottom:6px}' +
+    '.tg-quit{border:2px solid #ddd;background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer;font-size:13px;color:inherit}' +
+    '.tg-front{text-align:center;padding:22px 0 14px}' +
+    '.tg-en{font-size:32px;font-weight:bold;word-break:break-word}' +
+    '.tg-pos{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:999px;background:#f2f2f2;color:#666}' +
+    '.tg-say{margin-left:8px;border:0;background:none;font-size:22px;cursor:pointer;vertical-align:middle}' +
+    '.tg-state{font-size:12px;color:#2e7d32;margin-top:4px;min-height:1em}' +
+    '.tg-back{border-top:2px dashed #eee;padding:12px 4px 4px;font-size:15px;line-height:1.6}' +
+    '.tg-ja{font-size:20px;font-weight:bold;text-align:center;margin-bottom:8px}' +
+    '.tg-ex{color:#333}.tg-exj{color:#777;font-size:13.5px}.tg-note{color:#777;font-size:13px;margin-top:6px}' +
+    '.tg-show{display:block;width:100%;padding:14px;border:2px dashed var(--ac,#534AB7);border-radius:14px;background:#fff;color:var(--ac,#534AB7);font-weight:bold;font-size:16px;cursor:pointer;margin:6px 0 12px}' +
+    '.tg-judge{display:flex;gap:10px}' +
+    '.tg-judge button{flex:1;padding:16px 8px;border:0;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}' +
+    '.tg-no{background:#fdecea;color:#b71c1c}.tg-yes{background:#e8f5e9;color:#1b5e20}' +
+    '.tg-done{text-align:center;padding:10px 0}.tg-done p{margin:6px 0}' +
+    '.tg-hidden{display:none!important}';
+
+  function nowMin() { return Math.floor(Date.now() / 60000); }
+
+  /** 2つの記録の tango を語ごとに新しい方で合わせる */
+  function merge(a, b) {
+    var out = {};
+    [a, b].forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      for (var k in m) {
+        if (!m.hasOwnProperty(k)) continue;
+        var v = +m[k];
+        if (!v || !isFinite(v)) continue;
+        if (!out[k] || Math.abs(v) > Math.abs(out[k])) out[k] = v;
+      }
+    });
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function injectCss(doc) {
+    if (doc.getElementById('tg-css')) return;
+    var st = doc.createElement('style');
+    st.id = 'tg-css';
+    st.textContent = CSS;
+    doc.head.appendChild(st);
+  }
+
+  /**
+   * host に単語帳を出す。
+   * o.groups()  … [{ name: '準2級', words: [{ k, en, ja, pos, ex, exj, note }] }]（開くたびに呼ぶ）
+   * o.marks()   … 記録の tango（無ければ作って返す）
+   * o.save()    … 記録を保存する
+   * o.speak(en) … 発音（省略可）
+   */
+  function mount(host, o) {
+    injectCss(host.ownerDocument);
+    var gname = '', sess = null, listOpen = false;
+
+    function isYes(k) { return +(o.marks()[k] || 0) > 0; }
+    function setMark(k, yes) {
+      o.marks()[k] = (yes ? 1 : -1) * nowMin();
+      o.save();
+    }
+    function curGroup() {
+      var gs = o.groups().filter(function (g) { return g.words && g.words.length; });
+      var g = null;
+      gs.forEach(function (x) { if (x.name === gname) g = x; });
+      if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
+      return { list: gs, g: g };
+    }
+
+    function render() {
+      if (sess) { renderCard(); return; }
+      var c = curGroup(), g = c.g, words = g.words;
+      if (!words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
+      var yes = words.filter(function (w) { return isYes(w.k); }), not = words.filter(function (w) { return !isYes(w.k); });
+      var pct = Math.round(yes.length / words.length * 100);
+      var h = '';
+      if (c.list.length > 1) {
+        h += '<div class="tg-groups">' + c.list.map(function (x) {
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + esc(g.name) + '　覚えた語</span>' +
+           '<span><b>' + yes.length + '</b> / ' + words.length + '語（' + pct + '%）</span></div>' +
+           '<div class="tg-bar"><span style="width:' + pct + '%"></span></div></div>';
+      [['not', 'まだの語', not, '「まだ」を押した語と、まだ見ていない語'],
+       ['all', 'すべての語', words, ''],
+       ['yes', '覚えた語', yes, '見直し用']].forEach(function (r) {
+        h += '<div class="tg-row"><p class="tg-row-h">' + r[1] + '（' + r[2].length + '語）' + (r[3] ? '<small>' + r[3] + '</small>' : '') + '</p>';
+        if (!r[2].length) {
+          h += '<p class="tg-none">' + (r[0] === 'not' ? '🎉 この区分はすべて「覚えた」です。' : 'まだありません。') + '</p></div>';
+          return;
+        }
+        var sizes = [20, 50].filter(function (n) { return n < r[2].length; });
+        h += '<div class="tg-btns">' + sizes.map(function (n) {
+          return '<button class="tg-btn" data-src="' + r[0] + '" data-n="' + n + '">' + n + '語</button>';
+        }).join('') + '<button class="tg-btn" data-src="' + r[0] + '" data-n="0">すべて（' + r[2].length + '語）</button></div></div>';
+      });
+      h += '<details class="tg-list"' + (listOpen ? ' open' : '') + '><summary>一覧を見る（押すと「覚えた／まだ」が切り替わります）</summary>' +
+           words.map(function (w) {
+             var y = isYes(w.k);
+             return '<div class="tg-li"><span class="tg-li-en">' + esc(w.en) + '</span><span class="tg-li-ja">' + esc(w.ja) + '</span>' +
+                    '<button class="tg-mark' + (y ? ' is-yes' : '') + '" data-k="' + esc(w.k) + '">' + (y ? '✓ 覚えた' : 'まだ') + '</button></div>';
+           }).join('') + '</details>';
+      host.innerHTML = h;
+
+      each('.tg-gbtn', function (b) { b.onclick = function () { gname = b.getAttribute('data-g'); listOpen = false; render(); }; });
+      each('.tg-btn', function (b) {
+        b.onclick = function () {
+          var src = b.getAttribute('data-src'), n = +b.getAttribute('data-n');
+          var pool = src === 'not' ? not : src === 'yes' ? yes : words;
+          var list = shuffle(pool);
+          if (n) list = list.slice(0, n);
+          start(list);
+        };
+      });
+      var det = host.querySelector('.tg-list');
+      det.ontoggle = function () { listOpen = det.open; };
+      each('.tg-mark', function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-k'), y = !isYes(k);
+          setMark(k, y);
+          var sy = window.scrollY;
+          render();
+          window.scrollTo(0, sy);
+        };
+      });
+    }
+
+    function each(sel, f) { var a = host.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
+
+    function start(list) {
+      if (!list.length) return;
+      sess = { list: list, i: 0, yes: [], no: [], shown: false };
+      renderCard();
+      try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
+    }
+
+    function renderCard() {
+      var s = sess;
+      if (s.i >= s.list.length) { renderDone(); return; }
+      var w = s.list[s.i], y = isYes(w.k);
+      host.innerHTML =
+        '<div class="tg-card">' +
+          '<div class="tg-top"><span>' + esc(gname) + '　' + (s.i + 1) + ' / ' + s.list.length + '</span>' +
+            '<button class="tg-quit">やめる</button></div>' +
+          '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
+            (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
+            (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
+            '<div class="tg-state">' + (y ? '前に「覚えた」にした語' : '') + '</div></div>' +
+          '<div class="tg-back' + (s.shown ? '' : ' tg-hidden') + '">' +
+            '<div class="tg-ja">' + esc(w.ja) + '</div>' +
+            (w.ex ? '<div class="tg-ex">' + esc(w.ex) + '</div>' : '') +
+            (w.exj ? '<div class="tg-exj">' + esc(w.exj) + '</div>' : '') +
+            (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
+          '</div>' +
+          '<button class="tg-show' + (s.shown ? ' tg-hidden' : '') + '">意味を見る</button>' +
+          '<div class="tg-judge"><button class="tg-no">まだ</button><button class="tg-yes">覚えた ✓</button></div>' +
+        '</div>';
+      host.querySelector('.tg-quit').onclick = function () { sess = null; render(); };
+      host.querySelector('.tg-show').onclick = function () { s.shown = true; renderCard(); };
+      var say = host.querySelector('.tg-say');
+      if (say) say.onclick = function () { o.speak(w.en); };
+      host.querySelector('.tg-no').onclick = function () { judge(false); };
+      host.querySelector('.tg-yes').onclick = function () { judge(true); };
+    }
+
+    function judge(yes) {
+      var s = sess, w = s.list[s.i];
+      setMark(w.k, yes);
+      (yes ? s.yes : s.no).push(w);
+      s.i++;
+      s.shown = false;
+      renderCard();
+    }
+
+    function renderDone() {
+      var s = sess;
+      host.innerHTML =
+        '<div class="tg-card tg-done">' +
+          '<p style="font-size:20px;font-weight:bold">おつかれさまでした</p>' +
+          '<p>覚えた <b>' + s.yes.length + '</b> 語 ・ まだ <b>' + s.no.length + '</b> 語</p>' +
+          '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
+            (s.no.length ? '<button class="tg-btn tg-again">「まだ」の語をもう一度（' + s.no.length + '語）</button>' : '') +
+            '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
+          '</div>' +
+        '</div>';
+      var ag = host.querySelector('.tg-again');
+      if (ag) ag.onclick = function () { start(shuffle(s.no)); };
+      host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
+    }
+
+    render();
+    return {
+      /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
+      refresh: function () { render(); },
+      /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
+      reset: function () { sess = null; gname = ''; listOpen = false; }
+    };
+  }
+
+  window.EMTango = { merge: merge, mount: mount };
+})();
 
 <\/script>
 <script>
@@ -10140,9 +10520,34 @@ var WORDS = [
     rtTimer = EMRating.timer(document);
     rtRanker = EMRating.ranker('v4q', rtParent, function () { return record; });
     $('tab-btn-rating').classList.remove('hidden');
-    $('tab-btn-rating').parentNode.classList.add('tabs-5');
+    $('tab-btn-rating').parentNode.classList.remove('tabs-5');   // 単語帳を足したので、レート戦を出すと6つ（2026-12-01）
+    $('tab-btn-rating').parentNode.classList.add('tabs-6');
     $('btn-rt-back').onclick = rtBackToTab;
     if (rtSettle()) rtNote('前回の途中だったレーティング戦を、残りを不正解として締めました。');
+  }
+
+  /* ---- 単語帳（2026-12-01。英語マスターの tango.js。印は record.tango に入り、記録と一緒に端末間でそろう） ---- */
+  var tangoUi = null;
+  function renderTango() {
+    var host = $('tango-host');
+    if (!window.EMTango) { host.textContent = '単語帳の部品が読み込めませんでした。'; return; }
+    if (tangoUi) { tangoUi.refresh(); return; }
+    tangoUi = EMTango.mount(host, {
+      groups: function () {
+        var names = [], by = {};
+        wordList.forEach(function (w) {
+          if (!w || !w.q || !w.a) return;
+          if (!by[w.u]) { by[w.u] = []; names.push(w.u); }
+          by[w.u].push({ k: w.q, en: w.q, ja: w.a, pos: w.p || '', ex: w.x || '', exj: w.xj || '', note: w.e || '' });
+        });
+        return names.map(function (n) { return { name: n, words: by[n] }; });
+      },
+      marks: function () {
+        if (!record.tango || typeof record.tango !== 'object') record.tango = {};
+        return record.tango;
+      },
+      save: saveRecord
+    });
   }
 
   /* ---------------------------------------------------------
@@ -10159,11 +10564,12 @@ var WORDS = [
         tab.onclick = function () {
           for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('is-active');
           tab.classList.add('is-active');
-          ['test', 'pretest', 'practice', 'rating', 'record'].forEach(function (name) {
+          ['test', 'pretest', 'practice', 'tango', 'rating', 'record'].forEach(function (name) {
             $('tab-' + name).classList.toggle('hidden', name !== tab.dataset.tab);
           });
           if (tab.dataset.tab === 'record') renderRecord();
           if (tab.dataset.tab === 'rating') renderRating();
+          if (tab.dataset.tab === 'tango') renderTango();
         };
       })(tabs[i]);
     }
@@ -10934,6 +11340,10 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
   .result-actions .ghost-btn { flex: 1 1 100%; }
 }
 
+/* 単語帳を足してタブが5つ（英語マスターの中でレート戦も出ると6つ）。2026-12-01 */
+.tabs.tabs-5 { grid-template-columns: repeat(5, 1fr); }
+.tabs.tabs-6 { grid-template-columns: repeat(6, 1fr); }
+
 </style>
 <style>
 /* ============================================================
@@ -11137,6 +11547,31 @@ body { background: var(--cream); color: #2c2c2a; }
   .rt-go { min-width: 92px; padding: 12px 10px; }
 }
 
+/* ---- 目次のページ（2026-12-01）：ログインしたら最初に出る。上の目次バーは隠す ---- */
+.top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
+.top-tab-menu { font-size: 13px; }
+body.on-menu .top-nav { display: none; }
+.menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
+.menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
+.menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
+.menu-who { text-align: center; margin: 0 0 6px; color: var(--ink-2); font-size: 14px; min-height: 1em; }
+.menu-lead { text-align: center; margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.menu-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+  margin: 0 0 12px; padding: 18px 20px; box-sizing: border-box; cursor: pointer; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-left: 10px solid var(--mc); border-radius: 16px;
+}
+.menu-card:hover, .menu-card:focus-visible { filter: brightness(.97); outline: 2px solid var(--mc); }
+.mc-name { font-size: 20px; font-weight: bold; color: var(--mc); }
+.mc-desc { font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .top-tab-menu { font-size: 12px; }
+}
+
+/* ---- 単語帳（2026-12-01。tango.js の画面）：英検のタブは8つ ---- */
+.tabs.tabs-8 { grid-template-columns: repeat(8, 1fr); }
+.tab[data-tab="tango"]::before { content: "📖"; }
+
 :root { --ac: #185FA5; --ac-dark: #0C447C; --ac-soft: #E6F1FB; }
 </style>
 </head>
@@ -11189,10 +11624,11 @@ body { background: var(--cream); color: #2c2c2a; }
   <section id="screen-home" class="screen hidden">
     <p id="words-notice" class="words-notice hidden"></p>
 
-    <nav class="tabs" role="tablist">
+    <nav class="tabs tabs-5" role="tablist">
       <button class="tab is-active" data-tab="test"     role="tab">テスト</button>
       <button class="tab"           data-tab="pretest"  role="tab">プレテスト</button>
       <button class="tab"           data-tab="practice" role="tab">練習</button>
+      <button class="tab"           data-tab="tango"    role="tab">単語帳</button>
       <button class="tab hidden"    data-tab="rating"   role="tab" id="tab-btn-rating">レート戦</button>
       <button class="tab"           data-tab="record"   role="tab">学習記録</button>
     </nav>
@@ -11240,6 +11676,15 @@ body { background: var(--cream); color: #2c2c2a; }
       <p id="style-note" class="hint style-note"></p>
 
       <div id="list-practice" class="menu-list"></div>
+    </div>
+
+    <\!-- 単語帳（2026-12-01。英語マスターの tango.js） -->
+    <div id="tab-tango" class="tab-panel hidden">
+      <p class="lead">
+        単語を1語ずつカードで見て、<strong>「覚えた」「まだ」</strong>を押していきます。<br>
+        「まだの語」を選ぶと、覚えていない語だけで復習できます。
+      </p>
+      <div id="tango-host"></div>
     </div>
 
     <\!-- レーティング戦（英語マスターの中でだけ出す。単体版ではタブごと隠れたまま） -->
@@ -12158,6 +12603,256 @@ var WORDS = [
 
 <\/script>
 <\!-- 中学必修単語はレーティング戦を出さないので rating.js は読み込まない -->
+<\!-- 単語帳の共通部品（英検1問対策アプリの tango.js） -->
+<script>
+/* ============================================================
+   tango.js -- 単語帳（2026-12-01）
+   英語マスターの「英検の単語」「共通テスト単語」「中学必修単語」で共通に使う部品。
+   ・記録は各アプリの record.tango に { 英単語: 数 }。数は分（1970年から）で、＋＝覚えた、−＝まだ。
+     押していない語は「まだ」と同じに扱う。端末間で合わせるときは語ごとに新しい方（EMTango.merge）。
+   ・画面：区分を選ぶ → 覚えた数 → 「まだの語」「すべての語」「覚えた語」から語数を選んでカードを始める。
+     カードは英語 → 「意味を見る」で意味・例文 → 「覚えた」「まだ」を押すと次へ。
+   ・一覧（たたんである）で、語ごとの覚えた／まだが見られ、押すと切り替わる。
+   ・画像は付けない（先生の判断で後回し。2026-12-01）。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CSS =
+    '.tg-groups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}' +
+    '.tg-gbtn{flex:1 1 auto;min-width:64px;padding:10px 8px;border:2px solid #ddd;border-radius:12px;background:#fff;font-weight:bold;cursor:pointer;color:inherit;font-size:14px}' +
+    '.tg-gbtn.is-on{background:var(--ac,#534AB7);border-color:var(--ac,#534AB7);color:#fff}' +
+    '.tg-sum{background:#fff;border:2px solid #eee;border-radius:16px;padding:14px 16px;margin:0 0 12px}' +
+    '.tg-sum-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}' +
+    '.tg-sum-line b{font-size:22px;color:var(--ac,#534AB7)}' +
+    '.tg-bar{height:10px;border-radius:999px;background:#eee;margin-top:8px;overflow:hidden}' +
+    '.tg-bar span{display:block;height:100%;background:var(--ac,#534AB7)}' +
+    '.tg-row{background:#fff;border:2px solid #eee;border-radius:16px;padding:12px 16px;margin:0 0 10px}' +
+    '.tg-row-h{font-weight:bold;margin:0 0 8px}' +
+    '.tg-row-h small{font-weight:normal;color:#777;margin-left:6px}' +
+    '.tg-btns{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.tg-btn{padding:10px 14px;border:0;border-radius:12px;background:var(--ac-soft,#EEEDFE);color:var(--ac-dark,#3C3489);font-weight:bold;cursor:pointer;font-size:14px}' +
+    '.tg-btn:disabled{opacity:.45;cursor:default}' +
+    '.tg-none{color:#888;font-size:13px;margin:0}' +
+    '.tg-list{background:#fff;border:2px solid #eee;border-radius:16px;padding:10px 16px;margin:0 0 10px}' +
+    '.tg-list summary{cursor:pointer;font-weight:bold;padding:4px 0}' +
+    '.tg-li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f0f0f0;font-size:14px}' +
+    '.tg-li-en{font-weight:bold;min-width:30%}' +
+    '.tg-li-ja{flex:1;color:#555}' +
+    '.tg-mark{flex:none;border:2px solid #ccc;border-radius:999px;background:#fff;padding:4px 10px;font-size:12.5px;font-weight:bold;cursor:pointer;color:#777}' +
+    '.tg-mark.is-yes{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32}' +
+    '.tg-card{background:#fff;border:2px solid #eee;border-radius:20px;padding:16px;margin:0 0 12px}' +
+    '.tg-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#777;margin-bottom:6px}' +
+    '.tg-quit{border:2px solid #ddd;background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer;font-size:13px;color:inherit}' +
+    '.tg-front{text-align:center;padding:22px 0 14px}' +
+    '.tg-en{font-size:32px;font-weight:bold;word-break:break-word}' +
+    '.tg-pos{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:999px;background:#f2f2f2;color:#666}' +
+    '.tg-say{margin-left:8px;border:0;background:none;font-size:22px;cursor:pointer;vertical-align:middle}' +
+    '.tg-state{font-size:12px;color:#2e7d32;margin-top:4px;min-height:1em}' +
+    '.tg-back{border-top:2px dashed #eee;padding:12px 4px 4px;font-size:15px;line-height:1.6}' +
+    '.tg-ja{font-size:20px;font-weight:bold;text-align:center;margin-bottom:8px}' +
+    '.tg-ex{color:#333}.tg-exj{color:#777;font-size:13.5px}.tg-note{color:#777;font-size:13px;margin-top:6px}' +
+    '.tg-show{display:block;width:100%;padding:14px;border:2px dashed var(--ac,#534AB7);border-radius:14px;background:#fff;color:var(--ac,#534AB7);font-weight:bold;font-size:16px;cursor:pointer;margin:6px 0 12px}' +
+    '.tg-judge{display:flex;gap:10px}' +
+    '.tg-judge button{flex:1;padding:16px 8px;border:0;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}' +
+    '.tg-no{background:#fdecea;color:#b71c1c}.tg-yes{background:#e8f5e9;color:#1b5e20}' +
+    '.tg-done{text-align:center;padding:10px 0}.tg-done p{margin:6px 0}' +
+    '.tg-hidden{display:none!important}';
+
+  function nowMin() { return Math.floor(Date.now() / 60000); }
+
+  /** 2つの記録の tango を語ごとに新しい方で合わせる */
+  function merge(a, b) {
+    var out = {};
+    [a, b].forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      for (var k in m) {
+        if (!m.hasOwnProperty(k)) continue;
+        var v = +m[k];
+        if (!v || !isFinite(v)) continue;
+        if (!out[k] || Math.abs(v) > Math.abs(out[k])) out[k] = v;
+      }
+    });
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function injectCss(doc) {
+    if (doc.getElementById('tg-css')) return;
+    var st = doc.createElement('style');
+    st.id = 'tg-css';
+    st.textContent = CSS;
+    doc.head.appendChild(st);
+  }
+
+  /**
+   * host に単語帳を出す。
+   * o.groups()  … [{ name: '準2級', words: [{ k, en, ja, pos, ex, exj, note }] }]（開くたびに呼ぶ）
+   * o.marks()   … 記録の tango（無ければ作って返す）
+   * o.save()    … 記録を保存する
+   * o.speak(en) … 発音（省略可）
+   */
+  function mount(host, o) {
+    injectCss(host.ownerDocument);
+    var gname = '', sess = null, listOpen = false;
+
+    function isYes(k) { return +(o.marks()[k] || 0) > 0; }
+    function setMark(k, yes) {
+      o.marks()[k] = (yes ? 1 : -1) * nowMin();
+      o.save();
+    }
+    function curGroup() {
+      var gs = o.groups().filter(function (g) { return g.words && g.words.length; });
+      var g = null;
+      gs.forEach(function (x) { if (x.name === gname) g = x; });
+      if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
+      return { list: gs, g: g };
+    }
+
+    function render() {
+      if (sess) { renderCard(); return; }
+      var c = curGroup(), g = c.g, words = g.words;
+      if (!words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
+      var yes = words.filter(function (w) { return isYes(w.k); }), not = words.filter(function (w) { return !isYes(w.k); });
+      var pct = Math.round(yes.length / words.length * 100);
+      var h = '';
+      if (c.list.length > 1) {
+        h += '<div class="tg-groups">' + c.list.map(function (x) {
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + esc(g.name) + '　覚えた語</span>' +
+           '<span><b>' + yes.length + '</b> / ' + words.length + '語（' + pct + '%）</span></div>' +
+           '<div class="tg-bar"><span style="width:' + pct + '%"></span></div></div>';
+      [['not', 'まだの語', not, '「まだ」を押した語と、まだ見ていない語'],
+       ['all', 'すべての語', words, ''],
+       ['yes', '覚えた語', yes, '見直し用']].forEach(function (r) {
+        h += '<div class="tg-row"><p class="tg-row-h">' + r[1] + '（' + r[2].length + '語）' + (r[3] ? '<small>' + r[3] + '</small>' : '') + '</p>';
+        if (!r[2].length) {
+          h += '<p class="tg-none">' + (r[0] === 'not' ? '🎉 この区分はすべて「覚えた」です。' : 'まだありません。') + '</p></div>';
+          return;
+        }
+        var sizes = [20, 50].filter(function (n) { return n < r[2].length; });
+        h += '<div class="tg-btns">' + sizes.map(function (n) {
+          return '<button class="tg-btn" data-src="' + r[0] + '" data-n="' + n + '">' + n + '語</button>';
+        }).join('') + '<button class="tg-btn" data-src="' + r[0] + '" data-n="0">すべて（' + r[2].length + '語）</button></div></div>';
+      });
+      h += '<details class="tg-list"' + (listOpen ? ' open' : '') + '><summary>一覧を見る（押すと「覚えた／まだ」が切り替わります）</summary>' +
+           words.map(function (w) {
+             var y = isYes(w.k);
+             return '<div class="tg-li"><span class="tg-li-en">' + esc(w.en) + '</span><span class="tg-li-ja">' + esc(w.ja) + '</span>' +
+                    '<button class="tg-mark' + (y ? ' is-yes' : '') + '" data-k="' + esc(w.k) + '">' + (y ? '✓ 覚えた' : 'まだ') + '</button></div>';
+           }).join('') + '</details>';
+      host.innerHTML = h;
+
+      each('.tg-gbtn', function (b) { b.onclick = function () { gname = b.getAttribute('data-g'); listOpen = false; render(); }; });
+      each('.tg-btn', function (b) {
+        b.onclick = function () {
+          var src = b.getAttribute('data-src'), n = +b.getAttribute('data-n');
+          var pool = src === 'not' ? not : src === 'yes' ? yes : words;
+          var list = shuffle(pool);
+          if (n) list = list.slice(0, n);
+          start(list);
+        };
+      });
+      var det = host.querySelector('.tg-list');
+      det.ontoggle = function () { listOpen = det.open; };
+      each('.tg-mark', function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-k'), y = !isYes(k);
+          setMark(k, y);
+          var sy = window.scrollY;
+          render();
+          window.scrollTo(0, sy);
+        };
+      });
+    }
+
+    function each(sel, f) { var a = host.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
+
+    function start(list) {
+      if (!list.length) return;
+      sess = { list: list, i: 0, yes: [], no: [], shown: false };
+      renderCard();
+      try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
+    }
+
+    function renderCard() {
+      var s = sess;
+      if (s.i >= s.list.length) { renderDone(); return; }
+      var w = s.list[s.i], y = isYes(w.k);
+      host.innerHTML =
+        '<div class="tg-card">' +
+          '<div class="tg-top"><span>' + esc(gname) + '　' + (s.i + 1) + ' / ' + s.list.length + '</span>' +
+            '<button class="tg-quit">やめる</button></div>' +
+          '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
+            (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
+            (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
+            '<div class="tg-state">' + (y ? '前に「覚えた」にした語' : '') + '</div></div>' +
+          '<div class="tg-back' + (s.shown ? '' : ' tg-hidden') + '">' +
+            '<div class="tg-ja">' + esc(w.ja) + '</div>' +
+            (w.ex ? '<div class="tg-ex">' + esc(w.ex) + '</div>' : '') +
+            (w.exj ? '<div class="tg-exj">' + esc(w.exj) + '</div>' : '') +
+            (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
+          '</div>' +
+          '<button class="tg-show' + (s.shown ? ' tg-hidden' : '') + '">意味を見る</button>' +
+          '<div class="tg-judge"><button class="tg-no">まだ</button><button class="tg-yes">覚えた ✓</button></div>' +
+        '</div>';
+      host.querySelector('.tg-quit').onclick = function () { sess = null; render(); };
+      host.querySelector('.tg-show').onclick = function () { s.shown = true; renderCard(); };
+      var say = host.querySelector('.tg-say');
+      if (say) say.onclick = function () { o.speak(w.en); };
+      host.querySelector('.tg-no').onclick = function () { judge(false); };
+      host.querySelector('.tg-yes').onclick = function () { judge(true); };
+    }
+
+    function judge(yes) {
+      var s = sess, w = s.list[s.i];
+      setMark(w.k, yes);
+      (yes ? s.yes : s.no).push(w);
+      s.i++;
+      s.shown = false;
+      renderCard();
+    }
+
+    function renderDone() {
+      var s = sess;
+      host.innerHTML =
+        '<div class="tg-card tg-done">' +
+          '<p style="font-size:20px;font-weight:bold">おつかれさまでした</p>' +
+          '<p>覚えた <b>' + s.yes.length + '</b> 語 ・ まだ <b>' + s.no.length + '</b> 語</p>' +
+          '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
+            (s.no.length ? '<button class="tg-btn tg-again">「まだ」の語をもう一度（' + s.no.length + '語）</button>' : '') +
+            '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
+          '</div>' +
+        '</div>';
+      var ag = host.querySelector('.tg-again');
+      if (ag) ag.onclick = function () { start(shuffle(s.no)); };
+      host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
+    }
+
+    render();
+    return {
+      /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
+      refresh: function () { render(); },
+      /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
+      reset: function () { sess = null; gname = ''; listOpen = false; }
+    };
+  }
+
+  window.EMTango = { merge: merge, mount: mount };
+})();
+
+<\/script>
 <script>
 /* ============================================================
    中学必修単語 4択トレーニング  app.js
@@ -14016,9 +14711,34 @@ var WORDS = [
     rtTimer = EMRating.timer(document);
     rtRanker = EMRating.ranker('jh4', rtParent, function () { return record; });
     $('tab-btn-rating').classList.remove('hidden');
-    $('tab-btn-rating').parentNode.classList.add('tabs-5');
+    $('tab-btn-rating').parentNode.classList.remove('tabs-5');   // 単語帳を足したので、レート戦を出すと6つ（2026-12-01）
+    $('tab-btn-rating').parentNode.classList.add('tabs-6');
     $('btn-rt-back').onclick = rtBackToTab;
     if (rtSettle()) rtNote('前回の途中だったレーティング戦を、残りを不正解として締めました。');
+  }
+
+  /* ---- 単語帳（2026-12-01。英語マスターの tango.js。印は record.tango に入り、記録と一緒に端末間でそろう） ---- */
+  var tangoUi = null;
+  function renderTango() {
+    var host = $('tango-host');
+    if (!window.EMTango) { host.textContent = '単語帳の部品が読み込めませんでした。'; return; }
+    if (tangoUi) { tangoUi.refresh(); return; }
+    tangoUi = EMTango.mount(host, {
+      groups: function () {
+        var names = [], by = {};
+        wordList.forEach(function (w) {
+          if (!w || !w.q || !w.a) return;
+          if (!by[w.u]) { by[w.u] = []; names.push(w.u); }
+          by[w.u].push({ k: w.q, en: w.q, ja: w.a, pos: w.p || '', ex: w.x || '', exj: w.xj || '', note: w.e || '' });
+        });
+        return names.map(function (n) { return { name: n, words: by[n] }; });
+      },
+      marks: function () {
+        if (!record.tango || typeof record.tango !== 'object') record.tango = {};
+        return record.tango;
+      },
+      save: saveRecord
+    });
   }
 
   /* ---------------------------------------------------------
@@ -14035,11 +14755,12 @@ var WORDS = [
         tab.onclick = function () {
           for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('is-active');
           tab.classList.add('is-active');
-          ['test', 'pretest', 'practice', 'rating', 'record'].forEach(function (name) {
+          ['test', 'pretest', 'practice', 'tango', 'rating', 'record'].forEach(function (name) {
             $('tab-' + name).classList.toggle('hidden', name !== tab.dataset.tab);
           });
           if (tab.dataset.tab === 'record') renderRecord();
           if (tab.dataset.tab === 'rating') renderRating();
+          if (tab.dataset.tab === 'tango') renderTango();
         };
       })(tabs[i]);
     }
@@ -20163,6 +20884,255 @@ var MENSETSU = {
 </script>
 <script>
 /* ============================================================
+   tango.js -- 単語帳（2026-12-01）
+   英語マスターの「英検の単語」「共通テスト単語」「中学必修単語」で共通に使う部品。
+   ・記録は各アプリの record.tango に { 英単語: 数 }。数は分（1970年から）で、＋＝覚えた、−＝まだ。
+     押していない語は「まだ」と同じに扱う。端末間で合わせるときは語ごとに新しい方（EMTango.merge）。
+   ・画面：区分を選ぶ → 覚えた数 → 「まだの語」「すべての語」「覚えた語」から語数を選んでカードを始める。
+     カードは英語 → 「意味を見る」で意味・例文 → 「覚えた」「まだ」を押すと次へ。
+   ・一覧（たたんである）で、語ごとの覚えた／まだが見られ、押すと切り替わる。
+   ・画像は付けない（先生の判断で後回し。2026-12-01）。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CSS =
+    '.tg-groups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}' +
+    '.tg-gbtn{flex:1 1 auto;min-width:64px;padding:10px 8px;border:2px solid #ddd;border-radius:12px;background:#fff;font-weight:bold;cursor:pointer;color:inherit;font-size:14px}' +
+    '.tg-gbtn.is-on{background:var(--ac,#534AB7);border-color:var(--ac,#534AB7);color:#fff}' +
+    '.tg-sum{background:#fff;border:2px solid #eee;border-radius:16px;padding:14px 16px;margin:0 0 12px}' +
+    '.tg-sum-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}' +
+    '.tg-sum-line b{font-size:22px;color:var(--ac,#534AB7)}' +
+    '.tg-bar{height:10px;border-radius:999px;background:#eee;margin-top:8px;overflow:hidden}' +
+    '.tg-bar span{display:block;height:100%;background:var(--ac,#534AB7)}' +
+    '.tg-row{background:#fff;border:2px solid #eee;border-radius:16px;padding:12px 16px;margin:0 0 10px}' +
+    '.tg-row-h{font-weight:bold;margin:0 0 8px}' +
+    '.tg-row-h small{font-weight:normal;color:#777;margin-left:6px}' +
+    '.tg-btns{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.tg-btn{padding:10px 14px;border:0;border-radius:12px;background:var(--ac-soft,#EEEDFE);color:var(--ac-dark,#3C3489);font-weight:bold;cursor:pointer;font-size:14px}' +
+    '.tg-btn:disabled{opacity:.45;cursor:default}' +
+    '.tg-none{color:#888;font-size:13px;margin:0}' +
+    '.tg-list{background:#fff;border:2px solid #eee;border-radius:16px;padding:10px 16px;margin:0 0 10px}' +
+    '.tg-list summary{cursor:pointer;font-weight:bold;padding:4px 0}' +
+    '.tg-li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f0f0f0;font-size:14px}' +
+    '.tg-li-en{font-weight:bold;min-width:30%}' +
+    '.tg-li-ja{flex:1;color:#555}' +
+    '.tg-mark{flex:none;border:2px solid #ccc;border-radius:999px;background:#fff;padding:4px 10px;font-size:12.5px;font-weight:bold;cursor:pointer;color:#777}' +
+    '.tg-mark.is-yes{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32}' +
+    '.tg-card{background:#fff;border:2px solid #eee;border-radius:20px;padding:16px;margin:0 0 12px}' +
+    '.tg-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#777;margin-bottom:6px}' +
+    '.tg-quit{border:2px solid #ddd;background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer;font-size:13px;color:inherit}' +
+    '.tg-front{text-align:center;padding:22px 0 14px}' +
+    '.tg-en{font-size:32px;font-weight:bold;word-break:break-word}' +
+    '.tg-pos{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:999px;background:#f2f2f2;color:#666}' +
+    '.tg-say{margin-left:8px;border:0;background:none;font-size:22px;cursor:pointer;vertical-align:middle}' +
+    '.tg-state{font-size:12px;color:#2e7d32;margin-top:4px;min-height:1em}' +
+    '.tg-back{border-top:2px dashed #eee;padding:12px 4px 4px;font-size:15px;line-height:1.6}' +
+    '.tg-ja{font-size:20px;font-weight:bold;text-align:center;margin-bottom:8px}' +
+    '.tg-ex{color:#333}.tg-exj{color:#777;font-size:13.5px}.tg-note{color:#777;font-size:13px;margin-top:6px}' +
+    '.tg-show{display:block;width:100%;padding:14px;border:2px dashed var(--ac,#534AB7);border-radius:14px;background:#fff;color:var(--ac,#534AB7);font-weight:bold;font-size:16px;cursor:pointer;margin:6px 0 12px}' +
+    '.tg-judge{display:flex;gap:10px}' +
+    '.tg-judge button{flex:1;padding:16px 8px;border:0;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer}' +
+    '.tg-no{background:#fdecea;color:#b71c1c}.tg-yes{background:#e8f5e9;color:#1b5e20}' +
+    '.tg-done{text-align:center;padding:10px 0}.tg-done p{margin:6px 0}' +
+    '.tg-hidden{display:none!important}';
+
+  function nowMin() { return Math.floor(Date.now() / 60000); }
+
+  /** 2つの記録の tango を語ごとに新しい方で合わせる */
+  function merge(a, b) {
+    var out = {};
+    [a, b].forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      for (var k in m) {
+        if (!m.hasOwnProperty(k)) continue;
+        var v = +m[k];
+        if (!v || !isFinite(v)) continue;
+        if (!out[k] || Math.abs(v) > Math.abs(out[k])) out[k] = v;
+      }
+    });
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function injectCss(doc) {
+    if (doc.getElementById('tg-css')) return;
+    var st = doc.createElement('style');
+    st.id = 'tg-css';
+    st.textContent = CSS;
+    doc.head.appendChild(st);
+  }
+
+  /**
+   * host に単語帳を出す。
+   * o.groups()  … [{ name: '準2級', words: [{ k, en, ja, pos, ex, exj, note }] }]（開くたびに呼ぶ）
+   * o.marks()   … 記録の tango（無ければ作って返す）
+   * o.save()    … 記録を保存する
+   * o.speak(en) … 発音（省略可）
+   */
+  function mount(host, o) {
+    injectCss(host.ownerDocument);
+    var gname = '', sess = null, listOpen = false;
+
+    function isYes(k) { return +(o.marks()[k] || 0) > 0; }
+    function setMark(k, yes) {
+      o.marks()[k] = (yes ? 1 : -1) * nowMin();
+      o.save();
+    }
+    function curGroup() {
+      var gs = o.groups().filter(function (g) { return g.words && g.words.length; });
+      var g = null;
+      gs.forEach(function (x) { if (x.name === gname) g = x; });
+      if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
+      return { list: gs, g: g };
+    }
+
+    function render() {
+      if (sess) { renderCard(); return; }
+      var c = curGroup(), g = c.g, words = g.words;
+      if (!words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
+      var yes = words.filter(function (w) { return isYes(w.k); }), not = words.filter(function (w) { return !isYes(w.k); });
+      var pct = Math.round(yes.length / words.length * 100);
+      var h = '';
+      if (c.list.length > 1) {
+        h += '<div class="tg-groups">' + c.list.map(function (x) {
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + esc(g.name) + '　覚えた語</span>' +
+           '<span><b>' + yes.length + '</b> / ' + words.length + '語（' + pct + '%）</span></div>' +
+           '<div class="tg-bar"><span style="width:' + pct + '%"></span></div></div>';
+      [['not', 'まだの語', not, '「まだ」を押した語と、まだ見ていない語'],
+       ['all', 'すべての語', words, ''],
+       ['yes', '覚えた語', yes, '見直し用']].forEach(function (r) {
+        h += '<div class="tg-row"><p class="tg-row-h">' + r[1] + '（' + r[2].length + '語）' + (r[3] ? '<small>' + r[3] + '</small>' : '') + '</p>';
+        if (!r[2].length) {
+          h += '<p class="tg-none">' + (r[0] === 'not' ? '🎉 この区分はすべて「覚えた」です。' : 'まだありません。') + '</p></div>';
+          return;
+        }
+        var sizes = [20, 50].filter(function (n) { return n < r[2].length; });
+        h += '<div class="tg-btns">' + sizes.map(function (n) {
+          return '<button class="tg-btn" data-src="' + r[0] + '" data-n="' + n + '">' + n + '語</button>';
+        }).join('') + '<button class="tg-btn" data-src="' + r[0] + '" data-n="0">すべて（' + r[2].length + '語）</button></div></div>';
+      });
+      h += '<details class="tg-list"' + (listOpen ? ' open' : '') + '><summary>一覧を見る（押すと「覚えた／まだ」が切り替わります）</summary>' +
+           words.map(function (w) {
+             var y = isYes(w.k);
+             return '<div class="tg-li"><span class="tg-li-en">' + esc(w.en) + '</span><span class="tg-li-ja">' + esc(w.ja) + '</span>' +
+                    '<button class="tg-mark' + (y ? ' is-yes' : '') + '" data-k="' + esc(w.k) + '">' + (y ? '✓ 覚えた' : 'まだ') + '</button></div>';
+           }).join('') + '</details>';
+      host.innerHTML = h;
+
+      each('.tg-gbtn', function (b) { b.onclick = function () { gname = b.getAttribute('data-g'); listOpen = false; render(); }; });
+      each('.tg-btn', function (b) {
+        b.onclick = function () {
+          var src = b.getAttribute('data-src'), n = +b.getAttribute('data-n');
+          var pool = src === 'not' ? not : src === 'yes' ? yes : words;
+          var list = shuffle(pool);
+          if (n) list = list.slice(0, n);
+          start(list);
+        };
+      });
+      var det = host.querySelector('.tg-list');
+      det.ontoggle = function () { listOpen = det.open; };
+      each('.tg-mark', function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-k'), y = !isYes(k);
+          setMark(k, y);
+          var sy = window.scrollY;
+          render();
+          window.scrollTo(0, sy);
+        };
+      });
+    }
+
+    function each(sel, f) { var a = host.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
+
+    function start(list) {
+      if (!list.length) return;
+      sess = { list: list, i: 0, yes: [], no: [], shown: false };
+      renderCard();
+      try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
+    }
+
+    function renderCard() {
+      var s = sess;
+      if (s.i >= s.list.length) { renderDone(); return; }
+      var w = s.list[s.i], y = isYes(w.k);
+      host.innerHTML =
+        '<div class="tg-card">' +
+          '<div class="tg-top"><span>' + esc(gname) + '　' + (s.i + 1) + ' / ' + s.list.length + '</span>' +
+            '<button class="tg-quit">やめる</button></div>' +
+          '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
+            (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
+            (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
+            '<div class="tg-state">' + (y ? '前に「覚えた」にした語' : '') + '</div></div>' +
+          '<div class="tg-back' + (s.shown ? '' : ' tg-hidden') + '">' +
+            '<div class="tg-ja">' + esc(w.ja) + '</div>' +
+            (w.ex ? '<div class="tg-ex">' + esc(w.ex) + '</div>' : '') +
+            (w.exj ? '<div class="tg-exj">' + esc(w.exj) + '</div>' : '') +
+            (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
+          '</div>' +
+          '<button class="tg-show' + (s.shown ? ' tg-hidden' : '') + '">意味を見る</button>' +
+          '<div class="tg-judge"><button class="tg-no">まだ</button><button class="tg-yes">覚えた ✓</button></div>' +
+        '</div>';
+      host.querySelector('.tg-quit').onclick = function () { sess = null; render(); };
+      host.querySelector('.tg-show').onclick = function () { s.shown = true; renderCard(); };
+      var say = host.querySelector('.tg-say');
+      if (say) say.onclick = function () { o.speak(w.en); };
+      host.querySelector('.tg-no').onclick = function () { judge(false); };
+      host.querySelector('.tg-yes').onclick = function () { judge(true); };
+    }
+
+    function judge(yes) {
+      var s = sess, w = s.list[s.i];
+      setMark(w.k, yes);
+      (yes ? s.yes : s.no).push(w);
+      s.i++;
+      s.shown = false;
+      renderCard();
+    }
+
+    function renderDone() {
+      var s = sess;
+      host.innerHTML =
+        '<div class="tg-card tg-done">' +
+          '<p style="font-size:20px;font-weight:bold">おつかれさまでした</p>' +
+          '<p>覚えた <b>' + s.yes.length + '</b> 語 ・ まだ <b>' + s.no.length + '</b> 語</p>' +
+          '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
+            (s.no.length ? '<button class="tg-btn tg-again">「まだ」の語をもう一度（' + s.no.length + '語）</button>' : '') +
+            '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
+          '</div>' +
+        '</div>';
+      var ag = host.querySelector('.tg-again');
+      if (ag) ag.onclick = function () { start(shuffle(s.no)); };
+      host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
+    }
+
+    render();
+    return {
+      /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
+      refresh: function () { render(); },
+      /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
+      reset: function () { sess = null; gname = ''; listOpen = false; }
+    };
+  }
+
+  window.EMTango = { merge: merge, mount: mount };
+})();
+
+</script>
+<script>
+/* ============================================================
    英検 第1問トレーニング  app.js
 
    ・出題・判定・学習記録（苦手／1日のノルマ／連続日数）
@@ -20752,7 +21722,7 @@ var MENSETSU = {
     stopTimer();
     if (rtTimer) rtTimer.stop();
     if (loggedIn()) {
-      $('who').textContent = cfg.number + '番 ' + cfg.name;
+      $('who').textContent = isCreator() ? '制作者' : cfg.number + '番 ' + cfg.name;
       $('who').classList.remove('hidden');
       $('btn-logout').classList.remove('hidden');
     }
@@ -21800,7 +22770,7 @@ var MENSETSU = {
 
   /** 解き終わったときに自動で送れるか（設定済み＋出席番号・氏名がこの端末に保存されている） */
   function canAutoSend() {
-    return !!(canSend() && cfg.number && cfg.name && (gasUrl() || hasScriptRun()));
+    return !!(canSend() && cfg.number && cfg.name && !isCreator() && (gasUrl() || hasScriptRun()));
   }
 
   /* 送信状況を結果画面に出す（自動送信用） */
@@ -22036,6 +23006,20 @@ var MENSETSU = {
   function loggedIn() { return !!(cfg && cfg.pwHash && currentUser()); }
   function accId(klass, no, name) { return klass.replace(/\s+/g, '') + '|' + no + '|' + name.replace(/\s+/g, ''); }
   function slotKey(id, k) { return 'em_u_' + id + '_' + k; }
+  /* 制作者（2026-12-01）：パスワードだけでログイン。中身は決まった名前の1人分の登録で、記録のしまい方・同期は生徒と同じ。
+     結果の自動送信・レートの保管（順位）・学年組の確認はしない。 */
+  var CREATOR = { klass: '制作者', no: '0', name: '制作者' };
+  var creatorMode = false;
+  function isCreator() { return currentUser() === accId(CREATOR.klass, CREATOR.no, CREATOR.name); }
+  function setCreatorMode(on) {
+    creatorMode = on;
+    $('setup-student').classList.toggle('hidden', on);
+    $('setup-creator-note').classList.toggle('hidden', !on);
+    $('btn-forgot').classList.toggle('hidden', on);
+    $('btn-creator').textContent = on ? '生徒のログインにもどる' : '制作者の方はこちら（パスワードだけでログイン）';
+    $('setup-error').classList.add('hidden');
+    resetNewUserField();
+  }
   function stashUser(id) { USER_DATA_KEYS.forEach(function (k) { lsSet(slotKey(id, k), lsGet(k)); }); }
   function unstashUser(id) { USER_DATA_KEYS.forEach(function (k) { lsSet(k, lsGet(slotKey(id, k))); }); }
 
@@ -22194,7 +23178,7 @@ var MENSETSU = {
   }
   /** 開いたとき・ログインしたとき：たずねる必要があれば画面を出す */
   function checkKlass() {
-    if (!loggedIn()) return;
+    if (!loggedIn() || isCreator()) return;
     var accs = loadAccounts(), id = currentUser(), a = accs[id];
     if (!parseClass(cfg.className)) { askKlass('legacy'); return; }
     if (a && !a.nendo) { a.nendo = nendo(); saveAccounts(accs); return; }   // 今まで登録の人は今年度として数える
@@ -22203,6 +23187,7 @@ var MENSETSU = {
 
   /* ログイン・ログアウトのあと：記録を読み直し、開いてあった英文法・共通テスト単語・中学必修単語は閉じて読み直させる */
   function afterAccountChange() {
+    if (tangoUi) tangoUi.reset();   // 前の人の単語帳のカードを残さない
     record = loadRecord();
     cfg = loadCfg();
     ['bunpo', 'kyotsu', 'chugaku'].forEach(function (n) {
@@ -22210,7 +23195,7 @@ var MENSETSU = {
       fr.removeAttribute('data-loaded');
       fr.removeAttribute('srcdoc');
     });
-    showApp('eiken');
+    showApp(loggedIn() ? 'menu' : 'eiken');   // ログインしたら目次のページから（2026-12-01）
   }
 
   function setupError(msg) {
@@ -22223,8 +23208,9 @@ var MENSETSU = {
   function doSetup() {
     $('setup-error').classList.add('hidden');
     $('setup-move').classList.add('hidden');
-    var klass = getClassSel('setup');
-    var sNo = $('setup-number').value.trim(), sName = $('setup-name').value.trim().replace(/\s+/g, ' ');
+    var klass = creatorMode ? CREATOR.klass : getClassSel('setup');
+    var sNo = creatorMode ? CREATOR.no : $('setup-number').value.trim();
+    var sName = creatorMode ? CREATOR.name : $('setup-name').value.trim().replace(/\s+/g, ' ');
     var p1 = $('setup-pw1').value, p2 = $('setup-pw2').value;
     var isNew = !$('setup-pw2-field').classList.contains('hidden');
 
@@ -22341,8 +23327,9 @@ var MENSETSU = {
       if (!isNew) {
         $('setup-pw2-field').classList.remove('hidden');
         $('setup-pw2').focus();
-        setupError('この端末では初めてのようです。クラス・番号・氏名が合っているか確かめて、' +
-                   '確認のためパスワードをもう一度入れてください。');
+        setupError(creatorMode ? 'この端末では制作者として初めてのログインです。確認のためパスワードをもう一度入れてください。'
+                               : 'この端末では初めてのようです。クラス・番号・氏名が合っているか確かめて、' +
+                                 '確認のためパスワードをもう一度入れてください。');
         return;
       }
       if (p1 !== p2) { setupError('パスワードが一致しません。'); return; }
@@ -22590,6 +23577,8 @@ var MENSETSU = {
     if (L.backupAt || (S && S.backupAt)) out.backupAt = Math.max(+L.backupAt || 0, S ? (+S.backupAt || 0) : 0);
     /* レート（2026-11-25）：区分ごとにレーティング戦の回数が多い方（同じなら新しい方）。rating.js */
     if (window.EMRating && (L.rating || (S && S.rating))) out.rating = window.EMRating.merge(L.rating, S && S.rating);
+    /* 単語帳の印（2026-12-01）：語ごとに新しい方。tango.js */
+    if (window.EMTango && (L.tango || (S && S.tango))) out.tango = window.EMTango.merge(L.tango, S && S.tango);
 
     if (SYNC_SET[kind].length) {
       var lSet = JSON.stringify(pickSet(kind, L));
@@ -22719,7 +23708,7 @@ var MENSETSU = {
   /* ---- レートを保管先へ（順位を出すため。2026-11-25） ----
      区分ごとの最新レート・回数と、今の学年・組だけを送る（氏名・番号は送らない）。前に送った内容と同じなら送らない。 */
   function sendRates(s, merged) {
-    if (!window.EMRating) return Promise.resolve();
+    if (!window.EMRating || isCreator()) return Promise.resolve();   // 制作者は順位に入れない
     var b = loadSyncBase(s.id), sent = b.rateSent || {}, klass = (cfg && cfg.className) || '';
     var jobs = [];
     SYNC_KINDS.forEach(function (kind) {
@@ -22867,6 +23856,7 @@ var MENSETSU = {
     setClassSel('setup', '');
     $('setup-move').classList.add('hidden');
     $('modal-klass').classList.add('hidden');
+    setCreatorMode(false);
     $('setup-number').value = '';
     $('setup-name').value = '';
     $('setup-pw1').value = '';
@@ -23061,10 +24051,34 @@ var MENSETSU = {
     for (var j = 0; j < tabs.length; j++) {
       tabs[j].classList.toggle('is-active', tabs[j].getAttribute('data-tab') === name);
     }
-    ['start', 'word', 'essay', 'speak', 'rating', 'weak', 'record'].forEach(function (n) {
+    ['start', 'word', 'tango', 'essay', 'speak', 'rating', 'weak', 'record'].forEach(function (n) {
       $('tab-' + n).classList.toggle('hidden', n !== name);
     });
     if (name === 'rating') renderRating();
+    if (name === 'tango') renderTango();
+  }
+
+  /* ---- 単語帳（2026-12-01。画面と記録の合わせ方は tango.js。印は record.tango） ---- */
+  var tangoUi = null;
+  function renderTango() {
+    if (!window.EMTango) { $('tango-host').textContent = '単語帳の部品が読み込めませんでした。'; return; }
+    if (tangoUi) { tangoUi.refresh(); return; }
+    tangoUi = EMTango.mount($('tango-host'), {
+      groups: function () {
+        return GRADES.map(function (g) {
+          return { name: g, words: (WBANK[g] || []).map(function (q) {
+            return { k: q.q, en: q.q, ja: q.a, pos: q.j,
+                     note: (q.hint || []).map(function (h) { return h[0] + '：' + h[1]; }).join('　／　') };
+          }) };
+        });
+      },
+      marks: function () {
+        if (!record.tango || typeof record.tango !== 'object') record.tango = {};
+        return record.tango;
+      },
+      save: function () { saveRecord(); scheduleSync(); },
+      speak: function (en) { speak(en); }
+    });
   }
 
   function bindTabs() {
@@ -23087,7 +24101,9 @@ var MENSETSU = {
     if (!cfg || !cfg.pwHash) return false;
     /* 出席番号・氏名も写す（あると各アプリが解き終わったときに自動で送信する） */
     var c = { version: '1.0', salt: cfg.salt, pwHash: cfg.pwHash, gasUrl: gasUrl(),
-              className: cfg.className || '', number: cfg.number || '', name: cfg.name || '',
+              className: cfg.className || '',
+              /* 制作者は番号・氏名を写さない（各アプリは番号・氏名が無いと自動送信しない） */
+              number: isCreator() ? '' : (cfg.number || ''), name: isCreator() ? '' : (cfg.name || ''),
               createdAt: cfg.createdAt || new Date().toISOString(), sharedFrom: 'eiken' };
     ['bunpo', 'kyotsu', 'chugaku'].forEach(function (n) {
       var cur = null;
@@ -23110,14 +24126,15 @@ var MENSETSU = {
   function showApp(name) {
     var msg = $('sub-app-msg');
     msg.classList.add('hidden');
-    if (name !== 'eiken' && (!loggedIn() || !shareSetup())) {
+    if (name === 'menu' && !loggedIn()) name = 'eiken';   // 目次のページはログインしてから（英検側にログイン画面が出ている）
+    if (name !== 'eiken' && name !== 'menu' && (!loggedIn() || !shareSetup())) {
       /* まだログインしていない */
       msg.innerHTML = '英文法対策・共通テスト単語・中学必修単語は、<strong>ログイン</strong>すると使えます。' +
         '1回のログインで、英検・英文法・共通テスト単語・中学必修単語の4つすべてに使えます。';
       msg.classList.remove('hidden');
       name = 'eiken';
     }
-    if (name !== 'eiken') {
+    if (name !== 'eiken' && name !== 'menu') {
       var fr = $(name + '-frame');
       if (!fr.getAttribute('data-loaded')) {
         var src = ($(name + '-src').textContent || '')
@@ -23139,11 +24156,14 @@ var MENSETSU = {
     $('app-bunpo').classList.toggle('hidden', name !== 'bunpo');
     $('app-kyotsu').classList.toggle('hidden', name !== 'kyotsu');
     $('app-chugaku').classList.toggle('hidden', name !== 'chugaku');
+    $('app-menu').classList.toggle('hidden', name !== 'menu');
+    document.body.classList.toggle('on-menu', name === 'menu');
+    if (name === 'menu') $('menu-who').textContent = isCreator() ? '制作者' : ((cfg && cfg.number) ? cfg.number + '番 ' + (cfg.name || '') : '');
     /* 後ろの英検の画面がスクロールしないように */
     document.body.style.overflow = (name === 'eiken') ? '' : 'hidden';
   }
   function bindTopNav() {
-    var btns = document.querySelectorAll('.top-tab');
+    var btns = document.querySelectorAll('.top-tab, .menu-card');
     for (var i = 0; i < btns.length; i++) {
       (function (b) { b.onclick = function () { showApp(b.getAttribute('data-app')); }; })(btns[i]);
     }
@@ -23167,6 +24187,7 @@ var MENSETSU = {
     $('btn-setup-save').onclick = doSetup;
     $('btn-logout').onclick = logout;
     $('btn-forgot').onclick = forgotPw;
+    $('btn-creator').onclick = function () { setCreatorMode(!creatorMode); };
     $('btn-reset-do').onclick = doReset;
     $('btn-reset-cancel').onclick = cancelReset;
     ['setup-grade', 'setup-kumi', 'setup-number', 'setup-name'].forEach(function (id) {
@@ -23309,6 +24330,7 @@ var MENSETSU = {
 
     if (!loggedIn()) { showLogin(); return; }
     renderHome();
+    showApp('menu');
     /* 前に閉じた・読み直したレーティング戦は、残りを不正解として締める（お知らせはレート戦のタブに出す） */
     if (window.EMRating && rtSettle()) rtNote('前回の途中だったレーティング戦を、残りを不正解として締めました。');
     checkKlass();
