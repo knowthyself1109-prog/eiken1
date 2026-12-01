@@ -1974,6 +1974,17 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
   .result-actions .ghost-btn { flex: 1 1 100%; }
 }
 
+/* 練習：基本／応用の行（2026-12-01） */
+.menu-item .menu-btns { align-items: center; }
+.diff-label { font-size: 13px; font-weight: bold; min-width: 92px; }
+.diff-label.diff-1 { color: #1565c0; }
+.diff-label.diff-2 { color: #6a1b9a; }
+/* テストの結果：正解した問題の解説（たたんでおく） */
+.review-ok { margin-top: 16px; }
+.review-ok summary { cursor: pointer; font-weight: bold; color: #2e7d32; padding: 8px 0; }
+/* テスト：選んだ選択肢（正誤は出さない） */
+.choice-btn.is-picked { background: #bbdefb; border-color: #1565c0; color: #0d47a1; opacity: 1; font-weight: bold; }
+
 </style>
 <style>
 /* ============================================================
@@ -2241,7 +2252,8 @@ body { background: var(--cream); color: #2c2c2a; }
         レベル1〜4は 3つの文法項目 × 10問 = <strong>全30問</strong>。<br>
         レベル5は<strong>全12項目から50問</strong>の総まとめテストです。<br>
         どちらも<strong>各項目で7割以上</strong>正解すると合格になります。<br>
-        問題は毎回<strong>ランダムに出題</strong>され、5問に1問ほど応用問題が入ります。
+        問題は毎回<strong>ランダムに出題</strong>され、10問に1問ほど応用問題が入ります。<br>
+        解答中は正解・不正解を表示しません。<strong>答え合わせと解説は最後の結果画面</strong>でまとめて見られます。
       </p>
       <div id="list-test" class="menu-list"></div>
     </div>
@@ -2260,9 +2272,9 @@ body { background: var(--cream); color: #2c2c2a; }
 
     <div id="tab-practice" class="tab-panel hidden">
       <p class="lead">
-        文法項目を1つ選んで、集中的に練習します。<br>
+        文法項目を1つ選んで、<strong>基本</strong>（その文法の基礎）か<strong>応用</strong>（特殊な表現・イディオムなど）を集中的に練習します。<br>
         問題数を選んでください（<strong>7割以上</strong>で合格）。<br>
-        各項目100問の中から毎回ランダムに出題されます。
+        それぞれの問題の中から毎回ランダムに出題されます。
       </p>
       <div id="list-practice" class="menu-list"></div>
     </div>
@@ -2468,10 +2480,10 @@ body { background: var(--cream); color: #2c2c2a; }
 /* ============================================================
    questions.js  --  4択文法問題データ（全1320問／12項目 x 100問 ＋ 大学入試 3 x 40問）
    1問 = { u:文法項目, d:難易度, q:問題文, c:[選択肢x4], a:正解, e:解説 }
-     d:1 = 基本問題（各項目90問。うち50問は2026-11-24に追加した中学復習〜高1レベル）
-     d:2 = 応用問題（各項目10問）
+     d:1 = 基本問題（その文法の基礎基本だけで解ける問題。各項目77〜90問）
+     d:2 = 応用問題（慣用表現・イディオム・特殊構文〈倒置・独立分詞構文など〉・発展形〈完了不定詞・助動詞＋have＋過去分詞など〉。各項目10〜23問。2026-12-01 に先生の定義で見直し）
      大学入試（入試・易／入試・中／入試・難）は各40問・全問 d:1
-   出題時は 基本8問 + 応用2問 の割合で10問を抽出します。
+   出題時は 基本9問 + 応用1問 の割合で10問を抽出します（2026-12-01 変更。前は8:2）。
    ※ 1行1問。追加・修正する場合はこの形式に合わせてください。
    ============================================================ */
 var QUESTIONS = [
@@ -2486,11 +2498,11 @@ var QUESTIONS = [
   {u:"助動詞", d:1, q:"She looks pale. She (   ) sick.", c:["must be","can be","may to be","would be"], a:"must be", e:"must be は、「～に違いない」という現在の強い推量を表します。顔色が悪いという様子から、「彼女は病気に違いない」という意味です。"},
   {u:"助動詞", d:1, q:"(   ) I borrow your pen for a moment?", c:["May","Must","Should","Would"], a:"May", e:"May I ～? は、「～してもよろしいですか」という丁寧に許可を求める表現です。"},
   {u:"助動詞", d:1, q:"He (   ) play soccer every Sunday when he was a boy.", c:["would","should","must","ought to"], a:"would", e:"would は、過去の習慣を表します。「彼は子どもの頃、毎週日曜日にサッカーをしていた」という意味です。"},
-  {u:"助動詞", d:1, q:"You (   ) not have done such a thing without my permission. I'm very angry.", c:["should","must","can","may"], a:"should", e:"「私はとても怒っている」から、実際にしてしまったことを責めていると分かり、「許可なくそんなことをすべきではなかった」という過去の行動への非難を should not have + 過去分詞 で表すため、should が正解となります。"},
-  {u:"助動詞", d:1, q:"I (   ) go to the theater than watch a movie at home.", c:["would rather","had better","used to","ought to"], a:"would rather", e:"would rather A than B は、「BするよりAしたい」という好みや希望を表す表現です。"},
-  {u:"助動詞", d:1, q:"She (   ) have said such a rude thing to him. She hurt his feelings.", c:["should not","must not","cannot","had better not"], a:"should not", e:"「彼の気持ちを傷つけた」から実際に失礼なことを言ったと分かり、「そんな失礼なことを言うべきではなかった」という過去の行動への非難を should not have + 過去分詞 で表すため、should not が正解となります。"},
-  {u:"助動詞", d:1, q:"He isn't here yet. I'm not sure, but he (   ) have missed the train.", c:["must","may","cannot","should"], a:"may", e:"I'm not sure（確かではない）とあり、「彼は電車に乗り遅れたのかもしれない」という確信の弱い過去の推量を may have + 過去分詞 で表すため、may が正解となります。must have・cannot have は強い確信を表すので合いません。"},
-  {u:"助動詞", d:1, q:"He (   ) not listen to my advice no matter what I said.", c:["would","should","could","might"], a:"would", e:"no matter what I said（私が何を言っても）とあり、would not で「どうしても～しようとしなかった」という過去の強い拒絶を表すため、would が正解となります。"},
+  {u:"助動詞", d:2, q:"You (   ) not have done such a thing without my permission. I'm very angry.", c:["should","must","can","may"], a:"should", e:"「私はとても怒っている」から、実際にしてしまったことを責めていると分かり、「許可なくそんなことをすべきではなかった」という過去の行動への非難を should not have + 過去分詞 で表すため、should が正解となります。"},
+  {u:"助動詞", d:2, q:"I (   ) go to the theater than watch a movie at home.", c:["would rather","had better","used to","ought to"], a:"would rather", e:"would rather A than B は、「BするよりAしたい」という好みや希望を表す表現です。"},
+  {u:"助動詞", d:2, q:"She (   ) have said such a rude thing to him. She hurt his feelings.", c:["should not","must not","cannot","had better not"], a:"should not", e:"「彼の気持ちを傷つけた」から実際に失礼なことを言ったと分かり、「そんな失礼なことを言うべきではなかった」という過去の行動への非難を should not have + 過去分詞 で表すため、should not が正解となります。"},
+  {u:"助動詞", d:2, q:"He isn't here yet. I'm not sure, but he (   ) have missed the train.", c:["must","may","cannot","should"], a:"may", e:"I'm not sure（確かではない）とあり、「彼は電車に乗り遅れたのかもしれない」という確信の弱い過去の推量を may have + 過去分詞 で表すため、may が正解となります。must have・cannot have は強い確信を表すので合いません。"},
+  {u:"助動詞", d:2, q:"He (   ) not listen to my advice no matter what I said.", c:["would","should","could","might"], a:"would", e:"no matter what I said（私が何を言っても）とあり、would not で「どうしても～しようとしなかった」という過去の強い拒絶を表すため、would が正解となります。"},
   {u:"助動詞", d:2, q:"He (   ) his homework by now, but I'm not sure.", c:["must finish","should have finished","must have finished","should finish"], a:"should have finished", e:"by now（今ごろは）と but I'm not sure（確信はない）から、「今ごろは宿題を終えているはずだが、確信はない」という当然の推量を表すため、should have finished が正解となります。must have finished は確信が強いので not sure と合いません。"},
   {u:"助動詞", d:1, q:"He (   ) be rich. He drives a very expensive car.", c:["must","cannot","has","need"], a:"must", e:"高級車に乗っているという根拠から、「彼はお金持ちに違いない」という強い推量を表すため、must が正解となります。"},
   {u:"助動詞", d:1, q:"You (   ) take an umbrella. It's going to rain.", c:["ought to","should have","had better to","would rather"], a:"ought to", e:"「雨が降りそうだ」という理由から、「傘を持って行くべきだ」という助言を表すため、should とほぼ同じ意味の ought to が正解となります。had better の後ろは to のない動詞の原形です。"},
@@ -2503,7 +2515,7 @@ var QUESTIONS = [
   {u:"受動態", d:1, q:"The schedule will (   ) tomorrow.", c:["announce","be announced","have announced","announcing"], a:"be announced", e:"未来の受動態は will be＋過去分詞 の形になります。be announced で、「予定は明日発表される」という意味になります。"},
   {u:"受動態", d:2, q:"He was looked (   ) by his classmates.", c:["up to","up","to","at"], a:"up to", e:"look up to ～ は、「～を尊敬する」という熟語です。受動態では be looked up to の形になり、「彼はクラスメートから尊敬されていた」という意味です。"},
   {u:"受動態", d:1, q:"He is known (   ) everyone in the town.", c:["to","of","for","with"], a:"to", e:"「彼は町中の人々に知られている」という意味で、be known to ～（～に知られている）を使うため、to が正解となります。"},
-  {u:"受動態", d:1, q:"She was caught (   ) a shower on her way home.", c:["in","by","with","at"], a:"in", e:"be caught in ～ は、「～に遭う・巻き込まれる」という熟語です。「彼女は帰宅途中ににわか雨に遭った」という意味になります。"},
+  {u:"受動態", d:2, q:"She was caught (   ) a shower on her way home.", c:["in","by","with","at"], a:"in", e:"be caught in ～ は、「～に遭う・巻き込まれる」という熟語です。「彼女は帰宅途中ににわか雨に遭った」という意味になります。"},
   {u:"受動態", d:2, q:"The small company was taken (   ) by a big company last year.", c:["over","off","part","place"], a:"over", e:"take over は「（会社・仕事を）引き継ぐ・買収する」という意味で、受動態 was taken over by ～ で「～に買収された」を表すため、over が正解となります。take part（参加する）・take place（行われる）は受動態にできません。"},
   {u:"受動態", d:1, q:"The room (   ) now. Please wait outside.", c:["cleans","is cleaned","is being cleaned","has been cleaned"], a:"is being cleaned", e:"is being cleaned は、「今まさに掃除されている」という現在進行形の受動態です。Please wait outside. があることから、掃除が進行中であることが分かります。"},
   {u:"受動態", d:2, q:"He (   ) to be the best player on the team.", c:["says","is said","has said","is saying"], a:"is said", e:"is said to ～ は、「～だと言われている」という受動態の慣用表現です。「彼はチームで最高の選手だと言われている」という意味になります。"},
@@ -2520,70 +2532,70 @@ var QUESTIONS = [
   {u:"不定詞", d:1, q:"It is kind (   ) you to help me.", c:["of","for","to","with"], a:"of", e:"It is + 形容詞 + of + 人 + to ～ は、人の性質や性格を表す形容詞（kind, nice, carelessなど）のときに用います。「手伝ってくれて親切ですね」という意味です。"},
   {u:"不定詞", d:1, q:"I am glad (   ) you again.", c:["see","to see","seeing","seen"], a:"to see", e:"be glad to ～ は、「～できてうれしい」という意味を表します。「またあなたに会えてうれしい」という意味です。"},
   {u:"不定詞", d:1, q:"I have a lot of homework (   ) today.", c:["do","to do","doing","done"], a:"to do", e:"名詞 + to ～ は、不定詞が名詞を後ろから修飾する形です。homework to do は、「今日やるべき宿題」という意味になります。"},
-  {u:"不定詞", d:1, q:"He lived (   ) ninety years old.", c:["to be","being","be","been"], a:"to be", e:"live to be ～ years old は、「～歳まで生きる」という慣用表現です。「彼は90歳まで生きた」という意味になります。"},
+  {u:"不定詞", d:2, q:"He lived (   ) ninety years old.", c:["to be","being","be","been"], a:"to be", e:"live to be ～ years old は、「～歳まで生きる」という慣用表現です。「彼は90歳まで生きた」という意味になります。"},
   {u:"不定詞", d:1, q:"He told me (   ) open the window.", c:["not to","to not","don't","no to"], a:"not to", e:"tell + 人 + not to ～ は、「人に～しないように言う」という表現です。否定語 not は to の前に置きます。"},
   {u:"不定詞", d:1, q:"I saw him (   ) the street.", c:["cross","to cross","crossed","crosses"], a:"cross", e:"知覚動詞 see + 人 + 動詞の原形 で「人が～するのを見た」を表すため、cross が正解となります。「私は彼が通りを渡るのを見た」という意味です。"},
   {u:"不定詞", d:2, q:"He seems (   ) ill yesterday.", c:["to be","to have been","being","having been"], a:"to have been", e:"seem to have + 過去分詞 は、「～だったようだ」という意味を表します。病気だったのは seems より前の出来事なので、完了不定詞を用います。"},
   {u:"不定詞", d:1, q:"It is easy (   ) him to solve this problem.", c:["for","of","to","with"], a:"for", e:"It is + 形容詞 + for + 人 + to ～ は、「人が～することは…だ」という表現です。easy は人の性質ではなく、行為の難易度を表すので for を用います。"},
   {u:"不定詞", d:2, q:"I am eager (   ) you to meet my parents.", c:["for","of","to","with"], a:"for", e:"be eager for 人 to ～ で「人に～してほしいと強く願う」を表し、不定詞の意味上の主語は for + 人 で示すため、for が正解となります。「あなたにぜひ私の両親に会ってほしい」という意味です。"},
-  {u:"不定詞", d:1, q:"She was seen (   ) the building alone.", c:["enter","to enter","enters","entered"], a:"to enter", e:"知覚動詞 see は受動態になると後ろの動詞の原形が to 不定詞に変わるため、to enter が正解となります。「彼女は一人で建物に入るのを見られた」という意味です。"},
+  {u:"不定詞", d:2, q:"She was seen (   ) the building alone.", c:["enter","to enter","enters","entered"], a:"to enter", e:"知覚動詞 see は受動態になると後ろの動詞の原形が to 不定詞に変わるため、to enter が正解となります。「彼女は一人で建物に入るのを見られた」という意味です。"},
   {u:"不定詞", d:1, q:"My mother made me (   ) my room.", c:["clean","to clean","cleaning","cleaned"], a:"clean", e:"make + 人 + 動詞の原形 は、「人に～させる」という使役動詞の表現です。make の後ろは to を付けずに動詞の原形になります。"},
   {u:"不定詞", d:1, q:"She pretended (    ) interested in the discussion.", c:["be","being","to be","been"], a:"to be", e:"pretend to ～ は、「～するふりをする」という表現です。「彼女は話し合いに興味があるふりをした」という意味になります。"},
-  {u:"不定詞", d:1, q:"He is, so to (   ), a walking dictionary.", c:["speak","tell","write","talk"], a:"speak", e:"so to speak で「いわば」を表す慣用表現なので、speak が正解となります（so to say も同じ意味です）。「彼は、いわば生き字引だ」という意味です。"},
+  {u:"不定詞", d:2, q:"He is, so to (   ), a walking dictionary.", c:["speak","tell","write","talk"], a:"speak", e:"so to speak で「いわば」を表す慣用表現なので、speak が正解となります（so to say も同じ意味です）。「彼は、いわば生き字引だ」という意味です。"},
   {u:"不定詞", d:1, q:"I want (   ) to London next summer.", c:["go","to go","going","gone"], a:"to go", e:"want to + 動詞の原形 は、「～したい」という希望を表す基本表現です。"},
-  {u:"不定詞", d:1, q:"To (   ) the truth, I don't like him.", c:["tell","say","speak","talk"], a:"tell", e:"To tell the truth は、「本当のことを言うと」という慣用表現です。文全体を修飾する不定詞の表現としてよく使われます。"},
+  {u:"不定詞", d:2, q:"To (   ) the truth, I don't like him.", c:["tell","say","speak","talk"], a:"tell", e:"To tell the truth は、「本当のことを言うと」という慣用表現です。文全体を修飾する不定詞の表現としてよく使われます。"},
   {u:"不定詞", d:2, q:"With so many issues (     ), the committee postponed making a final decision.", c:["discuss","discussing","to discuss","discussed"], a:"to discuss", e:"With + 名詞 + to + 動詞の原形 は、「～すべき…がある状態で」という意味を表します。ここでは「議論すべき問題がたくさんあったので」という意味になります。"},
-  {u:"不定詞", d:1, q:"She grew up (   ) a famous pianist.", c:["to be","being","be","been"], a:"to be", e:"grow up to be ～ は、「成長して～になる」という慣用表現です。「彼女は成長して有名なピアニストになった」という意味です。"},
+  {u:"不定詞", d:2, q:"She grew up (   ) a famous pianist.", c:["to be","being","be","been"], a:"to be", e:"grow up to be ～ は、「成長して～になる」という慣用表現です。「彼女は成長して有名なピアニストになった」という意味です。"},
   {u:"不定詞", d:1, q:"I have something important (      ) you.", c:["tell","telling","told","to tell"], a:"to tell", e:"something + 形容詞 + to ～ の形で、「～するための大切な何か」という意味になります。「あなたに伝える大切なことがあります」という意味です。"},
   {u:"不定詞", d:1, q:"She is (   ) young to go to school.", c:["too","so","very","much"], a:"too", e:"too + 形容詞 + to ～ は、「…すぎて～できない」という意味を表します。「彼女は学校へ行くには幼すぎる」という意味です。"},
   {u:"不定詞", d:2, q:"He has no choice but (   ) his mistake.", c:["accept","to accept","accepting","accepted"], a:"to accept", e:"have no choice but to ～ は、「～するしか選択肢がない」という意味の慣用表現です。"},
   {u:"不定詞", d:2, q:"He is said (    ) the accident.", c:["causing","cause","to cause","to have caused"], a:"to have caused", e:"to have + 過去分詞 は、不定詞の表す内容が主節の動詞よりも前に起こったことを表します。「彼はその事故を引き起こしたと言われている」という意味になります。"},
   {u:"不定詞", d:1, q:"He studied hard (   ) the exam.", c:["pass","to pass","passing","passed"], a:"to pass", e:"to + 動詞の原形 は、「～するために」という目的を表します。「彼は試験に合格するために一生懸命勉強した」という意味です。"},
   {u:"不定詞", d:1, q:"I don't know what (   ) next.", c:["do","to do","doing","done"], a:"to do", e:"疑問詞 + to + 動詞の原形 は、「何をすべきか」「どうすればよいか」という意味を表します。what to do で「次に何をすべきか」という意味です。"},
-  {u:"動名詞", d:1, q:"This book is worth (   ) many times.", c:["read","to read","reading","readed"], a:"reading", e:"be worth + ～ing は、「～する価値がある」という意味です。「この本は何度も読む価値がある」という意味になります。"},
+  {u:"動名詞", d:2, q:"This book is worth (   ) many times.", c:["read","to read","reading","readed"], a:"reading", e:"be worth + ～ing は、「～する価値がある」という意味です。「この本は何度も読む価値がある」という意味になります。"},
   {u:"動名詞", d:1, q:"He denied (   ) the money.", c:["steal","stealing","to steal","stole"], a:"stealing", e:"deny + ～ing は、「～したことを否定する」という意味です。「彼はそのお金を盗んだことを否定した」という意味になります。"},
   {u:"動名詞", d:1, q:"Don't forget (   ) the letter on your way to school.", c:["post","to post","posting","posted"], a:"to post", e:"forget + to + 動詞の原形 は、「～するのを忘れる」という意味です。「学校へ行く途中で、その手紙を忘れずに投函してください」という意味になります。"},
   {u:"動名詞", d:2, q:"I regret (   ) that I cannot attend the meeting.", c:["inform","informing","to inform","informed"], a:"to inform", e:"regret + to + 動詞の原形 は、「残念ながら～する」という意味です。お知らせや謝罪でよく使われ、「会議に出席できないことを残念ながらお知らせします」という意味になります。"},
-  {u:"動名詞", d:1, q:"I couldn't help (   ) at his funny joke.", c:["laugh","to laugh","laughing","laughed"], a:"laughing", e:"cannot help + ～ing は、「～せずにはいられない」という慣用表現です。「彼のおもしろい冗談に笑わずにはいられなかった」という意味になります。"},
+  {u:"動名詞", d:2, q:"I couldn't help (   ) at his funny joke.", c:["laugh","to laugh","laughing","laughed"], a:"laughing", e:"cannot help + ～ing は、「～せずにはいられない」という慣用表現です。「彼のおもしろい冗談に笑わずにはいられなかった」という意味になります。"},
   {u:"動名詞", d:1, q:"Remember (   ) the door when you leave.", c:["lock","to lock","locking","locked"], a:"to lock", e:"remember + to + 動詞の原形 は、「忘れずに～する」という未来の行動を表します。「出かけるときは忘れずにドアに鍵をかけてください」という意味です。"},
   {u:"動名詞", d:2, q:"She tried (   ) the medicine, but it didn't help her cough.", c:["take","to taking","taking","taken"], a:"taking", e:"「せきには効かなかった」から実際に薬を飲んだと分かるので、try + ～ing（試しに～してみる）を使うため、taking が正解となります。try to ～ は「～しようと努力する」という意味です。"},
   {u:"動名詞", d:2, q:"There is no (   ) what will happen tomorrow.", c:["know","to know","knowing","known"], a:"knowing", e:"There is no + ～ing は、「～することはできない」「～しても無駄だ」という慣用表現です。「明日何が起こるか知ることはできない」という意味になります。"},
   {u:"動名詞", d:1, q:"She is proud of (   ) a teacher.", c:["be","to be","being","been"], a:"being", e:"前置詞 of の後ろには動名詞を用います。be proud of ～ing で、「～することを誇りに思う」という意味になります。"},
-  {u:"動名詞", d:1, q:"I cannot help (   ) when I watch this movie.", c:["cry","crying","to cry","cried"], a:"crying", e:"cannot help + ～ing は、「～せずにはいられない」という慣用表現です。「私はこの映画を見ると泣かずにはいられません」という意味になります。"},
+  {u:"動名詞", d:2, q:"I cannot help (   ) when I watch this movie.", c:["cry","crying","to cry","cried"], a:"crying", e:"cannot help + ～ing は、「～せずにはいられない」という慣用表現です。「私はこの映画を見ると泣かずにはいられません」という意味になります。"},
   {u:"動名詞", d:1, q:"He insisted on (   ) the bill for dinner.", c:["pay","to pay","paying","paid"], a:"paying", e:"insist on + ～ing は、「～することを主張する・言い張る」という意味です。「彼は夕食代を払うと言い張った」という意味になります。"},
   {u:"動名詞", d:1, q:"He tried (   ) the heavy box, but he couldn't move it.", c:["move","to move","moving","moved"], a:"to move", e:"try + to + 動詞の原形 は、「～しようと努力する」という意味です。「彼はその重い箱を動かそうとしたが、動かせなかった」という意味になります。"},
-  {u:"動名詞", d:1, q:"He is used to (   ) up early in the morning.", c:["get","to get","getting","got"], a:"getting", e:"be used to + ～ing は、「～することに慣れている」という意味です。to は前置詞なので、後ろは動名詞になります。"},
+  {u:"動名詞", d:2, q:"He is used to (   ) up early in the morning.", c:["get","to get","getting","got"], a:"getting", e:"be used to + ～ing は、「～することに慣れている」という意味です。to は前置詞なので、後ろは動名詞になります。"},
   {u:"動名詞", d:1, q:"I enjoy (   ) soccer with my friends on weekends.", c:["play","to play","playing","played"], a:"playing", e:"enjoy + ～ing は、「～することを楽しむ・好きである」という意味です。「私は週末に友達とサッカーをすることを楽しんでいます」という意味になります。"},
   {u:"動名詞", d:1, q:"Would you mind (   ) the window? It's a bit cold.", c:["close","to close","closing","closed"], a:"closing", e:"Would you mind + ～ing? は、「～していただけませんか」という丁寧な依頼の表現です。"},
   {u:"動名詞", d:1, q:"I will never forget (   ) the beautiful sunset in Hawaii.", c:["see","to see","seeing","seen"], a:"seeing", e:"forget + ～ing は、「～したことを忘れる」という意味です。「ハワイで美しい夕日を見たことを決して忘れない」という意味になります。"},
-  {u:"動名詞", d:1, q:"On (   ) the news, she burst into tears.", c:["hear","to hear","hearing","heard"], a:"hearing", e:"On + ～ing は、「～するとすぐに」という意味を表します。「その知らせを聞くとすぐに、彼女は泣き出した」という意味です。"},
+  {u:"動名詞", d:2, q:"On (   ) the news, she burst into tears.", c:["hear","to hear","hearing","heard"], a:"hearing", e:"On + ～ing は、「～するとすぐに」という意味を表します。「その知らせを聞くとすぐに、彼女は泣き出した」という意味です。"},
   {u:"動名詞", d:1, q:"I remember (   ) him at the station last week.", c:["see","to see","seeing","seen"], a:"seeing", e:"remember + ～ing は、「～したことを覚えている」という意味です。「私は先週駅で彼に会ったことを覚えている」という意味になります。"},
   {u:"動名詞", d:2, q:"I object to (   ) like a child.", c:["treat","to treat","treating","being treated"], a:"being treated", e:"object to + ～ing は、「～することに反対する」という意味です。ここでは「扱われる」という受け身なので、being treated を用います。"},
   {u:"動名詞", d:1, q:"She gave up (   ) to America because of the cost.", c:["go","to go","going","gone"], a:"going", e:"give up + ～ing は、「～することをあきらめる」という意味です。「彼女は費用のためにアメリカへ行くことをあきらめた」という意味になります。"},
   {u:"動名詞", d:1, q:"She insisted on (   ) by herself.", c:["go","going","to go","gone"], a:"going", e:"insist on + ～ing は、「～することを主張する」という意味です。「彼女は一人で行くと言い張った」という意味になります。"},
   {u:"動名詞", d:1, q:"I am looking forward to (   ) you soon.", c:["see","to see","seeing","seen"], a:"seeing", e:"look forward to + ～ing は、「～することを楽しみにする」という慣用表現です。to は前置詞なので、後ろは動名詞になります。"},
   {u:"動名詞", d:1, q:"He finished (   ) his homework an hour ago.", c:["write","to write","writing","written"], a:"writing", e:"finish + ～ing は、「～し終える」という意味です。「彼は1時間前に宿題を書き終えた」という意味になります。"},
-  {u:"動名詞", d:1, q:"It is no use (   ) about the past.", c:["cry","to cry","crying","cried"], a:"crying", e:"It is no use + ～ing は、「～しても無駄だ」という慣用表現です。「過去のことで泣いても無駄だ」という意味になります。"},
-  {u:"分詞", d:1, q:"(   ) by the beautiful scenery, we stopped the car.", c:["Impressing","Impressed","Having impress","To impress"], a:"Impressed", e:"過去分詞を用いた分詞構文で、「美しい景色に感動して」という受け身の意味を表します。"},
+  {u:"動名詞", d:2, q:"It is no use (   ) about the past.", c:["cry","to cry","crying","cried"], a:"crying", e:"It is no use + ～ing は、「～しても無駄だ」という慣用表現です。「過去のことで泣いても無駄だ」という意味になります。"},
+  {u:"分詞", d:2, q:"(   ) by the beautiful scenery, we stopped the car.", c:["Impressing","Impressed","Having impress","To impress"], a:"Impressed", e:"過去分詞を用いた分詞構文で、「美しい景色に感動して」という受け身の意味を表します。"},
   {u:"分詞", d:1, q:"I received a letter (   ) in English.", c:["write","to write","writing","written"], a:"written", e:"過去分詞は名詞を後ろから修飾し、「英語で書かれた手紙」という意味を表します。"},
   {u:"分詞", d:1, q:"We were (   ) to hear the news of his sudden death.", c:["shock","to shock","shocking","shocked"], a:"shocked", e:"過去分詞は、「（人が）～させられた」という感情を表します。shocked は、「衝撃を受けた」という意味です。"},
-  {u:"分詞", d:1, q:"With his arms (   ), he stood under the big clock.", c:["fold","to fold","folding","folded"], a:"folded", e:"with + 名詞 + 過去分詞 は、「～された状態で」という意味を表します。with his arms folded は、「腕を組んで」という意味です。"},
+  {u:"分詞", d:2, q:"With his arms (   ), he stood under the big clock.", c:["fold","to fold","folding","folded"], a:"folded", e:"with + 名詞 + 過去分詞 は、「～された状態で」という意味を表します。with his arms folded は、「腕を組んで」という意味です。"},
   {u:"分詞", d:1, q:"The man (   ) by the window is my English teacher.", c:["stand","standing","stood","being stood"], a:"standing", e:"現在分詞は前の名詞を後ろから修飾し、「～している」という意味を表します。the man standing by the window は、「窓のそばに立っている男性」という意味です。"},
-  {u:"分詞", d:1, q:"(   ) what to say, she remained silent.", c:["Not","To not","Knowing not","Not knowing"], a:"Not knowing", e:"分詞構文を否定するときは、Not を分詞の前に置きます。Not knowing は、「何を言えばよいかわからなかったので」という意味です。"},
+  {u:"分詞", d:2, q:"(   ) what to say, she remained silent.", c:["Not","To not","Knowing not","Not knowing"], a:"Not knowing", e:"分詞構文を否定するときは、Not を分詞の前に置きます。Not knowing は、「何を言えばよいかわからなかったので」という意味です。"},
   {u:"分詞", d:1, q:"The game was very (   ), and everyone cheered.", c:["excite","to excite","exciting","excited"], a:"exciting", e:"現在分詞は、「（物事が）人を～させる」という能動的な意味を表します。exciting は、「わくわくさせるような」という意味です。"},
   {u:"分詞", d:2, q:"(   ) his homework, he went out to play with his friends.", c:["Finish","To finish","Finished","Having finished"], a:"Having finished", e:"「宿題を終えたあとで、友だちと遊びに出かけた」という、主節より前に終わった動作を表すため、完了形の分詞構文 Having finished が正解となります。"},
-  {u:"分詞", d:1, q:"Not (   ) what to do, she asked her teacher for advice.", c:["know","knowing","known","to know"], a:"knowing", e:"分詞構文の否定は Not + ～ing の形です。Not knowing は、「どうすればよいかわからなかったので」という意味になります。"},
-  {u:"分詞", d:1, q:"Generally (   ), Japanese people are very polite.", c:["speak","to speak","speaking","spoken"], a:"speaking", e:"Generally speaking は、「一般的に言えば」という意味の慣用表現です。"},
+  {u:"分詞", d:2, q:"Not (   ) what to do, she asked her teacher for advice.", c:["know","knowing","known","to know"], a:"knowing", e:"分詞構文の否定は Not + ～ing の形です。Not knowing は、「どうすればよいかわからなかったので」という意味になります。"},
+  {u:"分詞", d:2, q:"Generally (   ), Japanese people are very polite.", c:["speak","to speak","speaking","spoken"], a:"speaking", e:"Generally speaking は、「一般的に言えば」という意味の慣用表現です。"},
   {u:"分詞", d:1, q:"I heard my name (   ) from behind.", c:["call","to call","calling","called"], a:"called", e:"hear + 目的語 + 過去分詞 は、「～されるのを聞く」という意味です。名前は「呼ばれる」ものなので、過去分詞 called を用います。"},
   {u:"分詞", d:1, q:"The boy (   ) a book under the tree is my brother.", c:["read","to read","reading","readed"], a:"reading", e:"現在分詞は、「～している」という意味で名詞を修飾します。the boy reading a book は、「木の下で本を読んでいる少年」という意味です。"},
   {u:"分詞", d:2, q:"With tears (   ) down her cheeks, she told the story.", c:["run","to run","running","runned"], a:"running", e:"with + 名詞 + 現在分詞 は、「～が…している状態で」という意味を表します。With tears running down her cheeks は、「涙を頬に流しながら」という意味です。"},
   {u:"分詞", d:1, q:"There are many people (   ) for the bus over there.", c:["wait","to wait","waiting","waited"], a:"waiting", e:"現在分詞は、名詞を後ろから修飾して「～している人」という意味を表します。people waiting for the bus は、「バスを待っている人々」という意味です。"},
   {u:"分詞", d:1, q:"He kept me (   ) for more than an hour in the rain.", c:["wait","to wait","waiting","waited"], a:"waiting", e:"keep + 人 + ～ing は、「人を～し続けさせる」という表現です。kept me waiting で、「私は1時間以上雨の中で待たされた」という意味になります。"},
-  {u:"分詞", d:1, q:"She sat (   ) by her children on the sofa.", c:["surround","to surround","surrounding","surrounded"], a:"surrounded", e:"過去分詞は、「～に囲まれた」という受け身の状態を表します。surrounded by her children は、「子どもたちに囲まれて」という意味です。"},
+  {u:"分詞", d:2, q:"She sat (   ) by her children on the sofa.", c:["surround","to surround","surrounding","surrounded"], a:"surrounded", e:"過去分詞は、「～に囲まれた」という受け身の状態を表します。surrounded by her children は、「子どもたちに囲まれて」という意味です。"},
   {u:"分詞", d:1, q:"(   ) that it was going to rain, I took an umbrella with me.", c:["Know","To know","Knowing","Known"], a:"Knowing", e:"現在分詞を用いた分詞構文で、「雨が降りそうだと知って」という理由を表しています。"},
   {u:"分詞", d:1, q:"The languages (   ) in Canada are English and French.", c:["speak","speaks","speaking","spoken"], a:"spoken", e:"「カナダで話されている言語は英語とフランス語だ」という受け身の意味で、過去分詞が後ろから名詞を修飾するため、spoken が正解となります。"},
   {u:"分詞", d:1, q:"She left the water (   ) in the bathroom.", c:["run","to run","running","runned"], a:"running", e:"leave + 目的語 + ～ing は、「～を…し続けたままにする」という意味です。left the water running は、「水を出しっぱなしにした」という意味になります。"},
-  {u:"分詞", d:1, q:"Judging (   ) his accent, he must be from Britain.", c:["from","on","at","with"], a:"from", e:"Judging from ～ で「～から判断すると」を表す慣用表現なので、from が正解となります（Judging by ～ も同じ意味です）。「なまりから判断すると、彼はイギリス出身に違いない」という意味です。"},
+  {u:"分詞", d:2, q:"Judging (   ) his accent, he must be from Britain.", c:["from","on","at","with"], a:"from", e:"Judging from ～ で「～から判断すると」を表す慣用表現なので、from が正解となります（Judging by ～ も同じ意味です）。「なまりから判断すると、彼はイギリス出身に違いない」という意味です。"},
   {u:"分詞", d:2, q:"Weather (   ), we will go on a picnic tomorrow.", c:["permit","to permit","permitting","permitted"], a:"permitting", e:"Weather permitting は、「天気がよければ」という意味の独立分詞構文です。"},
   {u:"分詞", d:1, q:"The girl (   ) the piano is my cousin.", c:["played","playing","was playing","having played"], a:"playing", e:"現在分詞が名詞を修飾し、「ピアノを弾いている少女」という意味になります。the girl playing the piano の形です。"},
   {u:"分詞", d:1, q:"He had his hair (   ) at the barbershop yesterday.", c:["cut","to cut","cutting","having cut"], a:"cut", e:"have + 目的語 + 過去分詞 は、「～してもらう」という使役表現です。had his hair cut は、「髪を切ってもらった」という意味になります。"},
@@ -2595,19 +2607,19 @@ var QUESTIONS = [
   {u:"比較", d:1, q:"Ken runs (   ) than any other student in his class.", c:["fast","faster","fastest","as fast"], a:"faster", e:"than any other + 単数名詞 があるので比較級を用います。faster で、「クラスの他のどの生徒よりも速く走る」という意味です。"},
   {u:"比較", d:2, q:"A dolphin is (   ) more a fish than a dog is.", c:["no","any","very","less"], a:"no", e:"no more A than B で「BがAでないのと同様にAではない」を表すため、no が正解となります。「イルカが魚でないのは、犬が魚でないのと同じだ」という意味です。"},
   {u:"比較", d:1, q:"This book is (   ) more interesting than that one.", c:["very","much","so","too"], a:"much", e:"比較級 more interesting を強調する語は much です。「ずっと面白い」という意味になります。"},
-  {u:"比較", d:1, q:"I prefer staying at home (   ) going out on rainy days.", c:["to","than","of","with"], a:"to", e:"prefer A to B は「BよりAを好む」という表現です。「雨の日は外出するより家にいるほうが好きだ」という意味になります。"},
+  {u:"比較", d:2, q:"I prefer staying at home (   ) going out on rainy days.", c:["to","than","of","with"], a:"to", e:"prefer A to B は「BよりAを好む」という表現です。「雨の日は外出するより家にいるほうが好きだ」という意味になります。"},
   {u:"比較", d:1, q:"He is (   ) the wisest man in our town.", c:["by far","very","so","too"], a:"by far", e:"最上級を強調する表現は by far です。by far the wisest で「群を抜いて最も賢い」という意味になります。"},
   {u:"比較", d:1, q:"This car is less expensive (   ) that sports car.", c:["than","as","to","of"], a:"than", e:"less + 形容詞 + than で「～ほど…でない」という意味です。「そのスポーツカーほど高くない」という意味になります。"},
   {u:"比較", d:2, q:"He is as brave a soldier (   ) ever lived.", c:["as","than","so","that"], a:"as", e:"as + 形容詞 + a + 名詞 + as ever lived で「これまでに生きたどの～にも劣らない…」を表すため、as が正解となります。「彼はこれまでに生きたどの兵士にも劣らず勇敢な兵士だ」という意味です。"},
   {u:"比較", d:2, q:"He had a bad fall, but he was none the (   ) for it.", c:["worse","better","good","bad"], a:"worse", e:"「ひどく転んだが、そのせいで少しも具合が悪くなっていなかった」という意味で、none the worse for ～（～のせいで少しも悪くなっていない）を使うため、worse が正解となります。"},
-  {u:"比較", d:1, q:"He is senior (   ) me by three years at the office.", c:["to","than","of","with"], a:"to", e:"senior to ～ は「～より年上・先輩である」という慣用表現です。than は使いません。"},
+  {u:"比較", d:2, q:"He is senior (   ) me by three years at the office.", c:["to","than","of","with"], a:"to", e:"senior to ～ は「～より年上・先輩である」という慣用表現です。than は使いません。"},
   {u:"比較", d:1, q:"He doesn't have (   ) much money as his brother does.", c:["so","than","very","too"], a:"so", e:"否定文の同等比較は not so (as) ～ as ... を用います。「兄ほどお金を持っていない」という意味です。"},
   {u:"比較", d:1, q:"Mt. Fuji is the (   ) mountain in Japan.", c:["high","higher","highest","as high"], a:"highest", e:"日本で最も高い山なので最上級 the highest を用います。"},
   {u:"比較", d:1, q:"The Nile is longer than (   ) other river in the world.", c:["any","all","some","no"], a:"any", e:"比較級の形 longer than any other + 単数名詞 を用いて、「世界の他のどの川よりも長い」という意味を表します。"},
-  {u:"比較", d:1, q:"The population of Tokyo is larger than (   ) of Kyoto.", c:["that","this","those","these"], a:"that", e:"前に出た population を繰り返さないため、単数名詞の代用として that を用います。"},
+  {u:"比較", d:2, q:"The population of Tokyo is larger than (   ) of Kyoto.", c:["that","this","those","these"], a:"that", e:"前に出た population を繰り返さないため、単数名詞の代用として that を用います。"},
   {u:"比較", d:2, q:"He has no (   ) than a million dollars in the bank. He is very rich.", c:["more","less","as","so"], a:"less", e:"「彼はとても金持ちだ」とあるので、「銀行に100万ドルも持っている」と多さを強調する no less than（～も）を使うため、less が正解となります。"},
-  {u:"比較", d:1, q:"The higher you climb, the (   ) it becomes.", c:["cold","colder","coldest","as cold"], a:"colder", e:"The + 比較級, the + 比較級 の構文で、「高く登れば登るほど、寒くなる」という意味です。"},
-  {u:"比較", d:1, q:"He has no (   ) than two dollars in his wallet. He can't even buy lunch.", c:["more","less","as","so"], a:"more", e:"「昼食さえ買えない」とあるので、「財布にたった2ドルしか入っていない」と少なさを表す no more than（たった～しか）を使うため、more が正解となります。"},
+  {u:"比較", d:2, q:"The higher you climb, the (   ) it becomes.", c:["cold","colder","coldest","as cold"], a:"colder", e:"The + 比較級, the + 比較級 の構文で、「高く登れば登るほど、寒くなる」という意味です。"},
+  {u:"比較", d:2, q:"He has no (   ) than two dollars in his wallet. He can't even buy lunch.", c:["more","less","as","so"], a:"more", e:"「昼食さえ買えない」とあるので、「財布にたった2ドルしか入っていない」と少なさを表す no more than（たった～しか）を使うため、more が正解となります。"},
   {u:"時制", d:1, q:"I will tell him the news when he (   ) back.", c:["comes","came","will come","is coming"], a:"comes", e:"「彼が戻ってきたら」という時を表す【副詞節】（when節）の中では、未来のことでも現在形を用いるため、comes が正解となります。"},
   {u:"時制", d:1, q:"I (   ) this book twice, so I know the story well.", c:["reads","have read","had read","was reading"], a:"have read", e:"「これまでに2回読んだことがあるので、話をよく知っている」という現在までの経験を表すため、現在完了形（have + 過去分詞）の have read が正解となります。"},
   {u:"時制", d:1, q:"He said that he (   ) busy the next day.", c:["is","was","will be","would be"], a:"would be", e:"主節の動詞が過去形（said）であるため、時制の一致により「翌日の未来の予定」を表す【助動詞】 will が過去形の would に変化し、would be が正解となります。"},
@@ -2627,46 +2639,46 @@ var QUESTIONS = [
   {u:"時制", d:1, q:"He looks tired. He (   ) all morning.", c:["works","worked","has been working","had worked"], a:"has been working", e:"「彼は今疲れて見える」という現在に繋がる原因として「午前中ずっと働き続けている」という現在の動作の継続を表すため、現在完了進行形の has been working が正解となります。"},
   {u:"時制", d:1, q:"She (   ) tennis when it started to rain.", c:["plays","played","was playing","has played"], a:"was playing", e:"「雨が降り始めた（過去の一時点）」ときに、ちょうどテニスをしている動作が進行中だったことを表すため、過去進行形の was playing が正解となります。"},
   {u:"時制", d:1, q:"When I (   ) high school, I want to study abroad.", c:["graduate","graduated","will graduate","would graduate"], a:"graduate", e:"「高校を卒業したら」という時を表す【副詞節】（when節）の中では、未来のことでも現在形を用いるため、graduate が正解となります。"},
-  {u:"時制", d:2, q:"We (   ) each other for five years when we graduated.", c:["know","knew","have known","had known"], a:"had known", e:"「卒業した（過去の一時点）」より前の期間から「5年間ずっとお互いを知っていた」という、過去の時点までの「状態の継続」を表すため、過去完了形の had known が正解となります。"},
+  {u:"時制", d:1, q:"We (   ) each other for five years when we graduated.", c:["know","knew","have known","had known"], a:"had known", e:"「卒業した（過去の一時点）」より前の期間から「5年間ずっとお互いを知っていた」という、過去の時点までの「状態の継続」を表すため、過去完了形の had known が正解となります。"},
   {u:"関係詞", d:1, q:"This is the lake (   ) we visited last summer vacation.", c:["where","which","in which","at which"], a:"which", e:"visited は目的語を必要とする他動詞なので、目的格の関係代名詞 which を用います。"},
   {u:"関係詞", d:1, q:"She is looking for a house (   ) roof is red.", c:["who","whose","which","of which"], a:"whose", e:"家の「屋根」という所有関係を表すので whose を用います。whose roof is red は、「屋根が赤い家」という意味です。"},
   {u:"関係詞", d:1, q:"The boy (   ) lives next door is a famous tennis player.", c:["who","whom","whose","which"], a:"who", e:"先行詞が人で、関係詞節の中で主語になるので、主格の関係代名詞 who を用います。"},
-  {u:"関係詞", d:1, q:"(   ) happens, I will always stand by your side.", c:["Whatever","Whenever","Wherever","However"], a:"Whatever", e:"Whatever は、「何が起ころうとも」という意味の複合関係代名詞です。Whatever happens で、「何が起ころうとも、私はいつもあなたの味方です」という意味になります。"},
+  {u:"関係詞", d:2, q:"(   ) happens, I will always stand by your side.", c:["Whatever","Whenever","Wherever","However"], a:"Whatever", e:"Whatever は、「何が起ころうとも」という意味の複合関係代名詞です。Whatever happens で、「何が起ころうとも、私はいつもあなたの味方です」という意味になります。"},
   {u:"関係詞", d:2, q:"There is no rule (   ) has some exceptions.", c:["but","whom","whose","what"], a:"but", e:"There is no ～ but … は「…しない～はない」という意味の古い慣用表現（but ＝ that … not）で、「例外のない規則はない」という意味になるため、but が正解となります。今は Every rule has some exceptions. のように言うのが普通です。"},
   {u:"関係詞", d:1, q:"I will never forget the day (   ) I first met you.", c:["where","when","why","how"], a:"when", e:"先行詞が the day のとき、時を表す関係副詞 when を用います。「私が初めてあなたに会った日」という意味です。"},
   {u:"関係詞", d:2, q:"He told me to study hard, (   ) advice I followed.", c:["which","whose","what","that"], a:"which", e:"which + 名詞 で前の文の内容を受け、「そしてその助言に私は従った」を表す（関係形容詞の which）ため、which が正解となります。"},
   {u:"関係詞", d:1, q:"(   ) he says is always true and reliable.", c:["What","Which","That","Who"], a:"What", e:"What は、「～すること・もの」という意味を表す関係代名詞です。What he says は、「彼の言うこと」という意味になります。"},
-  {u:"関係詞", d:1, q:"(   ) rich he may be, he is not happy at all.", c:["Whatever","Whenever","Wherever","However"], a:"However", e:"However + 形容詞 + 主語 + may ... は、「どんなに～であっても」という譲歩を表す表現です。「どんなにお金持ちでも、彼は少しも幸せではない」という意味になります。"},
+  {u:"関係詞", d:2, q:"(   ) rich he may be, he is not happy at all.", c:["Whatever","Whenever","Wherever","However"], a:"However", e:"However + 形容詞 + 主語 + may ... は、「どんなに～であっても」という譲歩を表す表現です。「どんなにお金持ちでも、彼は少しも幸せではない」という意味になります。"},
   {u:"関係詞", d:1, q:"The girl (   ) mother is a famous singer is in my class.", c:["who","whom","whose","which"], a:"whose", e:"所有を表す関係代名詞は whose を用います。whose mother で、「母親が有名な歌手である少女」という意味になります。"},
   {u:"関係詞", d:1, q:"This is (   ) he solved the difficult puzzle so fast.", c:["how","what","which","whose"], a:"how", e:"「これが、彼がその難しいパズルをとても速く解いた方法だ」という意味で、方法を表す関係副詞 how を使うため、how が正解となります。the way と how は並べて使いません。"},
   {u:"関係詞", d:1, q:"Do you know the reason (   ) she left early yesterday?", c:["where","when","why","how"], a:"why", e:"先行詞が the reason のときは、理由を表す関係副詞 why を用います。「彼女が昨日早く帰った理由」という意味です。"},
   {u:"関係詞", d:1, q:"This is the town (   ) I was born and grew up.", c:["where","when","why","how"], a:"where", e:"先行詞が the town で、「そこで生まれ育った」という場所を表すので、関係副詞 where を用います。"},
   {u:"関係詞", d:1, q:"This is the book (   ) my father bought for me yesterday.", c:["who","whom","whose","which"], a:"which", e:"bought の目的語になるので、目的格の関係代名詞 which を用います。「父が昨日買ってくれた本」という意味です。"},
-  {u:"関係詞", d:1, q:"You can choose (   ) you like from these books.", c:["whoever","whomever","whichever","whose"], a:"whichever", e:"「これらの本の中から好きなものをどれでも選んでよい」という意味で、決まった範囲の中の「どれでも～なもの」を表す複合関係代名詞を使うため、whichever が正解となります。"},
+  {u:"関係詞", d:2, q:"You can choose (   ) you like from these books.", c:["whoever","whomever","whichever","whose"], a:"whichever", e:"「これらの本の中から好きなものをどれでも選んでよい」という意味で、決まった範囲の中の「どれでも～なもの」を表す複合関係代名詞を使うため、whichever が正解となります。"},
   {u:"関係詞", d:1, q:"This is the very watch (   ) I have been looking for.", c:["that","whose","who","whom"], a:"that", e:"先行詞の watch はものなので who・whom は使えず、the very（まさにその）がつくときは that が好まれるため、that が正解となります。「これがまさに私が探していた時計だ」という意味です。"},
   {u:"関係詞", d:1, q:"He is the teacher (   ) everyone respects deeply.", c:["what","whom","whose","which"], a:"whom", e:"respects の目的語になるので、目的格の関係代名詞 whom を用います。「みんなが深く尊敬している先生」という意味です。"},
   {u:"関係詞", d:2, q:"I gave him what (   ) money I had in my pocket.", c:["little","few","much","many"], a:"little", e:"what little + 名詞 は、「わずかしかない～すべて」という慣用表現です。「ポケットに入っていたわずかなお金を全部彼にあげた」という意味になります。"},
   {u:"関係詞", d:2, q:"He has two sons, (   ) became doctors in Tokyo.", c:["who","whom","both of whom","which"], a:"both of whom", e:"先行詞が two sons で、コンマの後なので非制限用法です。both of whom は、「その二人とも」という意味になります。"},
-  {u:"関係詞", d:1, q:"You can invite (   ) wants to come to the party.", c:["whoever","whomever","whichever","whatever"], a:"whoever", e:"whoever は、「～する人はだれでも」という意味の複合関係代名詞です。「パーティーに来たい人はだれでも招待してよい」という意味になります。"},
+  {u:"関係詞", d:2, q:"You can invite (   ) wants to come to the party.", c:["whoever","whomever","whichever","whatever"], a:"whoever", e:"whoever は、「～する人はだれでも」という意味の複合関係代名詞です。「パーティーに来たい人はだれでも招待してよい」という意味になります。"},
   {u:"仮定法", d:2, q:"To hear him speak English, you (   ) take him for an American.", c:["will","would","can","must"], a:"would", e:"To hear him speak English は、「彼が英語を話すのを聞けば」という条件を表す不定詞です。would take A for B は、「AをBだと思うだろう」という意味になります。"},
-  {u:"仮定法", d:1, q:"(   ) I rich, I would buy that luxury sports car.", c:["Am","Was","Were","Had been"], a:"Were", e:"現在の事実に反する仮定では、I were ... を用います。「もし私がお金持ちなら、その高級スポーツカーを買うのに」という意味です。"},
-  {u:"仮定法", d:1, q:"If it (   ) to rain tomorrow, the baseball game would be put off.", c:["rains","rained","were","should"], a:"were", e:"未来について可能性の低い仮定は If + 主語 + were to + 動詞の原形 で表すため、were が正解となります。「万一明日雨が降るようなことがあれば、野球の試合は延期されるだろう」という意味です。"},
-  {u:"仮定法", d:1, q:"If you (   ) to go, I would gladly take you there.", c:["were","wants","should","is"], a:"were", e:"If + 主語 + were to + 動詞の原形 は「万一～することになったら」という未来の仮定を表し、主節が would + 動詞の原形 なので、were が正解となります。「万一あなたが行くことになったら、喜んでそこへ連れて行ってあげます」という意味です。"},
+  {u:"仮定法", d:2, q:"(   ) I rich, I would buy that luxury sports car.", c:["Am","Was","Were","Had been"], a:"Were", e:"現在の事実に反する仮定では、I were ... を用います。「もし私がお金持ちなら、その高級スポーツカーを買うのに」という意味です。"},
+  {u:"仮定法", d:2, q:"If it (   ) to rain tomorrow, the baseball game would be put off.", c:["rains","rained","were","should"], a:"were", e:"未来について可能性の低い仮定は If + 主語 + were to + 動詞の原形 で表すため、were が正解となります。「万一明日雨が降るようなことがあれば、野球の試合は延期されるだろう」という意味です。"},
+  {u:"仮定法", d:2, q:"If you (   ) to go, I would gladly take you there.", c:["were","wants","should","is"], a:"were", e:"If + 主語 + were to + 動詞の原形 は「万一～することになったら」という未来の仮定を表し、主節が would + 動詞の原形 なので、were が正解となります。「万一あなたが行くことになったら、喜んでそこへ連れて行ってあげます」という意味です。"},
   {u:"仮定法", d:1, q:"If I (   ) a bird, I could fly to you across the sea.", c:["am","was","were","had been"], a:"were", e:"現在の事実に反する仮定では、If I were a bird のように were を用います。「もし私が鳥なら、海を越えてあなたのもとへ飛んで行けるのに」という意味です。"},
   {u:"仮定法", d:1, q:"I wish you (   ) me about the plan last night.", c:["tell","told","have told","had told"], a:"had told", e:"I wish + 主語 + had + 過去分詞 は、過去の事実に反する願望を表します。「昨夜その計画を教えてくれたらよかったのに」という意味です。"},
   {u:"仮定法", d:2, q:"An honest person would (   ) the truth to the police yesterday.", c:["tell","have told","have been told","told"], a:"have told", e:"yesterday（昨日）とあるので過去の事実に反する仮定となり、「正直な人なら昨日警察に本当のことを話していただろう」を would have + 過去分詞 で表すため、have told が正解となります。"},
   {u:"仮定法", d:1, q:"If it (   ) for your timely help, I would have failed.", c:["is not","was not","were not","had not been"], a:"had not been", e:"If it had not been for ～ は、「もし～がなかったら」という意味の慣用表現です。「あなたの適切な助けがなければ、私は失敗していただろう」という意味になります。"},
   {u:"仮定法", d:2, q:"(   ) I known your phone number, I would have called you.", c:["Have","Had","Should","Would"], a:"Had", e:"Had + 主語 + 過去分詞 は、If + 主語 + had + 過去分詞 の If を省略した倒置です。「もし電話番号を知っていたら、電話しただろうに」という意味になります。"},
   {u:"仮定法", d:1, q:"He talks as if he (   ) everything about the political scandal.", c:["know","knew","has known","is knowing"], a:"knew", e:"as if + 主語 + 過去形 で「まるで～であるかのように」という現在の事実に反する様子を表すため、knew が正解となります。「彼はまるでその政治スキャンダルについて何でも知っているかのように話す」という意味です。"},
-  {u:"仮定法", d:1, q:"(   ) it rain tomorrow, the outdoor concert will be canceled.", c:["Should","Would","Could","Might"], a:"Should", e:"Should + 主語 + 動詞の原形 は、If + 主語 + should + 動詞の原形 の倒置です。「万一明日雨が降れば」という意味になります。"},
+  {u:"仮定法", d:2, q:"(   ) it rain tomorrow, the outdoor concert will be canceled.", c:["Should","Would","Could","Might"], a:"Should", e:"Should + 主語 + 動詞の原形 は、If + 主語 + should + 動詞の原形 の倒置です。「万一明日雨が降れば」という意味になります。"},
   {u:"仮定法", d:1, q:"If I had known the truth then, I (   ) you at once.", c:["told","will tell","would tell","would have told"], a:"would have told", e:"過去の事実に反する仮定では、主節は would have + 過去分詞 を用います。「もしあのとき真実を知っていたら、すぐにあなたに伝えただろう」という意味です。"},
-  {u:"仮定法", d:1, q:"It is high time you (   ) to bed. It's past midnight.", c:["go","went","going","have gone"], a:"went", e:"It is high time + 主語 + 過去形 は、「もう～してもよい頃だ」という意味の慣用表現です。実際にはまだしていないことを表します。"},
+  {u:"仮定法", d:2, q:"It is high time you (   ) to bed. It's past midnight.", c:["go","went","going","have gone"], a:"went", e:"It is high time + 主語 + 過去形 は、「もう～してもよい頃だ」という意味の慣用表現です。実際にはまだしていないことを表します。"},
   {u:"仮定法", d:1, q:"If it (   ) for the sun, nothing could live on the earth.", c:["is not","was not","were not","had not been"], a:"were not", e:"If it were not for ～ は、「もし～がなければ」という現在の仮定を表す慣用表現です。「太陽がなければ、地球上の生物は生きられないだろう」という意味になります。"},
   {u:"仮定法", d:1, q:"He looked as if he (   ) a ghost a few minutes ago.", c:["sees","saw","has seen","had seen"], a:"had seen", e:"as if + 主語 + had + 過去分詞 は、過去の事実に反する様子を表します。「数分前に幽霊を見たかのようだった」という意味です。"},
   {u:"仮定法", d:1, q:"I wish I (   ) play the piano as beautifully as her.", c:["can","could","will","would"], a:"could", e:"I wish + 主語 + could + 動詞の原形 は、「～できればいいのに」という現在の願望を表します。「彼女のように美しくピアノが弾けたらいいのに」という意味です。"},
   {u:"仮定法", d:1, q:"Without water, no living things (   ) on this planet.", c:["could lived","could live","cannot live","could not live"], a:"could live", e:"Without ～ は「もし～がなければ」という仮定を表し、主節は仮定法過去（could + 動詞の原形）になるため、could live が正解となります。no があるので not は重ねません。「水がなければ、この惑星ではどんな生物も生きられないだろう」という意味です。"},
   {u:"仮定法", d:2, q:"If I (   ) harder in my youth, I would be happier now.", c:["study","studied","have studied","had studied"], a:"had studied", e:"過去の事実が現在に影響している仮定法（混合仮定法）です。If + 主語 + had + 過去分詞 に対し、主節は would + 動詞の原形 を用います。"},
-  {u:"仮定法", d:1, q:"A wise man would not (   ) such a foolish mistake.", c:["make","made","to make","making"], a:"make", e:"would の後ろは動詞の原形を用います。would not make で、「賢い人ならそんな愚かな間違いはしないだろう」という意味です。"},
+  {u:"仮定法", d:2, q:"A wise man would not (   ) such a foolish mistake.", c:["make","made","to make","making"], a:"make", e:"would の後ろは動詞の原形を用います。would not make で、「賢い人ならそんな愚かな間違いはしないだろう」という意味です。"},
   {u:"接続詞", d:1, q:"Both Ken (   ) John are good at playing tennis.", c:["and","but","or","so"], a:"and", e:"both A and B は、「AもBも両方とも」という意味の相関接続詞です。「ケンもジョンもテニスが得意です」という意味になります。"},
   {u:"接続詞", d:2, q:"Not only the students but also the teacher (   ) excited.", c:["is","are","was","were"], a:"was", e:"not only A but also B では、動詞は B に一致します（近接一致）。the teacher は単数なので was を用います。"},
   {u:"接続詞", d:1, q:"Whether you like it (   ) not, you have to do it.", c:["or","nor","but","and"], a:"or", e:"whether A or not は、「～であろうとなかろうと」という意味の表現です。「好きであろうとなかろうと、それをしなければならない」という意味になります。"},
@@ -2675,11 +2687,11 @@ var QUESTIONS = [
   {u:"接続詞", d:1, q:"Neither he (   ) I am responsible for the failure.", c:["and","but","or","nor"], a:"nor", e:"neither A nor B は、「AもBもどちらも～ない」という意味です。動詞は B に一致するため、I に合わせて am になります。"},
   {u:"接続詞", d:2, q:"He did not come to school today, (   ) he was very sick.", c:["for","so","but","and"], a:"for", e:"for は、「というのは～だから」という理由を表す接続詞です。「彼はとても具合が悪かったので、今日は学校に来ませんでした」という意味になります。"},
   {u:"接続詞", d:1, q:"He has (   ) many books that he can't read them all.", c:["so","such","very","too"], a:"so", e:"so + many + 名詞 + that ... は、「とてもたくさんの…なので～」という意味です。「本があまりにも多いので全部読むことができない」という意味になります。"},
-  {u:"接続詞", d:1, q:"There is no doubt (   ) he will succeed in the business.", c:["that","what","if","whether"], a:"that", e:"There is no doubt that ... は、「…であることは間違いない」という意味の慣用表現です。"},
+  {u:"接続詞", d:2, q:"There is no doubt (   ) he will succeed in the business.", c:["that","what","if","whether"], a:"that", e:"There is no doubt that ... は、「…であることは間違いない」という意味の慣用表現です。"},
   {u:"接続詞", d:1, q:"Study hard, (   ) you will pass the difficult exam.", c:["and","or","but","so"], a:"and", e:"命令文 + and ... は、「～しなさい。そうすれば…」という意味になります。「一生懸命勉強しなさい。そうすれば難しい試験に合格できる」という意味です。"},
   {u:"接続詞", d:1, q:"He is not only intelligent (   ) also very kind to everyone.", c:["but","and","or","so"], a:"but", e:"not only A but also B は、「AだけでなくBも」という意味の相関接続詞です。"},
   {u:"接続詞", d:1, q:"Will you go by train (   ) by bus to the airport?", c:["and","but","or","so"], a:"or", e:"or は、「～それとも…」という選択を表します。「電車で行きますか、それともバスで行きますか」という意味です。"},
-  {u:"接続詞", d:1, q:"The news (   ) he won the first prize surprised us all.", c:["that","what","which","whom"], a:"that", e:"that は、The news の内容を表す同格の接続詞です。「彼が一等賞を取ったという知らせ」という意味になります。"},
+  {u:"接続詞", d:2, q:"The news (   ) he won the first prize surprised us all.", c:["that","what","which","whom"], a:"that", e:"that は、The news の内容を表す同格の接続詞です。「彼が一等賞を取ったという知らせ」という意味になります。"},
   {u:"接続詞", d:1, q:"It is true that he is young, (   ) he is very reliable.", c:["and","but","or","so"], a:"but", e:"It is true that ..., but ... は、「確かに…だが、…」という譲歩を表す表現です。"},
   {u:"接続詞", d:2, q:"The problem is not that he is lazy (   ) that he lacks experience.", c:["but","and","or","so"], a:"but", e:"not A but B は、「AではなくBだ」という意味です。「問題は彼が怠け者であることではなく、経験不足であることだ」という意味になります。"},
   {u:"接続詞", d:1, q:"Hurry up, (   ) you will miss the last train.", c:["and","or","but","so"], a:"or", e:"命令文 + or ... は、「～しなさい。さもないと…」という意味になります。「急ぎなさい。さもないと終電に乗り遅れます」という意味です。"},
@@ -2708,15 +2720,15 @@ var QUESTIONS = [
   {u:"名詞節", d:1, q:"They are arguing about (   ) should be the team leader.", c:["who","whom","whose","which"], a:"who", e:"who は、「だれが」という意味で主語となる名詞節を導きます。「だれがチームリーダーになるべきかについて議論している」という意味です。"},
   {u:"名詞節", d:1, q:"It is uncertain (   ) the event will be held outdoors.", c:["that","whether","what","which"], a:"whether", e:"whether は、「～かどうか」という意味で名詞節を導きます。「その行事が屋外で開催されるかどうかは不確かだ」という意味です。"},
   {u:"名詞節", d:2, q:"He always says (   ) comes into his mind without thinking.", c:["that","whatever","whichever","whoever"], a:"whatever", e:"whatever は、「～することは何でも」という意味の複合関係代名詞です。「彼は思いついたことは何でも考えずに言う」という意味になります。"},
-  {u:"名詞節", d:1, q:"You can give the prize to (   ) finishes the race first.", c:["whoever","whomever","whichever","whatever"], a:"whoever", e:"whoever は、「～する人はだれでも」という意味の複合関係代名詞です。「最初にゴールした人ならだれでも賞を与えてよい」という意味になります。"},
+  {u:"名詞節", d:2, q:"You can give the prize to (   ) finishes the race first.", c:["whoever","whomever","whichever","whatever"], a:"whoever", e:"whoever は、「～する人はだれでも」という意味の複合関係代名詞です。「最初にゴールした人ならだれでも賞を与えてよい」という意味になります。"},
   {u:"名詞節", d:1, q:"I am fully aware (   ) the situation is very serious.", c:["that","what","which","if"], a:"that", e:"aware that ... は、「…ということを理解している」という意味の表現です。that が名詞節を導いています。"},
   {u:"副詞節", d:2, q:"Though he is young, (   ) he is very wise and careful.", c:["but","and","so","何も入らない"], a:"何も入らない", e:"Though 自体が「～だけれども」という意味を持つので、but などの接続詞を重ねて使わないため、何も入らない が正解となります。「彼は若いけれど、とても賢く慎重だ」という意味です。"},
-  {u:"副詞節", d:1, q:"She didn't marry him, not because she didn't love him, (   ) because her parents objected.", c:["but","and","or","so"], a:"but", e:"not because A, but because B は、「Aだからではなく、Bだから」という意味の表現です。"},
-  {u:"副詞節", d:1, q:"No matter (   ) hard he tried, he couldn't lift the box.", c:["what","when","where","how"], a:"how", e:"No matter how + 形容詞・副詞 は、「どんなに～しても」という譲歩を表す表現です。「どんなに頑張っても、その箱を持ち上げることはできなかった」という意味になります。"},
+  {u:"副詞節", d:2, q:"She didn't marry him, not because she didn't love him, (   ) because her parents objected.", c:["but","and","or","so"], a:"but", e:"not because A, but because B は、「Aだからではなく、Bだから」という意味の表現です。"},
+  {u:"副詞節", d:2, q:"No matter (   ) hard he tried, he couldn't lift the box.", c:["what","when","where","how"], a:"how", e:"No matter how + 形容詞・副詞 は、「どんなに～しても」という譲歩を表す表現です。「どんなに頑張っても、その箱を持ち上げることはできなかった」という意味になります。"},
   {u:"副詞節", d:1, q:"You may use my car as (   ) as you drive carefully.", c:["long","far","well","much"], a:"long", e:"as long as は、「～する限り」という条件を表す表現です。「注意して運転する限り、私の車を使ってよい」という意味になります。"},
-  {u:"副詞節", d:1, q:"Take an umbrella with you in (   ) it rains later.", c:["case","time","fact","short"], a:"case", e:"in case は、「万一～の場合に備えて」という意味の表現です。「あとで雨が降るといけないので、傘を持って行きなさい」という意味になります。"},
-  {u:"副詞節", d:1, q:"Now (   ) you are eighteen, you can get a driver's license.", c:["that","what","which","if"], a:"that", e:"Now that は、「今や～なので」という理由を表す表現です。「もう18歳なのだから、運転免許を取ることができます」という意味になります。"},
-  {u:"副詞節", d:1, q:"As (   ) as I know, he is an honest and reliable man.", c:["long","far","well","much"], a:"far", e:"as far as I know は、「私の知る限りでは」という意味の慣用表現です。"},
+  {u:"副詞節", d:2, q:"Take an umbrella with you in (   ) it rains later.", c:["case","time","fact","short"], a:"case", e:"in case は、「万一～の場合に備えて」という意味の表現です。「あとで雨が降るといけないので、傘を持って行きなさい」という意味になります。"},
+  {u:"副詞節", d:2, q:"Now (   ) you are eighteen, you can get a driver's license.", c:["that","what","which","if"], a:"that", e:"Now that は、「今や～なので」という理由を表す表現です。「もう18歳なのだから、運転免許を取ることができます」という意味になります。"},
+  {u:"副詞節", d:2, q:"As (   ) as I know, he is an honest and reliable man.", c:["long","far","well","much"], a:"far", e:"as far as I know は、「私の知る限りでは」という意味の慣用表現です。"},
   {u:"副詞節", d:1, q:"(   ) you like it or not, you have to attend the meeting.", c:["Whether","If","Though","Unless"], a:"Whether", e:"Whether A or not は、「～であろうとなかろうと」という意味です。「好きかどうかに関係なく、その会議には出席しなければなりません」という意味になります。"},
   {u:"副詞節", d:1, q:"We will go for a walk if it (   ) fine tomorrow.", c:["is","was","will be","would be"], a:"is", e:"if や when などが導く未来の副詞節では、未来のことでも 現在形 を用います。そのため is が適切です。"},
   {u:"副詞節", d:1, q:"He worked hard so that his family (   ) live comfortably.", c:["can","could","will","does"], a:"could", e:"主節が過去形（worked）なので、目的を表す so that ～ can の can も過去形にするため、could が正解となります。「彼は家族が楽に暮らせるように一生懸命働いた」という意味です。"},
@@ -2729,15 +2741,15 @@ var QUESTIONS = [
   {u:"副詞節", d:1, q:"(   ) you are tired, you had better take a good rest.", c:["Since","Though","Unless","While"], a:"Since", e:"since は、「～なので」という理由を表します。「疲れているのだから、ゆっくり休んだほうがよい」という意味です。"},
   {u:"副詞節", d:1, q:"As soon as he (   ) the news, he called his mother.", c:["hears","heard","will hear","is hearing"], a:"heard", e:"as soon as は、「～するとすぐに」という意味です。主節が過去形なので、副詞節も heard を用います。"},
   {u:"副詞節", d:2, q:"He spoke in a low voice for fear he (   ) wake the baby.", c:["should","will","must","can"], a:"should", e:"for fear (that) + 主語 + should + 動詞の原形 で「～するといけないので」を表し、主節が過去形（spoke）なので will・can は使えないため、should が正解となります。「赤ちゃんを起こすといけないので、彼は小声で話した」という意味です（might・would を使うこともあります）。"},
-  {u:"副詞節", d:1, q:"The dog followed him (   ) he went in the city.", c:["wherever","whenever","whatever","however"], a:"wherever", e:"wherever は、「～するところならどこへでも」という意味です。「その犬は彼が町のどこへ行ってもついて行った」という意味になります。"},
-  {u:"助動詞", d:1, q:"He (   ) have said such a thing. He is always polite to everyone.", c:["must","cannot","should","may"], a:"cannot", e:"cannot have + 過去分詞 は、「～したはずがない」という過去の出来事に対する強い否定の推量を表します。"},
+  {u:"副詞節", d:2, q:"The dog followed him (   ) he went in the city.", c:["wherever","whenever","whatever","however"], a:"wherever", e:"wherever は、「～するところならどこへでも」という意味です。「その犬は彼が町のどこへ行ってもついて行った」という意味になります。"},
+  {u:"助動詞", d:2, q:"He (   ) have said such a thing. He is always polite to everyone.", c:["must","cannot","should","may"], a:"cannot", e:"cannot have + 過去分詞 は、「～したはずがない」という過去の出来事に対する強い否定の推量を表します。"},
   {u:"助動詞", d:1, q:"You (   ) hurry. There is still plenty of time before the train leaves.", c:["must not","need not","cannot","should not"], a:"need not", e:"need not + 動詞の原形 は、「～する必要はない」という不必要を表します。don't have to とほぼ同じ意味です。"},
   {u:"助動詞", d:1, q:"(   ) I open the window? It's very hot in this room.", c:["Shall","Will","Do","Am"], a:"Shall", e:"Shall I ～? は、「（私が）～しましょうか」と相手に申し出るときに使う表現です。"},
   {u:"助動詞", d:1, q:"(   ) you mind opening the door for me?", c:["Would","Shall","May","Must"], a:"Would", e:"Would you mind ～ing? は、「～していただけませんか」という非常に丁寧な依頼を表します。mind の後は動名詞が続きます。"},
   {u:"助動詞", d:1, q:"You (   ) pay for the ticket. It is free for students.", c:["must not","don't have to","should not","had better not"], a:"don't have to", e:"don't have to + 動詞の原形 は、「～する必要はない」という不必要を表します。must not（～してはいけない）との意味の違いに注意しましょう。"},
   {u:"助動詞", d:2, q:"He may (   ) be angry. You broke his favorite cup.", c:["well","better","rather","as"], a:"well", e:"may well + 動詞の原形 は、「～するのももっともだ」「たぶん～だろう」という意味を表します。"},
   {u:"助動詞", d:2, q:"The doctor insisted that he (   ) in bed for a week.", c:["stay","stays","stayed","is staying"], a:"stay", e:"insist, suggest, demand などに続く that 節では、should + 動詞の原形、または should を省略した動詞の原形を用います。"},
-  {u:"助動詞", d:1, q:"You (   ) have seen that movie. Everyone in the class is talking about it.", c:["should","must not","need not","would rather"], a:"should", e:"should have + 過去分詞 は、「～すべきだったのに（実際にはしなかった）」という後悔や非難を表します。"},
+  {u:"助動詞", d:2, q:"You (   ) have seen that movie. Everyone in the class is talking about it.", c:["should","must not","need not","would rather"], a:"should", e:"should have + 過去分詞 は、「～すべきだったのに（実際にはしなかった）」という後悔や非難を表します。"},
   {u:"助動詞", d:2, q:"We cannot be (   ) careful when we drive a car.", c:["too","so","very","much"], a:"too", e:"cannot ～ too … は、「いくら～してもしすぎることはない」という意味の慣用表現です。"},
   {u:"助動詞", d:1, q:"He (   ) not be at home now. His car is not in the garage.", c:["can","may to","must to","need"], a:"can", e:"「車が車庫にない」という根拠から、「彼が今家にいるはずがない」という強い否定の推量を表すため、cannot（can't）の形になる can が正解となります。must（～に違いない）と対にして覚えましょう。"},
   {u:"受動態", d:1, q:"She is interested (   ) Japanese history and old temples.", c:["in","at","with","on"], a:"in", e:"be interested in ～ は、「～に興味がある」という熟語です。by 以外の前置詞をとる受動態の代表例です。"},
@@ -2745,42 +2757,42 @@ var QUESTIONS = [
   {u:"受動態", d:1, q:"This old desk is made (   ) wood.", c:["of","from","into","by"], a:"of", e:"be made of ～ は、材料が見た目で分かる場合に「～でできている」を表します。材質が変化して分からない場合は be made from ～ を使います。"},
   {u:"受動態", d:1, q:"Wine is made (   ) grapes.", c:["from","of","with","in"], a:"from", e:"be made from ～ は、原料が変化して見た目では分からない場合に「～から作られる」を表します。be made of ～ との違いに注意しましょう。"},
   {u:"受動態", d:2, q:"The boy was made (   ) the dishes by his mother.", c:["to wash","wash","washing","washed"], a:"to wash", e:"使役動詞 make の受動態では、原形不定詞が to 不定詞に変わります。make him wash → he was made to wash となります。"},
-  {u:"受動態", d:1, q:"He was laughed (   ) by all his classmates.", c:["at","to","with","on"], a:"at", e:"laugh at ～（～を笑う）のような群動詞は、受動態でも前置詞をそのまま残して be laughed at の形になります。"},
+  {u:"受動態", d:2, q:"He was laughed (   ) by all his classmates.", c:["at","to","with","on"], a:"at", e:"laugh at ～（～を笑う）のような群動詞は、受動態でも前置詞をそのまま残して be laughed at の形になります。"},
   {u:"受動態", d:2, q:"I was spoken (   ) by a foreigner on the train this morning.", c:["to","at","with","for"], a:"to", e:"speak to ～（～に話しかける）の受動態は be spoken to となります。前置詞 to を落とさないことに注意しましょう。"},
   {u:"受動態", d:1, q:"He is known (   ) a great scientist all over the world.", c:["as","to","for","with"], a:"as", e:"be known as ～ は、「～として知られている」という意味です。be known to ～（～に知られている）との違いに注意しましょう。"},
-  {u:"受動態", d:2, q:"The bridge (   ) built before the war started.", c:["had been","has been","is","was being"], a:"had been", e:"過去完了の受動態は had been + 過去分詞 の形です。「戦争が始まる前に、その橋はすでに建設されていた」という意味になります。"},
+  {u:"受動態", d:1, q:"The bridge (   ) built before the war started.", c:["had been","has been","is","was being"], a:"had been", e:"過去完了の受動態は had been + 過去分詞 の形です。「戦争が始まる前に、その橋はすでに建設されていた」という意味になります。"},
   {u:"受動態", d:1, q:"She was disappointed (   ) the results of her hard work.", c:["at","of","to","into"], a:"at", e:"be disappointed at（with） ～ は、「～にがっかりする」という熟語です。"},
-  {u:"不定詞", d:1, q:"He got up early (   ) catch the first train.", c:["so as to","in order","so that","for to"], a:"so as to", e:"so as to + 動詞の原形 は、「～するために」という目的を表します。in order to ～ も同じ意味で使えます。"},
+  {u:"不定詞", d:2, q:"He got up early (   ) catch the first train.", c:["so as to","in order","so that","for to"], a:"so as to", e:"so as to + 動詞の原形 は、「～するために」という目的を表します。in order to ～ も同じ意味で使えます。"},
   {u:"不定詞", d:1, q:"It took me three hours (   ) the report.", c:["to finish","finishing","finish","finished"], a:"to finish", e:"It takes + 人 + 時間 + to 不定詞 で、「（人）が～するのに（時間）かかる」という意味を表します。"},
   {u:"不定詞", d:2, q:"She hurried to the station, (   ) find that the train had already left.", c:["only to","never to","so as to","in order to"], a:"only to", e:"only to + 動詞の原形 は、「～したが結局…だった」という予期しない結果を表す副詞的用法です。"},
-  {u:"不定詞", d:1, q:"All you have to do is (   ) this button.", c:["press","pressing","to pressing","pressed"], a:"press", e:"All you have to do is ～ の後では、to を省略した原形不定詞がよく使われます。「～しさえすればよい」という意味です。"},
+  {u:"不定詞", d:2, q:"All you have to do is (   ) this button.", c:["press","pressing","to pressing","pressed"], a:"press", e:"All you have to do is ～ の後では、to を省略した原形不定詞がよく使われます。「～しさえすればよい」という意味です。"},
   {u:"不定詞", d:1, q:"Please tell me (   ) to use this new machine.", c:["how","what","which","why"], a:"how", e:"「この新しい機械の使い方を教えてください」という意味で、how to ～（～の仕方）を使うため、how が正解となります。"},
   {u:"動名詞", d:1, q:"You should avoid (   ) too much salt.", c:["eating","to eat","eaten","eat"], a:"eating", e:"avoid は目的語に動名詞のみをとる動詞です。to 不定詞を続けることはできません。"},
-  {u:"動名詞", d:1, q:"I don't feel like (   ) out tonight. I'm too tired.", c:["going","to go","go","gone"], a:"going", e:"feel like ～ing は、「～したい気分だ」という意味の慣用表現です。"},
+  {u:"動名詞", d:2, q:"I don't feel like (   ) out tonight. I'm too tired.", c:["going","to go","go","gone"], a:"going", e:"feel like ～ing は、「～したい気分だ」という意味の慣用表現です。"},
   {u:"動名詞", d:1, q:"He stopped (   ) a rest because he was very tired.", c:["to take","taking","taken","take"], a:"to take", e:"stop + to 不定詞 は「～するために立ち止まる」、stop + ～ing は「～するのをやめる」です。ここは「休憩するために手を止めた」という意味になります。"},
   {u:"動名詞", d:2, q:"This letter needs (   ) at once.", c:["answering","to answer","answer","answers"], a:"answering", e:"need ～ing は、「～される必要がある」という受動の意味を表します。need to be answered と同じ意味です。"},
   {u:"動名詞", d:1, q:"We spent two hours (   ) about the new project.", c:["talking","to talk","talked","talk"], a:"talking", e:"spend + 時間 + ～ing は、「～して（時間）を過ごす」という意味の表現です。"},
   {u:"動名詞", d:2, q:"It goes without (   ) that health is above wealth.", c:["saying","to say","said","say"], a:"saying", e:"It goes without saying that ～ は、「～は言うまでもない」という意味の慣用表現です。"},
   {u:"分詞", d:1, q:"The lecture was so (   ) that many students fell asleep.", c:["boring","bored","bore","to bore"], a:"boring", e:"boring は「（人を）退屈させる」という意味で物事の性質を表します。bored は「（人が）退屈している」という意味で人の感情を表します。"},
-  {u:"分詞", d:1, q:"I had my bag (   ) on the crowded train yesterday.", c:["stolen","stealing","steal","to steal"], a:"stolen", e:"have + 目的語 + 過去分詞 は、「～される」という被害を表す用法です。「電車でかばんを盗まれた」という意味になります。"},
+  {u:"分詞", d:2, q:"I had my bag (   ) on the crowded train yesterday.", c:["stolen","stealing","steal","to steal"], a:"stolen", e:"have + 目的語 + 過去分詞 は、「～される」という被害を表す用法です。「電車でかばんを盗まれた」という意味になります。"},
   {u:"分詞", d:2, q:"(   ) no bus service, we had to walk to the station.", c:["There being","There is","It being","Being"], a:"There being", e:"独立分詞構文では、主節と主語が異なる場合に分詞の前に主語を置きます。There is ～ の分詞構文は There being ～ となります。"},
-  {u:"分詞", d:1, q:"Frankly (   ), I don't agree with your opinion at all.", c:["speaking","spoken","to speak","speak"], a:"speaking", e:"Frankly speaking は、「率直に言えば」という意味の慣用的な分詞構文です。"},
+  {u:"分詞", d:2, q:"Frankly (   ), I don't agree with your opinion at all.", c:["speaking","spoken","to speak","speak"], a:"speaking", e:"Frankly speaking は、「率直に言えば」という意味の慣用的な分詞構文です。"},
   {u:"分詞", d:2, q:"(   ) in a hurry, the report had many mistakes in it.", c:["Having been written","Having written","Writing","Write"], a:"Having been written", e:"主節よりも前の時を表し、かつ受動の意味になる分詞構文は Having been + 過去分詞 の形になります。"},
-  {u:"比較", d:1, q:"This computer is (   ) to that one in every respect.", c:["superior","better","more good","superior than"], a:"superior", e:"superior to ～ は、「～より優れている」という意味です。ラテン語由来の比較表現は than ではなく to を使います。"},
+  {u:"比較", d:2, q:"This computer is (   ) to that one in every respect.", c:["superior","better","more good","superior than"], a:"superior", e:"superior to ～ は、「～より優れている」という意味です。ラテン語由来の比較表現は than ではなく to を使います。"},
   {u:"比較", d:1, q:"Please come back as soon as (   ).", c:["possible","possibly","can","you possible"], a:"possible", e:"as ～ as possible は、「できるだけ～」という意味です。as soon as you can とも言い換えられます。"},
   {u:"比較", d:1, q:"This room is (   ) as large as that one.", c:["twice","two times more","double","twofold"], a:"twice", e:"倍数表現は 倍数 + as ～ as … の形です。「この部屋はあの部屋の2倍の広さだ」という意味になります。"},
   {u:"比較", d:1, q:"Mt. Kita is the second (   ) mountain in Japan.", c:["highest","higher","high","most high"], a:"highest", e:"the + 序数 + 最上級 で、「～番目に…」という意味を表します。"},
   {u:"比較", d:2, q:"He is not so much a scholar (   ) a writer.", c:["as","than","but","like"], a:"as", e:"not so much A as B は、「AというよりむしろB」という意味の重要表現です。"},
-  {u:"比較", d:1, q:"You should know better (   ) to believe such a rumor.", c:["than","as","from","for"], a:"than", e:"know better than to ～ は、「～するほど愚かではない」という意味の慣用表現です。"},
+  {u:"比較", d:2, q:"You should know better (   ) to believe such a rumor.", c:["than","as","from","for"], a:"than", e:"know better than to ～ は、「～するほど愚かではない」という意味の慣用表現です。"},
   {u:"比較", d:1, q:"It is getting warmer and (   ) day by day.", c:["warmer","warm","the warmest","more warm"], a:"warmer", e:"比較級 + and + 比較級 は、「だんだん～」という変化を表します。"},
   {u:"比較", d:1, q:"Tokyo is one of the (   ) cities in the world.", c:["largest","larger","large","most large"], a:"largest", e:"one of the + 最上級 + 複数名詞 で、「最も～な…のひとつ」という意味を表します。"},
-  {u:"比較", d:1, q:"He is the (   ) person to tell a lie.", c:["last","least","worst","latest"], a:"last", e:"the last person to ～ は、「最も～しそうにない人」という意味の慣用表現です。"},
+  {u:"比較", d:2, q:"He is the (   ) person to tell a lie.", c:["last","least","worst","latest"], a:"last", e:"the last person to ～ は、「最も～しそうにない人」という意味の慣用表現です。"},
   {u:"比較", d:2, q:"I like him all the (   ) for his faults.", c:["better","best","more good","good"], a:"better", e:"all the + 比較級 + for ～ は、「～だからいっそう…」という意味を表します。"},
   {u:"比較", d:1, q:"She can play the piano (   ) better than I can.", c:["far","very","too","so"], a:"far", e:"比較級を強めるときは much, far, even, still などを使います。very は比較級を修飾できません。"},
   {u:"時制", d:2, q:"I (   ) to this school for three years now.", c:["have belonged","am belonging","have been belonging","belong"], a:"have belonged", e:"belong のような状態を表す動詞は原則として進行形にしません。継続を表すときは現在完了形を使います。"},
   {u:"時制", d:1, q:"How long (   ) you been studying English?", c:["have","did","are","do"], a:"have", e:"How long have you been ～ing? は、「どのくらいの間～し続けていますか」と動作の継続期間をたずねる現在完了進行形です。"},
   {u:"時制", d:2, q:"Three years (   ) passed since he left Japan.", c:["have","has been","are","is"], a:"have", e:"「～してから（期間）が経つ」は、期間を主語にして現在完了形で表します。Three years は複数扱いなので have passed となります。"},
-  {u:"時制", d:1, q:"I (   ) to visit you yesterday, but I was too busy.", c:["was going","am going","have gone","will go"], a:"was going", e:"was going to + 動詞の原形 は、「～するつもりだった（が実際にはしなかった）」という過去の予定を表します。"},
+  {u:"時制", d:2, q:"I (   ) to visit you yesterday, but I was too busy.", c:["was going","am going","have gone","will go"], a:"was going", e:"was going to + 動詞の原形 は、「～するつもりだった（が実際にはしなかった）」という過去の予定を表します。"},
   {u:"時制", d:2, q:"Our teacher told us that the sun (   ) in the east.", c:["rises","rise","risen","rising"], a:"rises", e:"「太陽は東から昇る」という不変の真理は、主節（told）が過去形でも時制の一致を受けずに現在形のままにするのが普通で、主語 the sun は三人称単数なので、rises が正解となります。"},
   {u:"時制", d:1, q:"He (   ) his homework yet, so he can't go out with us.", c:["hasn't finished","didn't finish","doesn't finish","won't finish"], a:"hasn't finished", e:"yet は現在完了形の否定文で「まだ～していない」という完了・結果を表します。"},
   {u:"時制", d:1, q:"I had lived in Osaka for five years before I (   ) to Tokyo.", c:["moved","had moved","have moved","move"], a:"moved", e:"大過去を過去完了で表すとき、後から起きた出来事は過去形で表します。主節が過去完了形、before 節が過去形になります。"},
@@ -2789,23 +2801,23 @@ var QUESTIONS = [
   {u:"時制", d:2, q:"I don't know when he (   ) back, but I'll call you then.", c:["will come","comes","came","has come"], a:"will come", e:"when が「いつ～か」という名詞節を導く場合は、未来のことは will を使って表します。時を表す副詞節（現在形にする）との違いに注意しましょう。"},
   {u:"関係詞", d:1, q:"This is the house (   ) which my grandfather lived for thirty years.", c:["in","on","at","to"], a:"in", e:"「～に住む」は live in ～ なので、前置詞 in を関係代名詞 which の前に置きます。in which は where で言い換えられます。"},
   {u:"関係詞", d:1, q:"He is the only student (   ) can answer this difficult question.", c:["that","which","what","whose"], a:"that", e:"先行詞に the only, the first, all, every や最上級がつく場合は、関係代名詞 that が好んで使われます。"},
-  {u:"関係詞", d:1, q:"He said he was busy, (   ) was not true at all.", c:["which","that","what","it"], a:"which", e:"非制限用法の which は、前の文の内容全体を先行詞にすることができます。「彼は忙しいと言ったが、それは全く本当ではなかった」という意味です。"},
-  {u:"関係詞", d:1, q:"(   ) who want to join the club must come to the meeting.", c:["Those","These","They","Ones"], a:"Those", e:"those who ～ は、「～する人々」という意味を表す定型表現です。"},
+  {u:"関係詞", d:2, q:"He said he was busy, (   ) was not true at all.", c:["which","that","what","it"], a:"which", e:"非制限用法の which は、前の文の内容全体を先行詞にすることができます。「彼は忙しいと言ったが、それは全く本当ではなかった」という意味です。"},
+  {u:"関係詞", d:2, q:"(   ) who want to join the club must come to the meeting.", c:["Those","These","They","Ones"], a:"Those", e:"those who ～ は、「～する人々」という意味を表す定型表現です。"},
   {u:"関係詞", d:2, q:"He is not such a fool (   ) he looks.", c:["as","that","which","than"], a:"as", e:"such ～ as … は、「…のような～」という意味で、as が関係代名詞のはたらきをします。"},
   {u:"関係詞", d:1, q:"Tokyo, (   ) I visited last year, is a very exciting city.", c:["which","where","that","what"], a:"which", e:"visit の目的語が欠けているため関係代名詞 which を用います。that は非制限用法（コンマ付き）では使えません。"},
-  {u:"関係詞", d:1, q:"This town is not (   ) it used to be twenty years ago.", c:["what","that","which","how"], a:"what", e:"what S used to be は、「かつての姿」という意味です。what S is（今の姿）と対にして覚えましょう。"},
+  {u:"関係詞", d:2, q:"This town is not (   ) it used to be twenty years ago.", c:["what","that","which","how"], a:"what", e:"what S used to be は、「かつての姿」という意味です。what S is（今の姿）と対にして覚えましょう。"},
   {u:"関係詞", d:1, q:"She is the person (   ) whom I spoke on the phone yesterday.", c:["with","by","in","at"], a:"with", e:"speak with ～（～と話す）の with を関係代名詞 whom の前に置いた形なので、with が正解となります。「彼女は私が昨日電話で話した人だ」という意味です。"},
-  {u:"関係詞", d:1, q:"You may sit (   ) you like in this room.", c:["wherever","whatever","whoever","however"], a:"wherever", e:"複合関係副詞 wherever は、「～するところはどこでも」という意味の副詞節を作ります。"},
+  {u:"関係詞", d:2, q:"You may sit (   ) you like in this room.", c:["wherever","whatever","whoever","however"], a:"wherever", e:"複合関係副詞 wherever は、「～するところはどこでも」という意味の副詞節を作ります。"},
   {u:"関係詞", d:2, q:"I don't like the way (   ) he speaks to his parents.", c:["in which","which","what","how"], a:"in which", e:"the way の後に how を置くことはできません。the way in which ～、the way that ～、または関係詞を省略した the way ～ の形を使います。"},
-  {u:"仮定法", d:1, q:"(   ) for your advice, I would have made a serious mistake.", c:["But","Except","Without having","If not"], a:"But", e:"But for ～ は、「～がなければ・～がなかったら」という意味で、If it had not been for ～ と同じはたらきをします。"},
+  {u:"仮定法", d:2, q:"(   ) for your advice, I would have made a serious mistake.", c:["But","Except","Without having","If not"], a:"But", e:"But for ～ は、「～がなければ・～がなかったら」という意味で、If it had not been for ～ と同じはたらきをします。"},
   {u:"仮定法", d:1, q:"I wish I (   ) taller. I want to be a basketball player.", c:["were","am","have been","will be"], a:"were", e:"I wish + 仮定法過去 は、「～であればいいのに」という現在の事実に反する願望を表します。be 動詞は主語に関係なく were を使うのが原則です。"},
-  {u:"仮定法", d:1, q:"He worked very hard; (   ), he would have failed the exam.", c:["otherwise","therefore","however","besides"], a:"otherwise", e:"otherwise は、「そうでなければ」という意味で if 節の代わりに仮定の条件を表します。「そうでなければ試験に落ちていただろう」という意味です。"},
+  {u:"仮定法", d:2, q:"He worked very hard; (   ), he would have failed the exam.", c:["otherwise","therefore","however","besides"], a:"otherwise", e:"otherwise は、「そうでなければ」という意味で if 節の代わりに仮定の条件を表します。「そうでなければ試験に落ちていただろう」という意味です。"},
   {u:"仮定法", d:2, q:"(   ) it not for the internet, our lives would be very different.", c:["Were","Was","Had","Should"], a:"Were", e:"If it were not for ～ の if を省略すると、were が文頭に出て Were it not for ～ という倒置の形になります。"},
-  {u:"仮定法", d:1, q:"If you (   ) change your mind, please let me know at once.", c:["should","would","were","had"], a:"should", e:"If + 主語 + should + 動詞の原形 は、「万一～ならば」という実現の可能性が低い仮定を表します。"},
-  {u:"仮定法", d:1, q:"With a little more effort, you (   ) succeeded in the project.", c:["would have","will have","would","had"], a:"would have", e:"With ～ が if 節の代わりに条件を表しています。過去の事実に反する仮定なので、主節は would have + 過去分詞 になります。"},
-  {u:"仮定法", d:1, q:"If only I (   ) my umbrella with me this morning!", c:["had brought","brought","have brought","would bring"], a:"had brought", e:"If only + 仮定法過去完了 は、「～しさえしていればなあ」という過去の事実に反する強い後悔を表します。"},
-  {u:"仮定法", d:1, q:"I would rather you (   ) anything about this to him.", c:["didn't say","don't say","wouldn't say","haven't said"], a:"didn't say", e:"would rather + 主語 + 過去形 は、「（人）に～してほしい」という控えめな願望を表し、動詞は仮定法過去になります。"},
-  {u:"仮定法", d:1, q:"(   ) you were in my position, what would you do?", c:["Suppose","Although","Because","Unless"], a:"Suppose", e:"Suppose（Supposing） ～ は、「もし～だとしたら」という意味で if の代わりに使われます。"},
+  {u:"仮定法", d:2, q:"If you (   ) change your mind, please let me know at once.", c:["should","would","were","had"], a:"should", e:"If + 主語 + should + 動詞の原形 は、「万一～ならば」という実現の可能性が低い仮定を表します。"},
+  {u:"仮定法", d:2, q:"With a little more effort, you (   ) succeeded in the project.", c:["would have","will have","would","had"], a:"would have", e:"With ～ が if 節の代わりに条件を表しています。過去の事実に反する仮定なので、主節は would have + 過去分詞 になります。"},
+  {u:"仮定法", d:2, q:"If only I (   ) my umbrella with me this morning!", c:["had brought","brought","have brought","would bring"], a:"had brought", e:"If only + 仮定法過去完了 は、「～しさえしていればなあ」という過去の事実に反する強い後悔を表します。"},
+  {u:"仮定法", d:2, q:"I would rather you (   ) anything about this to him.", c:["didn't say","don't say","wouldn't say","haven't said"], a:"didn't say", e:"would rather + 主語 + 過去形 は、「（人）に～してほしい」という控えめな願望を表し、動詞は仮定法過去になります。"},
+  {u:"仮定法", d:2, q:"(   ) you were in my position, what would you do?", c:["Suppose","Although","Because","Unless"], a:"Suppose", e:"Suppose（Supposing） ～ は、「もし～だとしたら」という意味で if の代わりに使われます。"},
   {u:"仮定法", d:2, q:"Ten more minutes, and we (   ) the last bus home.", c:["would have missed","will miss","would miss","had missed"], a:"would have missed", e:"「名詞句 + and」が if 節の代わりに条件を表すことがあります。過去の事実に反する仮定なので would have + 過去分詞 を用います。"},
   {u:"仮定法", d:1, q:"If I (   ) you, I would apologize to her right now.", c:["were","am","was being","had been"], a:"were", e:"If I were you ～ は、「もし私があなたなら」という仮定法過去の定型表現です。"},
   {u:"接続詞", d:2, q:"Hardly had he arrived (   ) it began to snow heavily.", c:["when","than","that","as"], a:"when", e:"Hardly had + 主語 + 過去分詞 ～ when … は、「～するやいなや…」という意味です。No sooner ～ than … と対にして覚えましょう。"},
@@ -2813,7 +2825,7 @@ var QUESTIONS = [
   {u:"接続詞", d:1, q:"(   ) time goes by, you will forget the sad memory.", c:["As","While","Since","Though"], a:"As", e:"接続詞 as には、「～するにつれて」という比例の意味があります。"},
   {u:"接続詞", d:1, q:"(   ) it rains tomorrow, we will hold the sports festival as planned.", c:["Even if","Even though","As if","If only"], a:"Even if", e:"even if は「たとえ～だとしても」という仮定の譲歩を表します。even though が「～だけれども」と事実の譲歩を表すのとは異なります。"},
   {u:"接続詞", d:1, q:"(   ) you have decided, you should not change your mind so easily.", c:["Once","Ever","Just","Only"], a:"Once", e:"接続詞 once は、「いったん～すれば」という意味の副詞節を作ります。"},
-  {u:"接続詞", d:1, q:"We were about to leave (   ) the phone rang.", c:["when","while","as soon as","since"], a:"when", e:"be about to ～ when … は、「～しようとしていたちょうどそのとき…」という意味を表します。この when は「そのとき」という意味の接続詞です。"},
+  {u:"接続詞", d:2, q:"We were about to leave (   ) the phone rang.", c:["when","while","as soon as","since"], a:"when", e:"be about to ～ when … は、「～しようとしていたちょうどそのとき…」という意味を表します。この when は「そのとき」という意味の接続詞です。"},
   {u:"接続詞", d:1, q:"(   ) he was very young, he was already a famous musician.", c:["Although","Despite","However","In spite of"], a:"Although", e:"although は接続詞なので後ろに「主語 + 動詞」が続きます。despite や in spite of は前置詞なので名詞（句）が続く点が異なります。"},
   {u:"名詞節", d:2, q:"(   ) he will accept our offer is not certain at this moment.", c:["Whether","If","That which","What"], a:"Whether", e:"「～かどうか」という名詞節が文の主語になるときは、if ではなく whether を使います。"},
   {u:"名詞節", d:1, q:"(   ) he told a lie surprised all of us.", c:["That","What","Which","Whether"], a:"That", e:"接続詞 that が導く名詞節は「～ということ」という意味で、文の主語になることができます。"},
@@ -2827,10 +2839,10 @@ var QUESTIONS = [
   {u:"名詞節", d:1, q:"It (   ) that he has already left for London.", c:["seems","looks","appears to","is seeming"], a:"seems", e:"It seems that ～ は、「～のようだ」という意味で、that 以下が真主語となる形式主語構文です。"},
   {u:"副詞節", d:1, q:"By the time he arrives at the hall, we (   ) all the preparations.", c:["will have finished","finish","have finished","had finished"], a:"will have finished", e:"by the time ～（～するまでには）が導く時の副詞節では未来のことも現在形で表し、主節に未来完了形を用います。"},
   {u:"副詞節", d:1, q:"(   ) he is very rich, he is not happy at all.", c:["Even though","Even so","As if","In case"], a:"Even though", e:"「彼はとても裕福だけれども、少しも幸せではない」という事実に基づく譲歩を表すため、Even though が正解となります。Even so は「それでも」という副詞で、節を導けません。"},
-  {u:"副詞節", d:1, q:"(   ) I go abroad, I always buy something for my family.", c:["Whenever","However","Whoever","Whatever"], a:"Whenever", e:"複合関係副詞 whenever は、「～するときはいつでも」という意味の副詞節を作ります。"},
-  {u:"副詞節", d:1, q:"No matter (   ) happens, don't give up your dream.", c:["what","how","which","that"], a:"what", e:"no matter what ～ は、「たとえ何が～しても」という譲歩の副詞節を作ります。whatever で言い換えられます。"},
-  {u:"副詞節", d:1, q:"The moment he (   ) me, he ran away.", c:["saw","sees","will see","had seen"], a:"saw", e:"the moment（the instant） は「～するとすぐに」という意味で接続詞のはたらきをします。主節が過去形なので saw を用います。"},
-  {u:"副詞節", d:1, q:"He worked very hard (   ) that he might succeed in his business.", c:["in order","so as","such","for"], a:"in order", e:"in order that + 主語 + may（might, can, could） は、「～するために」という目的を表す副詞節を作ります。"},
+  {u:"副詞節", d:2, q:"(   ) I go abroad, I always buy something for my family.", c:["Whenever","However","Whoever","Whatever"], a:"Whenever", e:"複合関係副詞 whenever は、「～するときはいつでも」という意味の副詞節を作ります。"},
+  {u:"副詞節", d:2, q:"No matter (   ) happens, don't give up your dream.", c:["what","how","which","that"], a:"what", e:"no matter what ～ は、「たとえ何が～しても」という譲歩の副詞節を作ります。whatever で言い換えられます。"},
+  {u:"副詞節", d:2, q:"The moment he (   ) me, he ran away.", c:["saw","sees","will see","had seen"], a:"saw", e:"the moment（the instant） は「～するとすぐに」という意味で接続詞のはたらきをします。主節が過去形なので saw を用います。"},
+  {u:"副詞節", d:2, q:"He worked very hard (   ) that he might succeed in his business.", c:["in order","so as","such","for"], a:"in order", e:"in order that + 主語 + may（might, can, could） は、「～するために」という目的を表す副詞節を作ります。"},
   {u:"副詞節", d:1, q:"(   ) my sister likes sports, I prefer reading books at home.", c:["While","Since","Unless","As"], a:"While", e:"接続詞 while には「～する一方で」という対比の意味があります。「姉はスポーツが好きだが、私は読書のほうが好きだ」という意味です。"},
   {u:"副詞節", d:2, q:"You may go out (   ) that you come home by six.", c:["provided","supposed","granting","considered"], a:"provided", e:"provided（providing） that ～ は、「～という条件で・もし～ならば」という条件を表す接続詞です。"},
   {u:"副詞節", d:2, q:"(   ) as I like her, I cannot agree with her opinion.", c:["Much","Very","So","Too"], a:"Much", e:"Much as ～ は、「とても～だけれども」という譲歩を表します。〈形容詞・副詞 + as + 主語 + 動詞〉の譲歩構文の一種です。"},
@@ -2923,7 +2935,7 @@ var QUESTIONS = [
   {u:"受動態", d:1, q:"Our school (   ) fifty years ago.", c:["was founded","founded","is founded","has founded"], a:"was founded", e:"「創立された」という過去の受動態なので was founded となります。"},
   {u:"受動態", d:2, q:"The baby was taken good care (   ) by the nurse.", c:["of","for","to","with"], a:"of", e:"take good care of ～ を受動態にした形です。群動詞は、間に語が入っても最後の前置詞 of を落としません。"},
   {u:"受動態", d:2, q:"He is believed (   ) a great fortune in his youth.", c:["to have made","to make","making","made"], a:"to have made", e:"be believed to have + 過去分詞 で、「（過去に）～したと信じられている」という主節よりも前の内容を表します。"},
-  {u:"受動態", d:2, q:"The house (   ) when we arrived there.", c:["was being repaired","was repairing","repaired","has been repaired"], a:"was being repaired", e:"過去進行形の受動態は was/were being + 過去分詞 の形です。「修理されている最中だった」という意味になります。"},
+  {u:"受動態", d:1, q:"The house (   ) when we arrived there.", c:["was being repaired","was repairing","repaired","has been repaired"], a:"was being repaired", e:"過去進行形の受動態は was/were being + 過去分詞 の形です。「修理されている最中だった」という意味になります。"},
   {u:"受動態", d:2, q:"It (   ) that the typhoon will hit Kyushu tomorrow.", c:["is expected","expects","is expecting","expected"], a:"is expected", e:"It is expected（said, believed） that ～ は、形式主語 it を使った受動態で「～だと予想されている」を表します。"},
   {u:"受動態", d:1, q:"Lunch (   ) at twelve thirty every day.", c:["is served","serves","is serving","served"], a:"is served", e:"「昼食は毎日12時半に出される」。昼食は「出される」側なので、中学で習った受動態（be動詞 + 過去分詞）の is served が正解となります。"},
   {u:"受動態", d:1, q:"This bag (   ) in Italy.", c:["was made","made","is making","makes"], a:"was made", e:"「このかばんはイタリアで作られた」。かばんは「作られる」側なので、受動態の was made が正解となります。"},
@@ -3101,7 +3113,7 @@ var QUESTIONS = [
   {u:"動名詞", d:1, q:"How about (   ) a break?", c:["taking","take","to take","took"], a:"taking", e:"「ひと休みしませんか」。How about ～ing? で「～するのはどうですか」と提案するため、taking が正解となります。"},
   {u:"動名詞", d:1, q:"What about (   ) dinner together?", c:["having","have","to have","had"], a:"having", e:"「いっしょに夕食を食べるのはどうですか」。What about ～ing? で「～するのはどうですか」と提案するため、having が正解となります。"},
   {u:"動名詞", d:1, q:"Thank you for (   ) me to the party.", c:["inviting","invite","to invite","invited"], a:"inviting", e:"「パーティーに招待してくれてありがとう」。Thank you for ～ing で「～してくれてありがとう」を表すため、inviting が正解となります。"},
-  {u:"動名詞", d:1, q:"I feel like (   ) something sweet.", c:["eating","eat","to eat","ate"], a:"eating", e:"「何か甘いものが食べたい気分だ」。feel like ～ing で「～したい気分だ」を表すため、eating が正解となります。"},
+  {u:"動名詞", d:2, q:"I feel like (   ) something sweet.", c:["eating","eat","to eat","ate"], a:"eating", e:"「何か甘いものが食べたい気分だ」。feel like ～ing で「～したい気分だ」を表すため、eating が正解となります。"},
   {u:"動名詞", d:1, q:"We are looking forward to (   ) to Hokkaido.", c:["going","go","went","goes"], a:"going", e:"「私たちは北海道へ行くのを楽しみにしている」。look forward to ～ の to は前置詞なので、後ろは動名詞になり、going が正解となります。"},
   {u:"動名詞", d:1, q:"How about (   ) a cake for Mom's birthday?", c:["making","make","to make","made"], a:"making", e:"「お母さんの誕生日にケーキを作るのはどう？」。How about ～ing? で「～するのはどうですか」と提案するため、making が正解となります。"},
   {u:"動名詞", d:1, q:"Thank you for (   ) me the way.", c:["showing","show","to show","showed"], a:"showing", e:"「道を教えてくれてありがとう」。Thank you for ～ing で「～してくれてありがとう」を表すため、showing が正解となります。"},
@@ -3181,10 +3193,10 @@ var QUESTIONS = [
   {u:"分詞", d:1, q:"(   ) the window, I saw a rainbow.", c:["Opening","Opened","Open","Opens"], a:"Opening", e:"「窓を開けると、にじが見えた」。「～すると」を表す分詞構文で、私が窓を「開ける」ので、現在分詞の Opening が正解となります。"},
   {u:"分詞", d:1, q:"She walked to school, (   ) to music.", c:["listening","listened","listen","listens"], a:"listening", e:"「彼女は音楽を聞きながら学校へ歩いて行った」。「～しながら」を表す分詞構文なので、現在分詞の listening が正解となります。"},
   {u:"分詞", d:1, q:"(   ) very hungry, I ate two bowls of rice.", c:["Being","Been","Be","Is"], a:"Being", e:"「とてもおなかがすいていたので、ご飯を2杯食べた」。理由を表す分詞構文で、Because I was very hungry と同じ意味になるため、Being が正解となります。"},
-  {u:"分詞", d:1, q:"(   ) in easy English, this book is good for beginners.", c:["Written","Writing","Write","Writes"], a:"Written", e:"「やさしい英語で書かれているので、この本は初心者に向いている」。本は「書かれた」側なので、過去分詞で始まる分詞構文になり、Written が正解となります。"},
+  {u:"分詞", d:2, q:"(   ) in easy English, this book is good for beginners.", c:["Written","Writing","Write","Writes"], a:"Written", e:"「やさしい英語で書かれているので、この本は初心者に向いている」。本は「書かれた」側なので、過去分詞で始まる分詞構文になり、Written が正解となります。"},
   {u:"分詞", d:1, q:"He came into the room, (   ) a big box.", c:["carrying","carried","carries","carry"], a:"carrying", e:"「彼は大きな箱を運びながら部屋に入ってきた」。「～しながら」を表す分詞構文なので、現在分詞の carrying が正解となります。"},
   {u:"分詞", d:1, q:"(   ) the news, she began to cry.", c:["Hearing","Heard","Hear","Hears"], a:"Hearing", e:"「その知らせを聞いて、彼女は泣き出した」。「～すると・～して」を表す分詞構文で、彼女が知らせを「聞く」ので、現在分詞の Hearing が正解となります。"},
-  {u:"分詞", d:1, q:"(   ) by many people, the singer is very popular.", c:["Loved","Loving","Love","Loves"], a:"Loved", e:"「多くの人に愛されているので、その歌手はとても人気がある」。歌手は「愛される」側なので、過去分詞で始まる分詞構文になり、Loved が正解となります。"},
+  {u:"分詞", d:2, q:"(   ) by many people, the singer is very popular.", c:["Loved","Loving","Love","Loves"], a:"Loved", e:"「多くの人に愛されているので、その歌手はとても人気がある」。歌手は「愛される」側なので、過去分詞で始まる分詞構文になり、Loved が正解となります。"},
   {u:"比較", d:1, q:"My brother is (   ) than I am.", c:["taller","tall","tallest","more tall"], a:"taller", e:"than があるので比較級 taller を用います。短い形容詞は -er を付けて比較級にします。"},
   {u:"比較", d:1, q:"This book is (   ) interesting than that one.", c:["more","much","very","most"], a:"more", e:"interesting のような長い形容詞は、前に more を置いて比較級を作ります。"},
   {u:"比較", d:1, q:"She is the (   ) girl in her class.", c:["tallest","taller","tall","most tall"], a:"tallest", e:"in her class という範囲があるので最上級 tallest を用います。"},
@@ -3624,7 +3636,7 @@ var QUESTIONS = [
   {u:"副詞節", d:2, q:"Try (   ) he might, he could not open the heavy door.", c:["as","so","though","that"], a:"as", e:"〈動詞の原形 + as + 主語 + may/might〉で、「どんなに～しても」という譲歩を表します。"},
   {u:"副詞節", d:2, q:"He worked hard (   ) he should fail the entrance exam.", c:["lest","unless","because","while"], a:"lest", e:"lest + 主語 + (should) + 動詞の原形 は、「～しないように」という意味を表す堅い表現です。"},
   {u:"副詞節", d:2, q:"(   ) that he is a doctor, he should know better than that.", c:["Seeing","Looking","Watching","Hearing"], a:"Seeing", e:"seeing that ～ は、「～だから・～であることを考えると」という理由を表す接続詞のはたらきをします。"},
-  {u:"副詞節", d:2, q:"(   ) all the doors were locked, the thief could not get in.", c:["As","Though","Unless","While"], a:"As", e:"接続詞 as には「～なので」という理由を表す用法があります。文頭に置かれることが多い表現です。"},
+  {u:"副詞節", d:1, q:"(   ) all the doors were locked, the thief could not get in.", c:["As","Though","Unless","While"], a:"As", e:"接続詞 as には「～なので」という理由を表す用法があります。文頭に置かれることが多い表現です。"},
   {u:"副詞節", d:1, q:"I was taking a bath (   ) the phone rang.", c:["when","while","during","since"], a:"when", e:"「電話が鳴ったとき、私はおふろに入っていた」。電話が鳴った一瞬の時を表すので when が正解となります。while は「～している間」と続いている動作に使い、during は前置詞なので後ろに文を置けません。"},
   {u:"副詞節", d:1, q:"Wait here (   ) I come back.", c:["until","while","during","since"], a:"until", e:"「私が戻るまでここで待っていて」。「～するまで（ずっと）」を表すので until が正解となります。時を表す節の中なので、未来のことでも現在形 come になっています。"},
   {u:"副詞節", d:1, q:"(   ) I was in Tokyo, I visited many museums.", c:["While","During","Until","Unless"], a:"While", e:"「東京にいる間に、たくさんの博物館を訪れた」。「～している間に」を表し、後ろに主語と動詞が続くので、接続詞の While が正解となります。"},
@@ -3633,7 +3645,7 @@ var QUESTIONS = [
   {u:"副詞節", d:1, q:"We played outside (   ) it got dark.", c:["until","while","since","during"], a:"until", e:"「私たちは暗くなるまで外で遊んだ」。「～するまで（ずっと）」を表すので、until が正解となります。"},
   {u:"副詞節", d:1, q:"My mother came home (   ) I was sleeping.", c:["while","during","until","since"], a:"while", e:"「私が眠っている間に母が帰ってきた」。「～している間に」を表し、後ろに主語と動詞が続くので、while が正解となります。"},
   {u:"副詞節", d:1, q:"I have known him (   ) he was a child.", c:["since","for","until","while"], a:"since", e:"「彼が子どものころからずっと彼を知っている」。主節が現在完了形で「～して以来」を表すので、since が正解となります。"},
-  {u:"副詞節", d:1, q:"(   ) I see her, she is smiling.", c:["Whenever","Whatever","Wherever","However"], a:"Whenever", e:"「彼女に会うときはいつも、彼女はほほえんでいる」。「～するときはいつでも」を表すので、Whenever が正解となります。"},
+  {u:"副詞節", d:2, q:"(   ) I see her, she is smiling.", c:["Whenever","Whatever","Wherever","However"], a:"Whenever", e:"「彼女に会うときはいつも、彼女はほほえんでいる」。「～するときはいつでも」を表すので、Whenever が正解となります。"},
   {u:"副詞節", d:1, q:"Don't talk (   ) you are eating.", c:["while","during","until","since"], a:"while", e:"「食べている間はしゃべってはいけない」。「～している間」を表し、後ろに主語と動詞が続くので、while が正解となります。"},
   {u:"副詞節", d:1, q:"I'll tell him the news (   ) I see him.", c:["when","while","during","since"], a:"when", e:"「彼に会ったら、その知らせを伝えるつもりだ」。「～するとき」を表すので when が正解となります。時を表す節の中なので、未来のことでも現在形 see になっています。"},
   {u:"副詞節", d:1, q:"The baby stopped crying (   ) she saw her mother.", c:["as soon as","as long as","as far as","as well as"], a:"as soon as", e:"「赤ちゃんは母親を見るとすぐに泣きやんだ」。「～するとすぐに」を表すので、as soon as が正解となります。"},
@@ -4286,8 +4298,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
             '（4問なら3問、5問なら4問）。'
     }
   ];
-  /* 出題は毎回ランダム。5問に1問を応用問題（d:2）にする */
-  var ADV_RATIO = 5;
+  /* 出題は毎回ランダム。10問に1問を応用問題（d:2）にする（基本9：応用1。2026-12-01 先生の指示。前は5） */
+  var ADV_RATIO = 10;
 
   var MODE_INFO = {
     test:     { label: 'テスト',     badge: '',     banner: 'banner-test' },
@@ -4669,7 +4681,9 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     return shuffle(out).map(prepare);
   }
 
-  function buildPractice(unit, count) {
+  /** diff：1＝基本だけ、2＝応用だけ、なし＝まぜる（基本9：応用1） */
+  function buildPractice(unit, count, diff) {
+    if (diff) return shuffle((BANK[unit] || []).filter(function (q) { return (q.d === 2 ? 2 : 1) === diff; })).slice(0, count).map(prepare);
     return pickMixed(BANK[unit] || [], count).map(prepare);
   }
 
@@ -4785,34 +4799,45 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     host.innerHTML = '';
 
     UNIT_ORDER.forEach(function (unit) {
-      var total = (BANK[unit] || []).length;
+      var pool = BANK[unit] || [];
+      var nAdv = pool.filter(function (q) { return q.d === 2; }).length;
+      var nBas = pool.length - nAdv;
       var item = document.createElement('div');
       item.className = 'menu-item';
       item.innerHTML =
         '<div class="menu-head">' +
           '<span class="menu-name">' + esc(unit) + '</span>' +
-          '<span class="menu-sub">収録 ' + total + '問</span>' +
+          '<span class="menu-sub">収録 ' + pool.length + '問</span>' +
         '</div>' +
-        '<div class="menu-note">選んだ問題数だけランダムに出題されます</div>' +
-        '<div class="menu-btns"></div>';
+        '<div class="menu-note">選んだ問題数だけランダムに出題されます</div>';
 
-      var btns = item.querySelector('.menu-btns');
-      [30, 20, 10].forEach(function (n) {
-        if (n > total) return;
-        var b = document.createElement('button');
-        b.className = 'set-btn';
-        b.textContent = n + '問';
-        b.onclick = function () {
-          startQuiz({
-            mode: 'practice',
-            kind: 'practice',
-            unit: unit,
-            count: n,
-            label: unit + '　' + n + '問',
-            units: [unit]
-          });
-        };
-        btns.appendChild(b);
+      /* 基本（その文法の基礎だけ）と応用（特殊な表現・イディオムなど）を分けて練習する（2026-12-01） */
+      [{ d: 1, name: '基本', n: nBas, sizes: [30, 20, 10] },
+       { d: 2, name: '応用', n: nAdv, sizes: [20, 10, 5] }].forEach(function (row) {
+        if (!row.n) return;
+        var btns = document.createElement('div');
+        btns.className = 'menu-btns';
+        btns.innerHTML = '<span class="diff-label diff-' + row.d + '">' + row.name + '（' + row.n + '問）</span>';
+        var sizes = row.sizes.filter(function (n) { return n <= row.n; });
+        if (!sizes.length) sizes = [row.n];
+        sizes.forEach(function (n) {
+          var b = document.createElement('button');
+          b.className = 'set-btn';
+          b.textContent = n + '問';
+          b.onclick = function () {
+            startQuiz({
+              mode: 'practice',
+              kind: 'practice',
+              unit: unit,
+              count: n,
+              diff: row.d,
+              label: unit + '（' + row.name + '）　' + n + '問',
+              units: [unit]
+            });
+          };
+          btns.appendChild(b);
+        });
+        item.appendChild(btns);
       });
 
       host.appendChild(item);
@@ -5061,8 +5086,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     if (!nx) return;
     nx.onclick = function () {
       var u = nx.dataset.unit;
-      startQuiz({ mode: 'practice', kind: 'practice', unit: u, count: 10,
-                  label: u + '　10問', units: [u] });
+      startQuiz({ mode: 'practice', kind: 'practice', unit: u, count: 10, diff: 1,
+                  label: u + '（基本）　10問', units: [u] });
     };
   }
 
@@ -5095,7 +5120,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     var questions;
     if (spec.kind === 'test')      questions = buildTest(spec.levelIdx);
     else if (spec.kind === 'weak') questions = buildWeak(spec.count);
-    else                           questions = buildPractice(spec.unit, spec.count);
+    else                           questions = buildPractice(spec.unit, spec.count, spec.diff);
 
     if (!questions.length) {
       toast('出題できる問題がありません。');
@@ -5181,6 +5206,22 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     recordAnswer(q, ok);
     if (rating) { EMRating.answer(record, ok, !!timeout); saveRecord(); }
 
+    /* テスト・プレテストは ⭕❌・正解・解説を出さず、選んだものだけ示して次へ進む。
+       答え合わせは結果画面でまとめて（2026-12-01） */
+    if (state.spec.kind === 'test') {
+      var all = document.querySelectorAll('#choices button');
+      for (var j = 0; j < all.length; j++) {
+        all[j].disabled = true;
+        if (all[j].textContent === selected) all[j].classList.add('is-picked');
+      }
+      var st = state;
+      setTimeout(function () {
+        if (state !== st) return;          // その間に中断されたとき
+        state.idx++; showQuestion();
+      }, 300);
+      return;
+    }
+
     var buttons = document.querySelectorAll('#choices .choice-btn');
     for (var i = 0; i < buttons.length; i++) {
       var b = buttons[i];
@@ -5207,8 +5248,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     }
 
     /* 入試問題は出題中に項目名を伏せ、解説で初めて「語法」などを見せる */
-    $('explanation-text').textContent = '【' + (q.g || q.u) + '】 ' + q.e;
-    $('explanation-container').classList.remove('hidden');
+    $('explanation-text').textContent = '【' + (q.g || q.u) + '】 ' + q.e;    $('explanation-container').classList.remove('hidden');
 
     var next = $('next-btn');
     next.textContent = (state.idx === state.questions.length - 1) ? '結果を見る' : '次の問題へ';
@@ -5347,8 +5387,26 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
 
   function renderReview(r) {
     var host = $('review-container');
+    /* テスト・プレテストは解答中に解説を出さないので、正解した問題の解説もここでまとめて見せる */
+    var okHtml = '';
+    if (r.spec.kind === 'test' && state && state.questions) {
+      var oks = [];
+      state.questions.forEach(function (q, i) {
+        var a = state.answers[i];
+        if (a && a.ok) {
+          oks.push('<div class="review-item">' +
+            '<span class="rq">第' + (i + 1) + '問　【' + esc(q.u) + '】　' + esc(q.q) + '</span>' +
+            '<span class="ra"><span class="right">⭕ 正解： ' + esc(q.a) + '</span></span>' +
+            '<div class="re"><strong>解説：</strong>' + esc(q.e) + '</div></div>');
+        }
+      });
+      if (oks.length) {
+        okHtml = '<details class="review-ok"><summary>⭕ 正解した問題の解説（' + oks.length + '問）</summary>' +
+                 oks.join('') + '</details>';
+      }
+    }
     if (r.wrong.length === 0) {
-      host.innerHTML = '<p class="all-correct">🎉 全問正解です！素晴らしい！</p>';
+      host.innerHTML = '<p class="all-correct">🎉 全問正解です！素晴らしい！</p>' + okHtml;
       return;
     }
     var html = '<h3 class="review-title">❌ 間違えた問題の復習（' + r.wrong.length + '問）</h3>';
@@ -5363,7 +5421,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
           '<div class="re"><strong>解説：</strong>' + esc(w.expl) + '</div>' +
         '</div>';
     });
-    host.innerHTML = html;
+    host.innerHTML = html + okHtml;
   }
 
   /* ---------------------------------------------------------
