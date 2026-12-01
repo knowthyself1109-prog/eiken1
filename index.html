@@ -22906,6 +22906,7 @@ var MENSETSU = {
 
     /* 学年・組・番号を変えた（進級など）：記録とレートを新しいIDへ移す。今のパスワードで本人確認 */
     if (klass !== (cfg.className || '') || no !== String(cfg.number || '')) {
+      if (isCreator()) { cfgMsg('制作者は学年・組・番号を変えられません。生徒として使うときは、ログアウトして生徒のログインで入ってください。'); return; }
       if (!getClassSel('cfg')) { cfgMsg('学年と組を選んでください。'); return; }
       if (!/^[0-9]{1,3}$/.test(no)) { cfgMsg('出席番号を半角数字で入れてください（例：12）。'); return; }
       if (!oldPw) { cfgMsg('学年・組・番号を変えるときは、本人の確認のため「現在のパスワード」を入れてください。'); return; }
@@ -22935,6 +22936,7 @@ var MENSETSU = {
       return;
     }
 
+    if (isCreator()) { cfgMsg('制作者のパスワードは決まっているので、ここでは変えられません。'); return; }
     if (!oldPw) { cfgMsg('現在のパスワードを入力してください。'); return; }
     if (np1.length < 4) { cfgMsg('新しいパスワードは4文字以上にしてください。'); return; }
     if (np1 !== np2) { cfgMsg('新しいパスワードが一致しません。'); return; }
@@ -23009,6 +23011,11 @@ var MENSETSU = {
   /* 制作者（2026-12-01）：パスワードだけでログイン。中身は決まった名前の1人分の登録で、記録のしまい方・同期は生徒と同じ。
      結果の自動送信・レートの保管（順位）・学年組の確認はしない。 */
   var CREATOR = { klass: '制作者', no: '0', name: '制作者' };
+  /* 制作者のパスワードは決まったもの（先生の指定。2026-12-01）。ここには salt と照合値だけを置く。
+     公開ページのソースから見える値なので、短いパスワードは時間をかければ割り出せる（害は制作者の記録だけ）。
+     変えるときは、新しいパスワードで salt+'|'+パスワード の SHA-256（s:）と簡易ハッシュ（f:）を作り直す。 */
+  var CREATOR_PW = { salt: 'em-creator-v1',
+                     ok: ['s:5b29fba468eac52db60d0a194cff2e4dcf2eb279acd2dc8c4635c3c2e6117bcb', 'f:9919e87e6c290526'] };
   var creatorMode = false;
   function isCreator() { return currentUser() === accId(CREATOR.klass, CREATOR.no, CREATOR.name); }
   function setCreatorMode(on) {
@@ -23255,6 +23262,26 @@ var MENSETSU = {
       accs[id] = a;
       saveAccounts(accs);
       finish(a, first);
+    }
+
+    /* 制作者：決まったパスワードと合えば、この端末で初めてでも確認なしで入る（違う登録があっても新しいパスワードに直す） */
+    if (creatorMode) {
+      var cb = $('btn-setup-save');
+      cb.disabled = true;
+      hashPw(p1, CREATOR_PW.salt).then(function (h) {
+        if (CREATOR_PW.ok.indexOf(h) < 0) { cb.disabled = false; setupError('パスワードが違います。'); return; }
+        var salt = makeId();
+        return hashPw(p1, salt).then(function (nh) {
+          var a = acc || { className: klass, number: sNo, name: sName, createdAt: new Date().toISOString(), nendo: nendo() };
+          a.salt = salt;
+          a.pwHash = nh;
+          accs[id] = a;
+          saveAccounts(accs);
+          cb.disabled = false;
+          finish(a, false);
+        });
+      });
+      return;
     }
 
     /* この端末に同じ氏名で、学年・組・番号の違う登録があり、パスワードも合う
