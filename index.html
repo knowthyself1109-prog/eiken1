@@ -9460,7 +9460,25 @@ var WORDS = [
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
-    return { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
+    [a, b].forEach(function (s) {
+      var lg = s && s.dl;
+      if (!lg || typeof lg !== 'object') return;
+      for (var d in lg) {
+        if (!lg.hasOwnProperty(d) || !(lg[d] instanceof Array)) continue;
+        if (!out.dl) out.dl = {};
+        if (!out.dl[d] || (+lg[d][0] || 0) > (+out.dl[d][0] || 0)) out.dl[d] = lg[d];
+      }
+    });
+    return out;
+  }
+  /** 診断した語数を日ごとに数える（＋1／戻したら−1）。400日より前は捨てる */
+  function countDiag(s, now, add) {
+    var lg = (s.dl && typeof s.dl === 'object') ? s.dl : (s.dl = {}), d = dayOf(now);
+    var e = lg[d] || (lg[d] = [0]);
+    e[0] = Math.max(0, (+e[0] || 0) + add);
+    for (var k in lg) if (lg.hasOwnProperty(k) && +k < d - 400) delete lg[k];
   }
 
   function mountQuick(host, o) {
@@ -9579,6 +9597,7 @@ var WORDS = [
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
       K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
       renderDiag();
@@ -9588,6 +9607,8 @@ var WORDS = [
       var s = ds, last = s.done.pop();
       if (!last) return;
       s.tally[last[1]]--;
+      countDiag(K(), nowMin(), -1);                        // 押し直すとまた数えるので、ここで1つ戻す
+      o.save();
       s.q.unshift(last[0]);
       s.shown = true;
       renderDiag();
@@ -14345,7 +14366,25 @@ var WORDS = [
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
-    return { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
+    [a, b].forEach(function (s) {
+      var lg = s && s.dl;
+      if (!lg || typeof lg !== 'object') return;
+      for (var d in lg) {
+        if (!lg.hasOwnProperty(d) || !(lg[d] instanceof Array)) continue;
+        if (!out.dl) out.dl = {};
+        if (!out.dl[d] || (+lg[d][0] || 0) > (+out.dl[d][0] || 0)) out.dl[d] = lg[d];
+      }
+    });
+    return out;
+  }
+  /** 診断した語数を日ごとに数える（＋1／戻したら−1）。400日より前は捨てる */
+  function countDiag(s, now, add) {
+    var lg = (s.dl && typeof s.dl === 'object') ? s.dl : (s.dl = {}), d = dayOf(now);
+    var e = lg[d] || (lg[d] = [0]);
+    e[0] = Math.max(0, (+e[0] || 0) + add);
+    for (var k in lg) if (lg.hasOwnProperty(k) && +k < d - 400) delete lg[k];
   }
 
   function mountQuick(host, o) {
@@ -14464,6 +14503,7 @@ var WORDS = [
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
       K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
       renderDiag();
@@ -14473,6 +14513,8 @@ var WORDS = [
       var s = ds, last = s.done.pop();
       if (!last) return;
       s.tally[last[1]]--;
+      countDiag(K(), nowMin(), -1);                        // 押し直すとまた数えるので、ここで1つ戻す
+      o.save();
       s.q.unshift(last[0]);
       s.shown = true;
       renderDiag();
@@ -23281,7 +23323,25 @@ var MENSETSU = {
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
-    return { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
+    [a, b].forEach(function (s) {
+      var lg = s && s.dl;
+      if (!lg || typeof lg !== 'object') return;
+      for (var d in lg) {
+        if (!lg.hasOwnProperty(d) || !(lg[d] instanceof Array)) continue;
+        if (!out.dl) out.dl = {};
+        if (!out.dl[d] || (+lg[d][0] || 0) > (+out.dl[d][0] || 0)) out.dl[d] = lg[d];
+      }
+    });
+    return out;
+  }
+  /** 診断した語数を日ごとに数える（＋1／戻したら−1）。400日より前は捨てる */
+  function countDiag(s, now, add) {
+    var lg = (s.dl && typeof s.dl === 'object') ? s.dl : (s.dl = {}), d = dayOf(now);
+    var e = lg[d] || (lg[d] = [0]);
+    e[0] = Math.max(0, (+e[0] || 0) + add);
+    for (var k in lg) if (lg.hasOwnProperty(k) && +k < d - 400) delete lg[k];
   }
 
   function mountQuick(host, o) {
@@ -23400,6 +23460,7 @@ var MENSETSU = {
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
       K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
       renderDiag();
@@ -23409,6 +23470,8 @@ var MENSETSU = {
       var s = ds, last = s.done.pop();
       if (!last) return;
       s.tally[last[1]]--;
+      countDiag(K(), nowMin(), -1);                        // 押し直すとまた数えるので、ここで1つ戻す
+      o.save();
       s.q.unshift(last[0]);
       s.shown = true;
       renderDiag();
@@ -24039,9 +24102,10 @@ var MENSETSU = {
     var p = key.split('-'), dn = Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
     return tangoLogs().reduce(function (n, lg) { var e = lg[dn]; return n + (e ? (+e[0] || 0) : 0); }, 0);
   }
-  /* じっくり単語帳と速習単語帳（2026-12-08）の日ごとの記録。速習の診断（仕分け）は数えず、覚える方だけ */
+  /* じっくり単語帳と速習単語帳（2026-12-08）の日ごとの記録。速習は「覚える」でめくった枚数と、診断した語数（1語＝1問、先生の指定）の両方 */
   function tangoLogs() {
-    return [record.srs && record.srs.log, record.sk && record.sk.srs && record.sk.srs.log].filter(function (x) { return x && typeof x === 'object'; });
+    return [record.srs && record.srs.log, record.sk && record.sk.srs && record.sk.srs.log, record.sk && record.sk.dl]
+      .filter(function (x) { return x && typeof x === 'object'; });
   }
 
   /**
