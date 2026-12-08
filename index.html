@@ -9456,11 +9456,23 @@ var WORDS = [
      速習単語帳（2026-12-08 先生の依頼。3年生など時間のない人向け。じっくり単語帳とは記録も別）
      ① 診断：英語を見る → タップで意味 → 「すぐ分かった／分からなかった」の2択で仕分ける
      ② 分からなかった語だけを、じっくり単語帳と同じ間隔反復（Anki 形式）で覚える
-     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復 }。
+     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復,
+       dl: 日ごとの診断数, r: { 区分: [周を始めた分, 何周目] } }。診断は何周でもできる（2026-12-08）。
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
+    [a, b].forEach(function (s) {
+      var r = s && s.r;
+      if (!r || typeof r !== 'object') return;
+      for (var k in r) {
+        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+        if (!out.r) out.r = {};
+        var x = out.r[k], y = r[k];
+        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
+      }
+    });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
       var lg = s && s.dl;
@@ -9499,20 +9511,32 @@ var WORDS = [
       if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
       return { list: gs, g: g };
     }
-    function unknownOf(g) { var d = K().d; return g.words.filter(function (w) { return +d[w.k] < 0; }); }
+    /* o.quickPos：品詞で3つに分ける（2026-12-08 英検だけ。名詞／動詞／形容詞・副詞・その他） */
+    var QPOS = ['名詞', '動詞', '形容詞・副詞・その他'], pname = QPOS[0];
+    function qposOf(p) { p = String(p || ''); return /^名/.test(p) ? QPOS[0] : /^動/.test(p) ? QPOS[1] : QPOS[2]; }
+    function curWords(g) { return o.quickPos ? g.words.filter(function (w) { return qposOf(w.pos) === pname; }) : g.words; }
+    function curLabel(g) { return g.name + (o.quickPos ? '　' + pname : ''); }
+    /* 周回：r[区分] = [その周を始めた分, 何周目]。その周で診断した語＝答えた時刻が始めた時刻より後 */
+    function roundOf(g) {
+      var s = K(), k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.r && s.r[k] instanceof Array ? s.r[k] : [0, 1];
+      return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
+    }
+    function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
     /* 分からなかった語だけの単語帳（じっくり単語帳と同じ画面。記録は record.sk.srs） */
     function ensureSub() {
       if (sub) return;
       sub = mountSrs(subHost, {
-        groups: function () { var g = curGroup().g; return [{ name: g.name, words: unknownOf(g) }]; },
+        groups: function () { var g = curGroup().g; return [{ name: curLabel(g), words: unknownOf(g) }]; },
         marks: function () { return NO_MARKS; },
         srs: function () { return K().srs; },
         save: function () { o.save(); },
         speak: o.speak,
         split: false,
-        report: o.report ? function (x) { x.label = '速習　' + curGroup().g.name; o.report(x); } : null
+        report: o.report ? function (x) { x.label = '速習　' + curLabel(curGroup().g); o.report(x); } : null
       });
     }
 
@@ -9524,9 +9548,13 @@ var WORDS = [
         subHost.classList.add('tg-hidden');
         return;
       }
-      var yes = 0, no = 0;
-      g.words.forEach(function (w) { var v = +d[w.k] || 0; if (v > 0) yes++; else if (v < 0) no++; });
-      var total = g.words.length, left = total - yes - no;
+      var words = curWords(g), rd = roundOf(g), yes = 0, no = 0, did = 0;
+      words.forEach(function (w) {
+        var v = +d[w.k] || 0;
+        if (v > 0) yes++; else if (v < 0) no++;            // すぐ分かった／分からなかった＝いちばん新しい判定
+        if (doneIn(rd, w)) did++;
+      });
+      var total = words.length, left = total - did, laps = left ? rd.no - 1 : rd.no;
       var h = '<p class="tg-note" style="margin:0 0 10px">①まず<b>診断</b>：英語を見て、タップで意味を確かめ、「すぐ分かった／分からなかった」で仕分けます。<br>' +
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
@@ -9534,30 +9562,60 @@ var WORDS = [
           return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
         }).join('') + '</div>';
       }
-      h += '<div class="tg-sum"><div class="tg-sum-line"><span>診断した語</span><span><b>' + (yes + no) + '</b> / ' + total + '</span></div>' +
-             '<div class="tg-bar"><span style="width:' + Math.round((yes + no) / total * 100) + '%"></span></div>' +
-             '<p class="tg-cnts" style="margin-top:8px"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
-               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">まだ診断していない ' + left + '</span></p>' +
-             '<div class="tg-btns"><button class="tg-btn tg-diag"' + (left ? '' : ' disabled') + '>' +
-               (!left ? 'この区分の診断は終わりました' : (yes + no) ? '診断の続きをする（残り ' + left + ' 語）' : '診断を始める（' + total + ' 語）') +
+      if (o.quickPos) {
+        h += '<div class="tg-groups">' + QPOS.map(function (n) {
+          return '<button class="tg-gbtn tg-pbtn' + (n === pname ? ' is-on' : '') + '" data-p="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>';
+      }
+      if (!total) {
+        top.innerHTML = h + '<p class="tg-none">この区分の語はありません。</p>';
+        bindTop();
+        subHost.classList.add('tg-hidden');
+        return;
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + rd.no + '周目　診断した語</span><span><b>' + did + '</b> / ' + total + '</span></div>' +
+             '<div class="tg-bar"><span style="width:' + Math.round(did / total * 100) + '%"></span></div>' +
+             '<p class="tg-cnts" style="margin-top:8px"><span>診断を終えた回数 <b>' + laps + '</b> 周</span></p>' +
+             '<p class="tg-cnts"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
+               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">この周でまだ ' + left + '</span></p>' +
+             '<div class="tg-btns"><button class="tg-btn tg-diag">' +
+               (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
+                      : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
+                            : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
              '</button></div></div>' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
-      each('.tg-gbtn', function (b) {
-        b.onclick = function () { gname = b.getAttribute('data-g'); if (sub) sub.reset(); render(); };
-      });
+      bindTop();
       top.querySelector('.tg-diag').onclick = startDiag;
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
+    function bindTop() {
+      each('.tg-gbtn', function (b) {
+        b.onclick = function () {
+          if (b.getAttribute('data-p')) pname = b.getAttribute('data-p'); else gname = b.getAttribute('data-g');
+          if (sub) sub.reset();
+          render();
+        };
+      });
+    }
 
     function startDiag() {
-      var g = curGroup().g, d = K().d;
-      var q = shuffle(g.words.filter(function (w) { return !d[w.k]; }));
+      var g = curGroup().g, words = curWords(g), rd = roundOf(g);
+      var q = words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+        var s = K();
+        if (!s.r || typeof s.r !== 'object') s.r = {};
+        s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
+        o.save();
+        rd = roundOf(g);
+        q = words.slice();
+      }
       if (!q.length) return;
+      q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: g.name };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -9596,7 +9654,8 @@ var WORDS = [
 
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
-      K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      var t = Math.round(Date.now() / 60) / 1000;          // 分（小数3けた）。周の始まりと同じ分でも前後が分かるように
+      K().d[w.k] = v ? t : -t;                             // 新しい方が残る（端末間で合わせるとき）
       countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
@@ -14362,11 +14421,23 @@ var WORDS = [
      速習単語帳（2026-12-08 先生の依頼。3年生など時間のない人向け。じっくり単語帳とは記録も別）
      ① 診断：英語を見る → タップで意味 → 「すぐ分かった／分からなかった」の2択で仕分ける
      ② 分からなかった語だけを、じっくり単語帳と同じ間隔反復（Anki 形式）で覚える
-     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復 }。
+     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復,
+       dl: 日ごとの診断数, r: { 区分: [周を始めた分, 何周目] } }。診断は何周でもできる（2026-12-08）。
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
+    [a, b].forEach(function (s) {
+      var r = s && s.r;
+      if (!r || typeof r !== 'object') return;
+      for (var k in r) {
+        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+        if (!out.r) out.r = {};
+        var x = out.r[k], y = r[k];
+        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
+      }
+    });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
       var lg = s && s.dl;
@@ -14405,20 +14476,32 @@ var WORDS = [
       if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
       return { list: gs, g: g };
     }
-    function unknownOf(g) { var d = K().d; return g.words.filter(function (w) { return +d[w.k] < 0; }); }
+    /* o.quickPos：品詞で3つに分ける（2026-12-08 英検だけ。名詞／動詞／形容詞・副詞・その他） */
+    var QPOS = ['名詞', '動詞', '形容詞・副詞・その他'], pname = QPOS[0];
+    function qposOf(p) { p = String(p || ''); return /^名/.test(p) ? QPOS[0] : /^動/.test(p) ? QPOS[1] : QPOS[2]; }
+    function curWords(g) { return o.quickPos ? g.words.filter(function (w) { return qposOf(w.pos) === pname; }) : g.words; }
+    function curLabel(g) { return g.name + (o.quickPos ? '　' + pname : ''); }
+    /* 周回：r[区分] = [その周を始めた分, 何周目]。その周で診断した語＝答えた時刻が始めた時刻より後 */
+    function roundOf(g) {
+      var s = K(), k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.r && s.r[k] instanceof Array ? s.r[k] : [0, 1];
+      return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
+    }
+    function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
     /* 分からなかった語だけの単語帳（じっくり単語帳と同じ画面。記録は record.sk.srs） */
     function ensureSub() {
       if (sub) return;
       sub = mountSrs(subHost, {
-        groups: function () { var g = curGroup().g; return [{ name: g.name, words: unknownOf(g) }]; },
+        groups: function () { var g = curGroup().g; return [{ name: curLabel(g), words: unknownOf(g) }]; },
         marks: function () { return NO_MARKS; },
         srs: function () { return K().srs; },
         save: function () { o.save(); },
         speak: o.speak,
         split: false,
-        report: o.report ? function (x) { x.label = '速習　' + curGroup().g.name; o.report(x); } : null
+        report: o.report ? function (x) { x.label = '速習　' + curLabel(curGroup().g); o.report(x); } : null
       });
     }
 
@@ -14430,9 +14513,13 @@ var WORDS = [
         subHost.classList.add('tg-hidden');
         return;
       }
-      var yes = 0, no = 0;
-      g.words.forEach(function (w) { var v = +d[w.k] || 0; if (v > 0) yes++; else if (v < 0) no++; });
-      var total = g.words.length, left = total - yes - no;
+      var words = curWords(g), rd = roundOf(g), yes = 0, no = 0, did = 0;
+      words.forEach(function (w) {
+        var v = +d[w.k] || 0;
+        if (v > 0) yes++; else if (v < 0) no++;            // すぐ分かった／分からなかった＝いちばん新しい判定
+        if (doneIn(rd, w)) did++;
+      });
+      var total = words.length, left = total - did, laps = left ? rd.no - 1 : rd.no;
       var h = '<p class="tg-note" style="margin:0 0 10px">①まず<b>診断</b>：英語を見て、タップで意味を確かめ、「すぐ分かった／分からなかった」で仕分けます。<br>' +
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
@@ -14440,30 +14527,60 @@ var WORDS = [
           return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
         }).join('') + '</div>';
       }
-      h += '<div class="tg-sum"><div class="tg-sum-line"><span>診断した語</span><span><b>' + (yes + no) + '</b> / ' + total + '</span></div>' +
-             '<div class="tg-bar"><span style="width:' + Math.round((yes + no) / total * 100) + '%"></span></div>' +
-             '<p class="tg-cnts" style="margin-top:8px"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
-               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">まだ診断していない ' + left + '</span></p>' +
-             '<div class="tg-btns"><button class="tg-btn tg-diag"' + (left ? '' : ' disabled') + '>' +
-               (!left ? 'この区分の診断は終わりました' : (yes + no) ? '診断の続きをする（残り ' + left + ' 語）' : '診断を始める（' + total + ' 語）') +
+      if (o.quickPos) {
+        h += '<div class="tg-groups">' + QPOS.map(function (n) {
+          return '<button class="tg-gbtn tg-pbtn' + (n === pname ? ' is-on' : '') + '" data-p="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>';
+      }
+      if (!total) {
+        top.innerHTML = h + '<p class="tg-none">この区分の語はありません。</p>';
+        bindTop();
+        subHost.classList.add('tg-hidden');
+        return;
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + rd.no + '周目　診断した語</span><span><b>' + did + '</b> / ' + total + '</span></div>' +
+             '<div class="tg-bar"><span style="width:' + Math.round(did / total * 100) + '%"></span></div>' +
+             '<p class="tg-cnts" style="margin-top:8px"><span>診断を終えた回数 <b>' + laps + '</b> 周</span></p>' +
+             '<p class="tg-cnts"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
+               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">この周でまだ ' + left + '</span></p>' +
+             '<div class="tg-btns"><button class="tg-btn tg-diag">' +
+               (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
+                      : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
+                            : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
              '</button></div></div>' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
-      each('.tg-gbtn', function (b) {
-        b.onclick = function () { gname = b.getAttribute('data-g'); if (sub) sub.reset(); render(); };
-      });
+      bindTop();
       top.querySelector('.tg-diag').onclick = startDiag;
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
+    function bindTop() {
+      each('.tg-gbtn', function (b) {
+        b.onclick = function () {
+          if (b.getAttribute('data-p')) pname = b.getAttribute('data-p'); else gname = b.getAttribute('data-g');
+          if (sub) sub.reset();
+          render();
+        };
+      });
+    }
 
     function startDiag() {
-      var g = curGroup().g, d = K().d;
-      var q = shuffle(g.words.filter(function (w) { return !d[w.k]; }));
+      var g = curGroup().g, words = curWords(g), rd = roundOf(g);
+      var q = words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+        var s = K();
+        if (!s.r || typeof s.r !== 'object') s.r = {};
+        s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
+        o.save();
+        rd = roundOf(g);
+        q = words.slice();
+      }
       if (!q.length) return;
+      q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: g.name };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -14502,7 +14619,8 @@ var WORDS = [
 
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
-      K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      var t = Math.round(Date.now() / 60) / 1000;          // 分（小数3けた）。周の始まりと同じ分でも前後が分かるように
+      K().d[w.k] = v ? t : -t;                             // 新しい方が残る（端末間で合わせるとき）
       countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
@@ -23319,11 +23437,23 @@ var MENSETSU = {
      速習単語帳（2026-12-08 先生の依頼。3年生など時間のない人向け。じっくり単語帳とは記録も別）
      ① 診断：英語を見る → タップで意味 → 「すぐ分かった／分からなかった」の2択で仕分ける
      ② 分からなかった語だけを、じっくり単語帳と同じ間隔反復（Anki 形式）で覚える
-     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復 }。
+     記録は record.sk = { d: { 英単語: ±分 }（＋すぐ分かった／−分からなかった。数は答えた時刻）, srs: 間隔反復,
+       dl: 日ごとの診断数, r: { 区分: [周を始めた分, 何周目] } }。診断は何周でもできる（2026-12-08）。
      端末間で合わせるときは mergeSk（語ごとに新しい方）。
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
+    [a, b].forEach(function (s) {
+      var r = s && s.r;
+      if (!r || typeof r !== 'object') return;
+      for (var k in r) {
+        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+        if (!out.r) out.r = {};
+        var x = out.r[k], y = r[k];
+        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
+      }
+    });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
       var lg = s && s.dl;
@@ -23362,20 +23492,32 @@ var MENSETSU = {
       if (!g) { g = gs[0] || { name: '', words: [] }; gname = g.name; }
       return { list: gs, g: g };
     }
-    function unknownOf(g) { var d = K().d; return g.words.filter(function (w) { return +d[w.k] < 0; }); }
+    /* o.quickPos：品詞で3つに分ける（2026-12-08 英検だけ。名詞／動詞／形容詞・副詞・その他） */
+    var QPOS = ['名詞', '動詞', '形容詞・副詞・その他'], pname = QPOS[0];
+    function qposOf(p) { p = String(p || ''); return /^名/.test(p) ? QPOS[0] : /^動/.test(p) ? QPOS[1] : QPOS[2]; }
+    function curWords(g) { return o.quickPos ? g.words.filter(function (w) { return qposOf(w.pos) === pname; }) : g.words; }
+    function curLabel(g) { return g.name + (o.quickPos ? '　' + pname : ''); }
+    /* 周回：r[区分] = [その周を始めた分, 何周目]。その周で診断した語＝答えた時刻が始めた時刻より後 */
+    function roundOf(g) {
+      var s = K(), k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.r && s.r[k] instanceof Array ? s.r[k] : [0, 1];
+      return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
+    }
+    function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
     /* 分からなかった語だけの単語帳（じっくり単語帳と同じ画面。記録は record.sk.srs） */
     function ensureSub() {
       if (sub) return;
       sub = mountSrs(subHost, {
-        groups: function () { var g = curGroup().g; return [{ name: g.name, words: unknownOf(g) }]; },
+        groups: function () { var g = curGroup().g; return [{ name: curLabel(g), words: unknownOf(g) }]; },
         marks: function () { return NO_MARKS; },
         srs: function () { return K().srs; },
         save: function () { o.save(); },
         speak: o.speak,
         split: false,
-        report: o.report ? function (x) { x.label = '速習　' + curGroup().g.name; o.report(x); } : null
+        report: o.report ? function (x) { x.label = '速習　' + curLabel(curGroup().g); o.report(x); } : null
       });
     }
 
@@ -23387,9 +23529,13 @@ var MENSETSU = {
         subHost.classList.add('tg-hidden');
         return;
       }
-      var yes = 0, no = 0;
-      g.words.forEach(function (w) { var v = +d[w.k] || 0; if (v > 0) yes++; else if (v < 0) no++; });
-      var total = g.words.length, left = total - yes - no;
+      var words = curWords(g), rd = roundOf(g), yes = 0, no = 0, did = 0;
+      words.forEach(function (w) {
+        var v = +d[w.k] || 0;
+        if (v > 0) yes++; else if (v < 0) no++;            // すぐ分かった／分からなかった＝いちばん新しい判定
+        if (doneIn(rd, w)) did++;
+      });
+      var total = words.length, left = total - did, laps = left ? rd.no - 1 : rd.no;
       var h = '<p class="tg-note" style="margin:0 0 10px">①まず<b>診断</b>：英語を見て、タップで意味を確かめ、「すぐ分かった／分からなかった」で仕分けます。<br>' +
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
@@ -23397,30 +23543,60 @@ var MENSETSU = {
           return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
         }).join('') + '</div>';
       }
-      h += '<div class="tg-sum"><div class="tg-sum-line"><span>診断した語</span><span><b>' + (yes + no) + '</b> / ' + total + '</span></div>' +
-             '<div class="tg-bar"><span style="width:' + Math.round((yes + no) / total * 100) + '%"></span></div>' +
-             '<p class="tg-cnts" style="margin-top:8px"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
-               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">まだ診断していない ' + left + '</span></p>' +
-             '<div class="tg-btns"><button class="tg-btn tg-diag"' + (left ? '' : ' disabled') + '>' +
-               (!left ? 'この区分の診断は終わりました' : (yes + no) ? '診断の続きをする（残り ' + left + ' 語）' : '診断を始める（' + total + ' 語）') +
+      if (o.quickPos) {
+        h += '<div class="tg-groups">' + QPOS.map(function (n) {
+          return '<button class="tg-gbtn tg-pbtn' + (n === pname ? ' is-on' : '') + '" data-p="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>';
+      }
+      if (!total) {
+        top.innerHTML = h + '<p class="tg-none">この区分の語はありません。</p>';
+        bindTop();
+        subHost.classList.add('tg-hidden');
+        return;
+      }
+      h += '<div class="tg-sum"><div class="tg-sum-line"><span>' + rd.no + '周目　診断した語</span><span><b>' + did + '</b> / ' + total + '</span></div>' +
+             '<div class="tg-bar"><span style="width:' + Math.round(did / total * 100) + '%"></span></div>' +
+             '<p class="tg-cnts" style="margin-top:8px"><span>診断を終えた回数 <b>' + laps + '</b> 周</span></p>' +
+             '<p class="tg-cnts"><span class="tg-c-due">すぐ分かった ' + yes + '</span>' +
+               '<span class="tg-c-learn">分からなかった ' + no + '</span><span class="tg-c-new">この周でまだ ' + left + '</span></p>' +
+             '<div class="tg-btns"><button class="tg-btn tg-diag">' +
+               (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
+                      : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
+                            : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
              '</button></div></div>' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
-      each('.tg-gbtn', function (b) {
-        b.onclick = function () { gname = b.getAttribute('data-g'); if (sub) sub.reset(); render(); };
-      });
+      bindTop();
       top.querySelector('.tg-diag').onclick = startDiag;
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
+    function bindTop() {
+      each('.tg-gbtn', function (b) {
+        b.onclick = function () {
+          if (b.getAttribute('data-p')) pname = b.getAttribute('data-p'); else gname = b.getAttribute('data-g');
+          if (sub) sub.reset();
+          render();
+        };
+      });
+    }
 
     function startDiag() {
-      var g = curGroup().g, d = K().d;
-      var q = shuffle(g.words.filter(function (w) { return !d[w.k]; }));
+      var g = curGroup().g, words = curWords(g), rd = roundOf(g);
+      var q = words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+        var s = K();
+        if (!s.r || typeof s.r !== 'object') s.r = {};
+        s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
+        o.save();
+        rd = roundOf(g);
+        q = words.slice();
+      }
       if (!q.length) return;
+      q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: g.name };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -23459,7 +23635,8 @@ var MENSETSU = {
 
     function judge(v) {
       var s = ds, w = s.q.shift(), now = nowMin();
-      K().d[w.k] = v ? now : -now;                         // 新しい方が残る（端末間で合わせるとき）
+      var t = Math.round(Date.now() / 60) / 1000;          // 分（小数3けた）。周の始まりと同じ分でも前後が分かるように
+      K().d[w.k] = v ? t : -t;                             // 新しい方が残る（端末間で合わせるとき）
       countDiag(K(), now, 1);                              // ノルマに足す（1語＝1問）
       s.done.push([w, v]); s.tally[v]++; s.shown = false;
       o.save();
@@ -26594,6 +26771,7 @@ var MENSETSU = {
         if (!record.sk || typeof record.sk !== 'object') record.sk = {};
         return record.sk;
       },
+      quickPos: true,   // 速習は品詞3つ（名詞／動詞／形容詞・副詞・その他）に分ける（2026-12-08）
       save: function () { saveRecord(); scheduleSync(); renderTodayStrip($('today-strip')); },   // ノルマの帯をすぐ増やす
       speak: function (en) { speak(en); },
       report: function (x) { logTango('英検', x); }   // 1回ごとに「単語帳記録」シートへ（2026-12-03）
