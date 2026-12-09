@@ -914,6 +914,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
 .top-tab-menu { font-size: 13px; }
 body.on-menu .top-nav { display: none; }
+/* 単語帳のカードの間は単語帳だけ（tango.js の setFull。共通テスト・中学の iframe からも付く）2026-12-09 */
+body.tg-full-on .top-nav { display: none; }
+body.tg-full-on .sub-app { top: 0; }
+body.tg-full-on { overflow: hidden; }
 .menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
 .menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
 .menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
@@ -2284,6 +2288,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
 .top-tab-menu { font-size: 13px; }
 body.on-menu .top-nav { display: none; }
+/* 単語帳のカードの間は単語帳だけ（tango.js の setFull。共通テスト・中学の iframe からも付く）2026-12-09 */
+body.tg-full-on .top-nav { display: none; }
+body.tg-full-on .sub-app { top: 0; }
+body.tg-full-on { overflow: hidden; }
 .menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
 .menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
 .menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
@@ -7196,6 +7204,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
 .top-tab-menu { font-size: 13px; }
 body.on-menu .top-nav { display: none; }
+/* 単語帳のカードの間は単語帳だけ（tango.js の setFull。共通テスト・中学の iframe からも付く）2026-12-09 */
+body.tg-full-on .top-nav { display: none; }
+body.tg-full-on .sub-app { top: 0; }
+body.tg-full-on { overflow: hidden; }
 .menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
 .menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
 .menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
@@ -8934,7 +8946,11 @@ var WORDS = [
     '.tg-mode button.is-on{background:var(--ac,#534AB7);color:#fff}' +
     '.tg-qh{font-size:16px;font-weight:bold;margin:16px 0 8px}' +
     '.tg-tap{cursor:pointer;user-select:none;-webkit-user-select:none}' +
-    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}';
+    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}' +
+    /* カードの間は画面いっぱいに単語帳だけを出す（2026-12-09 先生の依頼）。「← 戻る」で前の画面へ */
+    '.tg-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2050;background:var(--cream,#f7f5ef);overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+    '.tg-full-in{max-width:720px;margin:0 auto;padding:16px 12px 40px;box-sizing:border-box}' +
+    'body.tg-full-on{overflow:hidden}';
 
   /* 品詞の分け方：p（名・動・形・副…、「動・名」は先頭で決める）。前置詞・接続詞・熟語などは「その他」 */
   var POS_CATS = [['名詞', /^名/], ['動詞', /^動/], ['形容詞', /^形/], ['副詞', /^副/]];
@@ -8974,6 +8990,16 @@ var WORDS = [
     st.id = 'tg-css';
     st.textContent = CSS;
     doc.head.appendChild(st);
+  }
+
+  /* 単語帳だけの画面にする／戻す。英語マスターの中（iframe）なら親の目次も隠す（親の theme.css の body.tg-full-on） */
+  function full(html) { return '<div class="tg-full"><div class="tg-full-in">' + html + '</div></div>'; }
+  function setFull(doc, on) {
+    doc.body.classList.toggle('tg-full-on', on);
+    try {
+      var p = doc.defaultView.parent;
+      if (p && p !== doc.defaultView) p.document.body.classList.toggle('tg-full-on', on);
+    } catch (e) { /* 親が別のサイト（GAS の外枠など）なら何もしない */ }
   }
 
   /* ---------------------------------------------------------
@@ -9206,6 +9232,7 @@ var WORDS = [
 
     function render() {
       if (sess) { renderCard(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, today = dayOf(nowMin());
       if (!g.words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
       var split = o.split !== false;
@@ -9369,11 +9396,11 @@ var WORDS = [
           return '<button class="' + BTN[b][1] + '" data-b="' + b + '"><span>' + BTN[b][0] + '</span><small>' + fmtWait(nx[0] - now) + '</small></button>';
         }).join('') + '</div>';
       }
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>' + esc(s.label || '単語帳') + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-new">新 ' + ct.n + '</span><span class="tg-c-learn">学習 ' + ct.l + '</span><span class="tg-c-due">復習 ' + ct.r + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
@@ -9385,7 +9412,8 @@ var WORDS = [
             (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
           '</div>' +
           (s.shown ? ans : '<p class="tg-recall">意味を自分で思い出してから、答えを見ましょう。</p><button class="tg-show">答えを見る</button>') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-quit').onclick = function () { report('quit'); sess = null; render(); };
       var sh = host.querySelector('.tg-show');
       if (sh) sh.onclick = reveal;
@@ -9422,7 +9450,7 @@ var WORDS = [
         var c = cardOf(w.k);
         if (c && c[6] === -1 && dayOf(c[0]) === today + 1) tomorrow++;
       });
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">今日の分は終わりました 🎉</p>' +
           '<p>もう一度 ' + s.tally[1] + '・難しい ' + s.tally[2] + '・正解 ' + s.tally[3] + '・簡単 ' + s.tally[4] + '</p>' +
@@ -9430,7 +9458,8 @@ var WORDS = [
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
           '</div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
     }
 
@@ -9448,7 +9477,7 @@ var WORDS = [
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
-      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; }
+      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
   }
 
@@ -9542,6 +9571,7 @@ var WORDS = [
 
     function render() {
       if (ds) { renderDiag(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, d = K().d;
       if (!g.words.length) {
         top.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>';
@@ -9625,11 +9655,11 @@ var WORDS = [
       var s = ds;
       if (!s.q.length) { renderDiagDone(); return; }
       var w = s.q[0];
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>診断　' + esc(s.label) + '　' + (s.done.length + 1) + ' / ' + s.n + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-due">分かった ' + s.tally[1] + '</span><span class="tg-c-learn">分からない ' + s.tally[0] + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front' + (s.shown ? '' : ' tg-tap') + '"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
@@ -9638,7 +9668,8 @@ var WORDS = [
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-quit').onclick = function () { report('quit'); ds = null; render(); };
       var say = top.querySelector('.tg-say');
       if (say) say.onclick = function (e) { e.stopPropagation(); o.speak(w.en); };
@@ -9687,13 +9718,14 @@ var WORDS = [
     function renderDiagDone() {
       report('done');
       var s = ds;
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-to-learn').onclick = function () {
         ds = null;
         render();
@@ -9713,7 +9745,7 @@ var WORDS = [
     render();
     return {
       refresh: function () { render(); },
-      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); }
+      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
 
@@ -12753,6 +12785,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .top-nav { grid-template-columns: 0.7fr repeat(4, 1fr); }
 .top-tab-menu { font-size: 13px; }
 body.on-menu .top-nav { display: none; }
+/* 単語帳のカードの間は単語帳だけ（tango.js の setFull。共通テスト・中学の iframe からも付く）2026-12-09 */
+body.tg-full-on .top-nav { display: none; }
+body.tg-full-on .sub-app { top: 0; }
+body.tg-full-on { overflow: hidden; }
 .menu-page { position: fixed; inset: 0; z-index: 2050; overflow-y: auto; background: var(--cream); }
 .menu-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; box-sizing: border-box; }
 .menu-title { font-size: 26px; margin: 0 0 4px; color: var(--ink); text-align: center; }
@@ -13899,7 +13935,11 @@ var WORDS = [
     '.tg-mode button.is-on{background:var(--ac,#534AB7);color:#fff}' +
     '.tg-qh{font-size:16px;font-weight:bold;margin:16px 0 8px}' +
     '.tg-tap{cursor:pointer;user-select:none;-webkit-user-select:none}' +
-    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}';
+    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}' +
+    /* カードの間は画面いっぱいに単語帳だけを出す（2026-12-09 先生の依頼）。「← 戻る」で前の画面へ */
+    '.tg-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2050;background:var(--cream,#f7f5ef);overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+    '.tg-full-in{max-width:720px;margin:0 auto;padding:16px 12px 40px;box-sizing:border-box}' +
+    'body.tg-full-on{overflow:hidden}';
 
   /* 品詞の分け方：p（名・動・形・副…、「動・名」は先頭で決める）。前置詞・接続詞・熟語などは「その他」 */
   var POS_CATS = [['名詞', /^名/], ['動詞', /^動/], ['形容詞', /^形/], ['副詞', /^副/]];
@@ -13939,6 +13979,16 @@ var WORDS = [
     st.id = 'tg-css';
     st.textContent = CSS;
     doc.head.appendChild(st);
+  }
+
+  /* 単語帳だけの画面にする／戻す。英語マスターの中（iframe）なら親の目次も隠す（親の theme.css の body.tg-full-on） */
+  function full(html) { return '<div class="tg-full"><div class="tg-full-in">' + html + '</div></div>'; }
+  function setFull(doc, on) {
+    doc.body.classList.toggle('tg-full-on', on);
+    try {
+      var p = doc.defaultView.parent;
+      if (p && p !== doc.defaultView) p.document.body.classList.toggle('tg-full-on', on);
+    } catch (e) { /* 親が別のサイト（GAS の外枠など）なら何もしない */ }
   }
 
   /* ---------------------------------------------------------
@@ -14171,6 +14221,7 @@ var WORDS = [
 
     function render() {
       if (sess) { renderCard(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, today = dayOf(nowMin());
       if (!g.words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
       var split = o.split !== false;
@@ -14334,11 +14385,11 @@ var WORDS = [
           return '<button class="' + BTN[b][1] + '" data-b="' + b + '"><span>' + BTN[b][0] + '</span><small>' + fmtWait(nx[0] - now) + '</small></button>';
         }).join('') + '</div>';
       }
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>' + esc(s.label || '単語帳') + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-new">新 ' + ct.n + '</span><span class="tg-c-learn">学習 ' + ct.l + '</span><span class="tg-c-due">復習 ' + ct.r + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
@@ -14350,7 +14401,8 @@ var WORDS = [
             (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
           '</div>' +
           (s.shown ? ans : '<p class="tg-recall">意味を自分で思い出してから、答えを見ましょう。</p><button class="tg-show">答えを見る</button>') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-quit').onclick = function () { report('quit'); sess = null; render(); };
       var sh = host.querySelector('.tg-show');
       if (sh) sh.onclick = reveal;
@@ -14387,7 +14439,7 @@ var WORDS = [
         var c = cardOf(w.k);
         if (c && c[6] === -1 && dayOf(c[0]) === today + 1) tomorrow++;
       });
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">今日の分は終わりました 🎉</p>' +
           '<p>もう一度 ' + s.tally[1] + '・難しい ' + s.tally[2] + '・正解 ' + s.tally[3] + '・簡単 ' + s.tally[4] + '</p>' +
@@ -14395,7 +14447,8 @@ var WORDS = [
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
           '</div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
     }
 
@@ -14413,7 +14466,7 @@ var WORDS = [
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
-      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; }
+      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
   }
 
@@ -14507,6 +14560,7 @@ var WORDS = [
 
     function render() {
       if (ds) { renderDiag(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, d = K().d;
       if (!g.words.length) {
         top.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>';
@@ -14590,11 +14644,11 @@ var WORDS = [
       var s = ds;
       if (!s.q.length) { renderDiagDone(); return; }
       var w = s.q[0];
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>診断　' + esc(s.label) + '　' + (s.done.length + 1) + ' / ' + s.n + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-due">分かった ' + s.tally[1] + '</span><span class="tg-c-learn">分からない ' + s.tally[0] + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front' + (s.shown ? '' : ' tg-tap') + '"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
@@ -14603,7 +14657,8 @@ var WORDS = [
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-quit').onclick = function () { report('quit'); ds = null; render(); };
       var say = top.querySelector('.tg-say');
       if (say) say.onclick = function (e) { e.stopPropagation(); o.speak(w.en); };
@@ -14652,13 +14707,14 @@ var WORDS = [
     function renderDiagDone() {
       report('done');
       var s = ds;
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-to-learn').onclick = function () {
         ds = null;
         render();
@@ -14678,7 +14734,7 @@ var WORDS = [
     render();
     return {
       refresh: function () { render(); },
-      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); }
+      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
 
@@ -22915,7 +22971,11 @@ var MENSETSU = {
     '.tg-mode button.is-on{background:var(--ac,#534AB7);color:#fff}' +
     '.tg-qh{font-size:16px;font-weight:bold;margin:16px 0 8px}' +
     '.tg-tap{cursor:pointer;user-select:none;-webkit-user-select:none}' +
-    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}';
+    '.tg-undo{border:0;background:none;color:#777;font-size:13px;cursor:pointer;padding:8px 0 0;text-decoration:underline}' +
+    /* カードの間は画面いっぱいに単語帳だけを出す（2026-12-09 先生の依頼）。「← 戻る」で前の画面へ */
+    '.tg-full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2050;background:var(--cream,#f7f5ef);overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+    '.tg-full-in{max-width:720px;margin:0 auto;padding:16px 12px 40px;box-sizing:border-box}' +
+    'body.tg-full-on{overflow:hidden}';
 
   /* 品詞の分け方：p（名・動・形・副…、「動・名」は先頭で決める）。前置詞・接続詞・熟語などは「その他」 */
   var POS_CATS = [['名詞', /^名/], ['動詞', /^動/], ['形容詞', /^形/], ['副詞', /^副/]];
@@ -22955,6 +23015,16 @@ var MENSETSU = {
     st.id = 'tg-css';
     st.textContent = CSS;
     doc.head.appendChild(st);
+  }
+
+  /* 単語帳だけの画面にする／戻す。英語マスターの中（iframe）なら親の目次も隠す（親の theme.css の body.tg-full-on） */
+  function full(html) { return '<div class="tg-full"><div class="tg-full-in">' + html + '</div></div>'; }
+  function setFull(doc, on) {
+    doc.body.classList.toggle('tg-full-on', on);
+    try {
+      var p = doc.defaultView.parent;
+      if (p && p !== doc.defaultView) p.document.body.classList.toggle('tg-full-on', on);
+    } catch (e) { /* 親が別のサイト（GAS の外枠など）なら何もしない */ }
   }
 
   /* ---------------------------------------------------------
@@ -23187,6 +23257,7 @@ var MENSETSU = {
 
     function render() {
       if (sess) { renderCard(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, today = dayOf(nowMin());
       if (!g.words.length) { host.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>'; return; }
       var split = o.split !== false;
@@ -23350,11 +23421,11 @@ var MENSETSU = {
           return '<button class="' + BTN[b][1] + '" data-b="' + b + '"><span>' + BTN[b][0] + '</span><small>' + fmtWait(nx[0] - now) + '</small></button>';
         }).join('') + '</div>';
       }
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>' + esc(s.label || '単語帳') + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-new">新 ' + ct.n + '</span><span class="tg-c-learn">学習 ' + ct.l + '</span><span class="tg-c-due">復習 ' + ct.r + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') +
@@ -23366,7 +23437,8 @@ var MENSETSU = {
             (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') +
           '</div>' +
           (s.shown ? ans : '<p class="tg-recall">意味を自分で思い出してから、答えを見ましょう。</p><button class="tg-show">答えを見る</button>') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-quit').onclick = function () { report('quit'); sess = null; render(); };
       var sh = host.querySelector('.tg-show');
       if (sh) sh.onclick = reveal;
@@ -23403,7 +23475,7 @@ var MENSETSU = {
         var c = cardOf(w.k);
         if (c && c[6] === -1 && dayOf(c[0]) === today + 1) tomorrow++;
       });
-      host.innerHTML =
+      host.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">今日の分は終わりました 🎉</p>' +
           '<p>もう一度 ' + s.tally[1] + '・難しい ' + s.tally[2] + '・正解 ' + s.tally[3] + '・簡単 ' + s.tally[4] + '</p>' +
@@ -23411,7 +23483,8 @@ var MENSETSU = {
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-back-menu">単語帳のはじめへ</button>' +
           '</div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       host.querySelector('.tg-back-menu').onclick = function () { sess = null; render(); };
     }
 
@@ -23429,7 +23502,7 @@ var MENSETSU = {
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
-      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; }
+      reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
   }
 
@@ -23523,6 +23596,7 @@ var MENSETSU = {
 
     function render() {
       if (ds) { renderDiag(); return; }
+      setFull(doc, false);
       var c = curGroup(), g = c.g, d = K().d;
       if (!g.words.length) {
         top.innerHTML = '<p class="tg-none">単語のデータが読み込めませんでした。</p>';
@@ -23606,11 +23680,11 @@ var MENSETSU = {
       var s = ds;
       if (!s.q.length) { renderDiagDone(); return; }
       var w = s.q[0];
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card">' +
           '<div class="tg-top"><span>診断　' + esc(s.label) + '　' + (s.done.length + 1) + ' / ' + s.n + '</span>' +
             '<span class="tg-cnts tg-cnts-top"><span class="tg-c-due">分かった ' + s.tally[1] + '</span><span class="tg-c-learn">分からない ' + s.tally[0] + '</span></span>' +
-            '<button class="tg-quit">やめる</button></div>' +
+            '<button class="tg-quit">← 戻る</button></div>' +
           '<div class="tg-front' + (s.shown ? '' : ' tg-tap') + '"><div class="tg-en">' + esc(w.en) +
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
@@ -23619,7 +23693,8 @@ var MENSETSU = {
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-quit').onclick = function () { report('quit'); ds = null; render(); };
       var say = top.querySelector('.tg-say');
       if (say) say.onclick = function (e) { e.stopPropagation(); o.speak(w.en); };
@@ -23668,13 +23743,14 @@ var MENSETSU = {
     function renderDiagDone() {
       report('done');
       var s = ds;
-      top.innerHTML =
+      top.innerHTML = full(
         '<div class="tg-card tg-done">' +
           '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
-        '</div>';
+        '</div>');
+      setFull(doc, true);
       top.querySelector('.tg-to-learn').onclick = function () {
         ds = null;
         render();
@@ -23694,7 +23770,7 @@ var MENSETSU = {
     render();
     return {
       refresh: function () { render(); },
-      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); }
+      reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
 
