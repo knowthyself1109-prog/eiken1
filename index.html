@@ -2081,6 +2081,10 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
 .shindan-row .sd-judge { font-weight: bold; }
 .shindan-row .nx-btn { flex: 1 1 100%; min-height: 44px; }
 
+/* テストのタブ：先生の指示があるときだけ（2026-12-10） */
+.notice-test { background: #fdecea; border: 3px solid #e53935; color: #b71c1c; font-size: 18px; font-weight: bold; text-align: center; line-height: 1.6; }
+.notice-test span { font-size: 14px; font-weight: normal; }
+
 </style>
 <style>
 /* ============================================================
@@ -2368,15 +2372,16 @@ body.quiz-lock .top-tab:hover { filter: none; }
   <\!-- ============ ホーム ============ -->
   <section id="screen-home" class="screen hidden">
     <nav class="tabs" role="tablist">
-      <button class="tab is-active" data-tab="test"     role="tab">テスト</button>
+      <button class="tab is-active" data-tab="practice" role="tab">練習</button>
       <button class="tab"           data-tab="pretest"  role="tab">プレテスト</button>
-      <button class="tab"           data-tab="practice" role="tab">練習</button>
+      <button class="tab"           data-tab="test"     role="tab">テスト</button>
       <button class="tab"           data-tab="nyushi"   role="tab">大学入試</button>
       <button class="tab hidden"    data-tab="rating"   role="tab" id="tab-btn-rating">レート戦</button>
       <button class="tab"           data-tab="record"   role="tab">学習記録</button>
     </nav>
 
-    <div id="tab-test" class="tab-panel">
+    <div id="tab-test" class="tab-panel hidden">
+      <div class="notice notice-test">⚠ このテストは、先生の指示があるときだけ受けてください。<br><span>ふだんの練習は「練習」「プレテスト」を使いましょう。</span></div>
       <p class="lead">
         レベル1〜4は 3つの文法項目 × 10問 = <strong>全30問</strong>。<br>
         レベル5は<strong>全12項目から50問</strong>の総まとめテストです。<br>
@@ -2399,7 +2404,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
       <div id="list-pretest" class="menu-list"></div>
     </div>
 
-    <div id="tab-practice" class="tab-panel hidden">
+    <div id="tab-practice" class="tab-panel">
       <p class="lead">
         文法項目を1つ選んで、<strong>基本</strong>（その文法の基礎）か<strong>応用</strong>（特殊な表現・イディオムなど）を集中的に練習します。<br>
         問題数を選んでください（<strong>7割以上</strong>で合格）。<br>
@@ -6997,6 +7002,10 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
 .review-ok { margin-top: 16px; }
 .review-ok summary { cursor: pointer; font-weight: bold; color: #2e7d32; padding: 8px 0; }
 
+/* テストのタブ：先生の指示があるときだけ（2026-12-10） */
+.notice-test { background: #fdecea; border: 3px solid #e53935; color: #b71c1c; font-size: 18px; font-weight: bold; text-align: center; line-height: 1.6; }
+.notice-test span { font-size: 14px; font-weight: normal; }
+
 </style>
 <style>
 /* ============================================================
@@ -7287,15 +7296,16 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <div id="exam-strip" class="exam-strip"></div>
 
     <nav class="tabs tabs-5" role="tablist">
-      <button class="tab is-active" data-tab="test"     role="tab">テスト</button>
+      <button class="tab is-active" data-tab="practice" role="tab">練習</button>
       <button class="tab"           data-tab="pretest"  role="tab">プレテスト</button>
-      <button class="tab"           data-tab="practice" role="tab">練習</button>
+      <button class="tab"           data-tab="test"     role="tab">テスト</button>
       <button class="tab"           data-tab="tango"    role="tab">単語帳</button>
       <button class="tab hidden"    data-tab="rating"   role="tab" id="tab-btn-rating">レート戦</button>
       <button class="tab"           data-tab="record"   role="tab">学習記録</button>
     </nav>
 
-    <div id="tab-test" class="tab-panel">
+    <div id="tab-test" class="tab-panel hidden">
+      <div class="notice notice-test">⚠ このテストは、先生の指示があるときだけ受けてください。<br><span>ふだんの練習は「練習」「プレテスト」を使いましょう。</span></div>
       <p class="lead">
         英単語を見て、意味を4つの中から選びます。<br>
         レベルは<strong>基礎 / 標準 / ハイレベル</strong>の3つ。レベルは混ざりません。<br>
@@ -7317,7 +7327,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
       <div id="list-pretest" class="menu-list"></div>
     </div>
 
-    <div id="tab-practice" class="tab-panel hidden">
+    <div id="tab-practice" class="tab-panel">
       <p class="lead">
         レベルを1つ選んで、集中的に練習します。<br>
         <strong>出題の向き</strong>と<strong>答え方</strong>を選べます（下の4通り）。<br>
@@ -12578,6 +12588,10 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
 .review-ok { margin-top: 16px; }
 .review-ok summary { cursor: pointer; font-weight: bold; color: #2e7d32; padding: 8px 0; }
 
+/* テストのタブ：先生の指示があるときだけ（2026-12-10） */
+.notice-test { background: #fdecea; border: 3px solid #e53935; color: #b71c1c; font-size: 18px; font-weight: bold; text-align: center; line-height: 1.6; }
+.notice-test span { font-size: 14px; font-weight: normal; }
+
 </style>
 <style>
 /* ============================================================
@@ -12867,15 +12881,16 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <p id="words-notice" class="words-notice hidden"></p>
 
     <nav class="tabs tabs-5" role="tablist">
-      <button class="tab is-active" data-tab="test"     role="tab">テスト</button>
+      <button class="tab is-active" data-tab="practice" role="tab">練習</button>
       <button class="tab"           data-tab="pretest"  role="tab">プレテスト</button>
-      <button class="tab"           data-tab="practice" role="tab">練習</button>
+      <button class="tab"           data-tab="test"     role="tab">テスト</button>
       <button class="tab"           data-tab="tango"    role="tab">単語帳</button>
       <button class="tab hidden"    data-tab="rating"   role="tab" id="tab-btn-rating">レート戦</button>
       <button class="tab"           data-tab="record"   role="tab">学習記録</button>
     </nav>
 
-    <div id="tab-test" class="tab-panel">
+    <div id="tab-test" class="tab-panel hidden">
+      <div class="notice notice-test">⚠ このテストは、先生の指示があるときだけ受けてください。<br><span>ふだんの練習は「練習」「プレテスト」を使いましょう。</span></div>
       <p class="lead">
         英単語を見て、意味を4つの中から選びます。<br>
         区分は品詞で<strong>動詞 / 名詞 / 形容詞 / 副詞 / その他</strong>の5つ（その他＝前置詞・接続詞・熟語）。区分は混ざりません。<br>
@@ -12897,7 +12912,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
       <div id="list-pretest" class="menu-list"></div>
     </div>
 
-    <div id="tab-practice" class="tab-panel hidden">
+    <div id="tab-practice" class="tab-panel">
       <p class="lead">
         区分（品詞）を1つ選んで、集中的に練習します。<br>
         <strong>出題の向き</strong>と<strong>答え方</strong>を選べます（下の4通り）。<br>
