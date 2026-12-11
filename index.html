@@ -8436,6 +8436,216 @@ var WORDS = [
 ];
 
 <\/script>
+<\!-- 言い換え（同じ意味の語句を選ぶ4択。2026-12-11） -->
+<script>
+/* ============================================================
+   iikae.js  --  言い換え（同じ意味の語句を選ぶ4択）  2026-12-11 先生の依頼
+   1行 = [見出し, 正解（言い換え）, 誤答3つ（|区切り）, 品詞, 難易度1/2, 見出しの意味, 正解の意味, 出どころ]
+     出どころ L … 先生の「英語_言い換え一覧と頻出度」（共通テスト本試・追試・模試の言い換え）にある組み合わせ
+              A … 一覧には無いが、共通テストでよく使われる言い換えとして足したもの
+   誤答は「同じ品詞で、意味が違う語」。正解と同じ意味になる語は入れないこと（正解が2つになる）。
+   words.js（単語データ）とは別ファイル。スプレッドシートの単語データには入らない（単体版がシートから
+   単語を取っても、言い換えはこのファイルの分がいつも足される）。
+   ============================================================ */
+var IIKAE_UNIT = '言い換え';
+var IIKAE = (function () {
+  var R = [
+    ['purchase', 'buy', 'sell|borrow|lend', '動', 1, '購入する', '買う', 'L'],
+    ['enjoyable', 'fun', 'boring|painful|serious', '形', 1, '楽しい', '楽しい', 'L'],
+    ['grow', 'develop', 'shrink|remain|disappear', '動', 1, '成長する', '発達する', 'L'],
+    ['choose', 'pick', 'reject|ignore|hide', '動', 1, '選ぶ', '選ぶ', 'L'],
+    ['simple', 'easy', 'complex|strict|rare', '形', 1, '単純な', '簡単な', 'L'],
+    ['exchange', 'trade', 'keep|refuse|waste', '動', 1, '交換する', '交換する', 'L'],
+    ['donate', 'give away', 'borrow|steal|sell', '動', 1, '寄付する', '無償で与える', 'L'],
+    ['reservation', 'appointment', 'cancellation|complaint|receipt', '名', 1, '予約', '（会う・診てもらう）予約', 'L'],
+    ['amazed', 'surprised', 'bored|relieved|ashamed', '形', 1, '驚いた', '驚いた', 'L'],
+    ['help', 'benefit', 'harm|ignore|delay', '動', 1, '助ける', '役立つ', 'L'],
+    ['reserved for', 'limited to', 'open to|harmful to|unknown to', '熟', 2, '〜専用の', '〜に限られた', 'L'],
+    ['set up', 'establish', 'close down|give up|put off', '熟', 1, '設立する', '設立する', 'L'],
+    ['gain', 'acquire', 'lose|waste|lend', '動', 2, '得る', '獲得する', 'L'],
+    ['latest', 'newest', 'oldest|earliest|cheapest', '形', 1, '最新の', '最も新しい', 'L'],
+    ['hard', 'tough', 'easy|gentle|smooth', '形', 1, '困難な', '骨の折れる', 'L'],
+    ['preserve', 'protect', 'destroy|waste|replace', '動', 1, '保存する', '守る', 'L'],
+    ['promote', 'encourage', 'prevent|forbid|delay', '動', 2, '促進する', '促す', 'L'],
+    ['fix', 'repair', 'break|damage|sell', '動', 1, '直す', '修理する', 'L'],
+    ['originate', 'begin', 'end|fail|vanish', '動', 2, '始まる・生じる', '始まる', 'L'],
+    ['discuss', 'talk about', 'give up|put off|look after', '動', 1, '話し合う', '〜について話す', 'L'],
+    ['come back', 'return', 'leave|stay|depart', '熟', 1, '戻る', '戻る', 'L'],
+    ['anxious', 'nervous', 'calm|proud|grateful', '形', 1, '不安な', '緊張した', 'L'],
+    ['need', 'require', 'offer|avoid|refuse', '動', 1, '必要とする', '必要とする', 'L'],
+    ['permission', 'approval', 'refusal|punishment|complaint', '名', 2, '許可', '承認', 'L'],
+    ['make', 'create', 'destroy|copy|repair', '動', 1, '作る', '生み出す', 'L'],
+    ['difficult', 'challenging', 'effortless|boring|cheap', '形', 1, '難しい', '難しくてやりがいのある', 'L'],
+    ['unique', 'original', 'common|typical|similar', '形', 2, '独特な', '独創的な', 'L'],
+    ['place', 'location', 'distance|direction|period', '名', 1, '場所', '位置', 'L'],
+    ['just like', 'similar to', 'different from|far from|opposite to', '熟', 1, '〜とちょうど同じ', '〜に似ている', 'L'],
+    ['shoes', 'footwear', 'furniture|jewelry|stationery', '名', 1, '靴', '履物', 'L'],
+    ['transport', 'carry', 'drop|hide|throw', '動', 1, '輸送する', '運ぶ', 'L'],
+    ['laptop', 'computer', 'vehicle|furniture|instrument', '名', 1, 'ノートパソコン', 'コンピュータ', 'L'],
+    ['chair', 'furniture', 'vehicle|clothing|food', '名', 1, 'いす', '家具', 'L'],
+    ['inviting', 'attractive', 'unpleasant|dangerous|expensive', '形', 2, '魅力的な', '魅力的な', 'L'],
+    ['break', 'damage', 'repair|clean|protect', '動', 1, '壊す', '損傷を与える', 'L'],
+    ['a must', 'necessary', 'optional|harmful|impossible', '熟', 2, '欠かせないもの', '必要な', 'L'],
+    ['annoy', 'bother', 'please|comfort|praise', '動', 2, 'いらいらさせる', '悩ませる', 'L'],
+    ['delicious', 'tasty', 'tasteless|unhealthy|expensive', '形', 1, 'おいしい', 'おいしい', 'L'],
+    ['conflict', 'argument', 'agreement|cooperation|solution', '名', 2, '対立', '口論', 'L'],
+    ['unforeseen', 'unexpected', 'planned|predictable|familiar', '形', 2, '予期しない', '思いがけない', 'L'],
+    ['harm', 'hurt', 'help|heal|support', '動', 1, '害する', '傷つける', 'L'],
+    ['show', 'demonstrate', 'hide|deny|ignore', '動', 1, '示す', '実証する', 'L'],
+    ['collect', 'gather', 'scatter|lose|sell', '動', 1, '集める', '集める', 'L'],
+    ['tiny', 'very small', 'very large|very heavy|very old', '形', 1, 'とても小さい', 'とても小さい', 'L'],
+    ['watch', 'observe', 'ignore|imitate|interrupt', '動', 1, '見守る', '観察する', 'L'],
+    ['lead to', 'result in', 'result from|depend on|stand for', '熟', 2, '〜につながる', '〜という結果になる', 'L'],
+    ['price', 'cost', 'profit|income|tax', '名', 1, '値段', '費用', 'L'],
+    ["today's", 'current', 'former|future|ancient', '形', 1, '今日の', '現在の', 'L'],
+    ['let', 'allow', 'force|forbid|persuade', '動', 1, '〜させてやる', '許す', 'L'],
+    ['traveler', 'tourist', 'resident|local|citizen', '名', 1, '旅行者', '観光客', 'L'],
+    ['well-known', 'famous', 'unknown|ordinary|modest', '形', 1, 'よく知られた', '有名な', 'L'],
+    ['drastic', 'major', 'minor|slight|gradual', '形', 2, '抜本的な', '大きな', 'L'],
+    ['smart', 'clever', 'foolish|lazy|shy', '形', 1, '頭のよい', '賢い', 'L'],
+    ['store', 'keep', 'lose|throw away|use up', '動', 1, '保管する', 'とっておく', 'L'],
+    ['beginner', 'newcomer', 'expert|veteran|professional', '名', 1, '初心者', '新しく来た人', 'L'],
+    ['worried', 'concerned', 'relieved|satisfied|excited', '形', 1, '心配した', '心配した', 'L'],
+    ['enter', 'sign up for', 'drop out of|look up to|put up with', '動', 2, '（大会などに）参加する', '〜に申し込む', 'L'],
+    ['recollect', 'remember', 'forget|ignore|imagine', '動', 2, '思い出す', '覚えている・思い出す', 'L'],
+    ['actor', 'performer', 'audience|critic|writer', '名', 1, '俳優', '演じる人', 'L'],
+    ['amazing', 'wonderful', 'terrible|ordinary|boring', '形', 1, 'すばらしい', 'すばらしい', 'L'],
+    ['imitate', 'copy', 'invent|ignore|correct', '動', 2, 'まねる', 'まねる', 'L'],
+    ['dangerous', 'risky', 'safe|harmless|secure', '形', 1, '危険な', '危険な', 'L'],
+    ['holiday', 'vacation', 'workday|deadline|meeting', '名', 1, '休日・休暇', '休暇', 'L'],
+    ['every month', 'monthly', 'daily|weekly|yearly', '副', 1, '毎月', '毎月（の）', 'L'],
+    ['homework', 'assignment', 'lecture|uniform|holiday', '名', 1, '宿題', '課題', 'L'],
+    ['run smoothly', 'go well', 'break down|fall apart|go wrong', '熟', 2, '順調に進む', 'うまくいく', 'L'],
+    ['common', 'widespread', 'rare|unusual|limited', '形', 2, 'よくある', '広く行き渡った', 'L'],
+    ['especially', 'particularly', 'rarely|hardly|barely', '副', 1, '特に', '特に', 'L'],
+    ['thankful', 'grateful', 'jealous|ashamed|upset', '形', 1, '感謝している', '感謝している', 'L'],
+    ['prohibited', 'forbidden', 'required|permitted|encouraged', '形', 2, '禁止された', '禁じられた', 'L'],
+    ['concentrate', 'focus', 'relax|hesitate|rest', '動', 1, '集中する', '集中する', 'L'],
+    ['witness', 'see', 'miss|ignore|avoid', '動', 2, '目撃する', '見る', 'L'],
+    ['insert', 'put in', 'take out|pull out|throw out', '動', 2, '挿入する', '入れる', 'L'],
+    ['advance', 'progress', 'decline|delay|failure', '名', 2, '進歩', '進歩', 'L'],
+    ['reduce costs', 'save money', 'waste money|make money|borrow money', '熟', 2, '費用を減らす', 'お金を節約する', 'L'],
+    ['estimated', 'approximate', 'exact|final|official', '形', 2, '推定の', 'おおよその', 'L'],
+    ['restore', 'bring back', 'take away|give up|put off', '動', 2, '元に戻す', '取り戻す', 'L'],
+    ['rude', 'impolite', 'polite|gentle|honest', '形', 1, '失礼な', '無礼な', 'A'],
+    ['look up', 'search for', 'give up|put off|take after', '熟', 1, '調べる', '探す', 'L'],
+    ['issue', 'problem', 'solution|answer|reward', '名', 1, '問題', '問題', 'L'],
+    ['rural area', 'countryside', 'city center|industrial zone|harbor', '名', 1, '農村地域', '田舎', 'L'],
+    ['guilt', 'regret', 'pride|joy|relief', '名', 2, '罪悪感', '後悔', 'L'],
+    ['strength', 'strong point', 'weak point|turning point|starting point', '名', 1, '強み', '長所', 'L'],
+    ['daily', 'every day', 'every week|once a year|now and then', '副', 1, '毎日', '毎日', 'L'],
+    ['distant', 'far away', 'nearby|close by|next door', '形', 1, '遠い', '遠く離れた', 'L'],
+    ['hope', 'wish', 'fear|doubt|regret', '動', 1, '望む', '願う', 'L'],
+    ['affect', 'influence', 'ignore|imitate|obey', '動', 1, '影響する', '影響を与える', 'L'],
+    ['confident', 'sure', 'doubtful|careless|anxious', '形', 1, '自信がある', '確信している', 'L'],
+    ['go down', 'decrease', 'increase|recover|remain', '熟', 1, '下がる', '減る', 'L'],
+    ['inspire', 'motivate', 'discourage|disappoint|bore', '動', 2, '奮い立たせる', 'やる気にさせる', 'L'],
+    ['different from', 'unlike', 'like|equal to|the same as', '熟', 1, '〜と違う', '〜と違って', 'L'],
+
+    ['assist', 'help', 'prevent|ignore|blame', '動', 1, '手伝う', '助ける', 'A'],
+    ['attempt', 'try', 'avoid|refuse|forget', '動', 1, '試みる', 'やってみる', 'A'],
+    ['construct', 'build', 'destroy|remove|sell', '動', 1, '建設する', '建てる', 'A'],
+    ['decline', 'decrease', 'increase|improve|recover', '動', 2, '減少する', '減る', 'A'],
+    ['rise', 'go up', 'go down|go out|give up', '動', 1, '上がる', '上がる', 'A'],
+    ['rapid', 'quick', 'slow|gradual|steady', '形', 1, '急速な', '速い', 'A'],
+    ['enormous', 'huge', 'tiny|narrow|light', '形', 1, '巨大な', '巨大な', 'A'],
+    ['sufficient', 'enough', 'lacking|excessive|limited', '形', 2, '十分な', '十分な', 'A'],
+    ['approximately', 'about', 'exactly|only|more than', '副', 2, 'およそ', '約', 'A'],
+    ['frequently', 'often', 'rarely|never|once', '副', 1, '頻繁に', 'よく・しばしば', 'A'],
+    ['occasionally', 'sometimes', 'always|never|usually', '副', 1, 'ときどき', 'ときどき', 'A'],
+    ['immediately', 'right away', 'later|someday|gradually', '副', 1, 'すぐに', 'すぐに', 'A'],
+    ['eventually', 'finally', 'at first|suddenly|instead', '副', 2, '最終的に', 'ついに', 'A'],
+    ['entire', 'whole', 'partial|single|empty', '形', 1, '全体の', '全部の', 'A'],
+    ['numerous', 'many', 'few|a couple of|hardly any', '形', 2, '非常に多くの', '多くの', 'A'],
+    ['essential', 'necessary', 'optional|harmful|useless', '形', 1, '不可欠な', '必要な', 'A'],
+    ['crucial', 'very important', 'unnecessary|minor|optional', '形', 2, '極めて重要な', 'とても重要な', 'A'],
+    ['opportunity', 'chance', 'risk|reason|duty', '名', 1, '機会', '機会', 'A'],
+    ['aim', 'goal', 'cause|result|method', '名', 1, '目的', '目標', 'A'],
+    ['advantage', 'benefit', 'drawback|cost|risk', '名', 1, '利点', '利益・恩恵', 'A'],
+    ['consume', 'use', 'produce|save|store', '動', 1, '消費する', '使う', 'A'],
+    ['reside', 'live', 'travel|visit|work', '動', 2, '住む', '住む', 'A'],
+    ['inquire', 'ask', 'answer|explain|reply', '動', 2, '尋ねる', '尋ねる', 'A'],
+    ['respond', 'reply', 'ask|ignore|refuse', '動', 1, '応答する', '返事をする', 'A'],
+    ['participate in', 'take part in', 'drop out of|look down on|run out of', '熟', 1, '〜に参加する', '〜に参加する', 'A'],
+    ['attend', 'go to', 'skip|leave|organize', '動', 1, '出席する', '〜へ行く', 'A'],
+    ['cancel', 'call off', 'carry out|put on|set up', '動', 1, '中止する', '中止する', 'A'],
+    ['continue', 'go on', 'stop|pause|quit', '動', 1, '続ける', '続ける', 'A'],
+    ['discover', 'find out', 'cover up|give out|leave out', '動', 1, '発見する', '知る・分かる', 'A'],
+    ['examine', 'check', 'ignore|skip|break', '動', 1, '調べる', '確認する', 'A'],
+    ['investigate', 'look into', 'look after|look forward to|look down on', '動', 2, '調査する', '調べる', 'A'],
+    ['tolerate', 'put up with', 'get rid of|look up to|run out of', '動', 2, '我慢する', '我慢する', 'A'],
+    ['eliminate', 'get rid of', 'add|keep|collect', '動', 2, '取り除く', '取り除く', 'A'],
+    ['recover', 'get better', 'get worse|get lost|get older', '動', 1, '回復する', '良くなる', 'A'],
+    ['cooperate', 'work together', 'compete|argue|separate', '動', 1, '協力する', '一緒に取り組む', 'A'],
+    ['contact', 'get in touch with', 'lose touch with|keep away from|run away from', '動', 2, '連絡する', '連絡を取る', 'A'],
+    ['reduce', 'cut down on', 'build up|keep up|add to', '動', 1, '減らす', '減らす', 'A'],
+    ['maintain', 'keep', 'change|lose|stop', '動', 1, '維持する', '保つ', 'A'],
+    ['provide', 'supply', 'receive|refuse|request', '動', 1, '提供する', '供給する', 'A'],
+    ['receive', 'get', 'send|give|return', '動', 1, '受け取る', 'もらう', 'A'],
+    ['modify', 'change', 'keep|copy|explain', '動', 2, '修正する', '変える', 'A'],
+    ['adapt to', 'adjust to', 'object to|refer to|reply to', '熟', 2, '〜に適応する', '〜に慣れる・合わせる', 'A'],
+    ['previous', 'earlier', 'later|next|future', '形', 1, '前の', 'より前の', 'A'],
+    ['annual', 'yearly', 'monthly|weekly|daily', '形', 1, '年1回の', '毎年の', 'A'],
+    ['alike', 'similar', 'different|separate|opposite', '形', 1, '似ている', '似ている', 'A'],
+    ['accurate', 'correct', 'wrong|vague|careless', '形', 1, '正確な', '正しい', 'A'],
+    ['precise', 'exact', 'rough|vague|approximate', '形', 2, '精密な', '正確な', 'A'],
+    ['affordable', 'inexpensive', 'costly|luxurious|valuable', '形', 2, '手ごろな値段の', '安い', 'A'],
+    ['costly', 'expensive', 'cheap|free|reasonable', '形', 1, '高価な', '高い', 'A'],
+    ['ill', 'sick', 'healthy|fit|strong', '形', 1, '病気の', '病気の', 'A'],
+    ['elderly people', 'senior citizens', 'young people|teenagers|children', '名', 1, '高齢者', '高齢者', 'A'],
+    ['product', 'goods', 'services|staff|customers', '名', 1, '製品', '商品', 'A'],
+    ['employ', 'hire', 'fire|train|retire', '動', 1, '雇う', '雇う', 'A'],
+    ['occupation', 'job', 'hobby|salary|holiday', '名', 1, '職業', '仕事', 'A'],
+    ['physician', 'doctor', 'patient|nurse|pharmacist', '名', 2, '医師', '医者', 'A'],
+    ['journey', 'trip', 'rest|stay|plan', '名', 1, '旅', '旅行', 'A'],
+    ['brief', 'short', 'long|detailed|boring', '形', 1, '短い・簡潔な', '短い', 'A'],
+    ['ancient', 'very old', 'modern|recent|brand-new', '形', 1, '古代の', 'とても古い', 'A'],
+    ['obvious', 'clear', 'hidden|doubtful|unknown', '形', 1, '明らかな', 'はっきりした', 'A'],
+    ['incorrect', 'wrong', 'right|exact|proper', '形', 1, '正しくない', '間違った', 'A'],
+    ['fortunate', 'lucky', 'unlucky|poor|careless', '形', 1, '幸運な', '運がよい', 'A'],
+    ['delighted', 'very happy', 'very angry|very sad|very tired', '形', 1, '大喜びの', 'とてもうれしい', 'A'],
+    ['exhausted', 'very tired', 'very excited|very busy|very healthy', '形', 1, '疲れ果てた', 'とても疲れた', 'A'],
+    ['frightened', 'scared', 'calm|proud|bored', '形', 1, 'おびえた', '怖がった', 'A'],
+    ['be capable of', 'be able to', 'be unable to|be afraid to|be unwilling to', '熟', 2, '〜する能力がある', '〜できる', 'A'],
+    ['in charge of', 'responsible for', 'independent of|tired of|afraid of', '熟', 2, '〜を担当して', '〜に責任がある', 'A'],
+    ['free of charge', 'free', 'expensive|paid|discounted', '熟', 1, '無料で', '無料の', 'A'],
+    ['in advance', 'beforehand', 'afterward|immediately|on time', '熟', 1, '前もって', '事前に', 'A'],
+    ['on foot', 'walking', 'by car|by train|cycling', '熟', 1, '徒歩で', '歩いて', 'A'],
+    ['take place', 'happen', 'disappear|continue|finish', '熟', 1, '行われる・起こる', '起こる', 'A'],
+    ['make sure', 'check', 'forget|guess|doubt', '熟', 1, '確かめる', '確認する', 'A'],
+    ['figure out', 'understand', 'forget|misunderstand|ignore', '熟', 1, '理解する・解決する', '理解する', 'A'],
+    ['come up with', 'think of', 'give up|get over|put up with', '熟', 1, '思いつく', '思いつく', 'A'],
+    ['turn down', 'refuse', 'accept|consider|request', '熟', 1, '断る', '断る', 'A'],
+    ['give up', 'quit', 'continue|start|repeat', '熟', 1, 'あきらめる・やめる', 'やめる', 'A'],
+    ['carry out', 'conduct', 'cancel|avoid|postpone', '熟', 2, '実行する', '行う', 'A'],
+    ['deal with', 'handle', 'ignore|avoid|cause', '熟', 1, '対処する', '処理する', 'A'],
+    ['run out of', 'use up', 'save|refill|collect', '熟', 2, '〜を切らす', '使い切る', 'A'],
+    ['look after', 'take care of', 'take part in|get rid of|make fun of', '熟', 1, '世話をする', '世話をする', 'A'],
+    ['show up', 'appear', 'disappear|leave|hide', '熟', 1, '現れる', '現れる', 'A'],
+    ['in person', 'directly', 'online|by mail|by phone', '熟', 2, '直接（本人が）', '直接', 'A'],
+    ['no longer', 'not anymore', 'still|again|already', '熟', 1, 'もはや〜ない', 'もう〜ない', 'A'],
+    ['instructor', 'teacher', 'student|principal|parent', '名', 1, '指導者', '先生', 'A'],
+    ['expand', 'get bigger', 'get smaller|break down|stay the same', '動', 2, '拡大する', '大きくなる', 'A'],
+    ['improve', 'make better', 'make worse|make fun of|make up for', '動', 1, '改善する', 'より良くする', 'A'],
+    ['several', 'some', 'none|all|most', '形', 1, 'いくつかの', 'いくつかの', 'A'],
+    ['nearly', 'almost', 'exactly|completely|rarely', '副', 1, 'ほとんど', 'ほとんど', 'A'],
+    ['currently', 'now', 'formerly|later|soon', '副', 1, '現在', '今', 'A'],
+    ['probably', 'most likely', 'certainly not|hardly|never', '副', 2, 'たぶん', 'おそらく', 'A']
+  ];
+  var out = [];
+  for (var i = 0; i < R.length; i++) {
+    var r = R[i];
+    var c = [r[1]].concat(r[2].split('|'));
+    out.push({
+      u: IIKAE_UNIT, d: r[4], q: r[0], p: r[3], c: c, a: r[1],
+      e: r[0] + '（' + r[5] + '）＝ ' + r[1] + '（' + r[6] + '）' +
+         (r[7] === 'L' ? '　※言い換え一覧（共通テスト・模試）に出た組み合わせ' : '')
+    });
+  }
+  return out;
+})();
+
+<\/script>
 <\!-- レーティングの共通部品（英検1問対策アプリの rating.js）。無くても単体版は今までどおり動く -->
 <script>
 /* ============================================================
@@ -9850,6 +10060,20 @@ var WORDS = [
       sub: '第5・6問の長文や難単語で差がつく語　（全50問・45問で合格）', short: 'ハイレベル'
     }
   ];
+  /* 言い換え（2026-12-11 先生の依頼。iikae.js）：同じ意味の語句を選ぶ4択だけ。英→意味の4択に固定し、
+     レート戦の「全体」には入れない。単語データ（シート）とは別で、いつも iikae.js の分を足す */
+  var HAS_IIKAE = !!(window.IIKAE && IIKAE.length);
+  if (HAS_IIKAE) {
+    if (UNIT_ORDER.indexOf(IIKAE_UNIT) < 0) UNIT_ORDER.push(IIKAE_UNIT);
+    TEST_LEVELS.push({ name: IIKAE_UNIT, units: [IIKAE_UNIT], per: PER_LEVEL,
+      sub: '同じ意味の語句を選ぶ（共通テストの言い換え）　（全50問・45問で合格）', short: IIKAE_UNIT });
+  }
+  function isIikae(q) { return HAS_IIKAE && q && q.u === IIKAE_UNIT; }
+  function withIikae(list) {
+    if (!HAS_IIKAE) return list;
+    return list.filter(function (w) { return !w || w.u !== IIKAE_UNIT; }).concat(IIKAE);
+  }
+
   /* 出題は毎回ランダム。5問に1問を「やや難」（d:2）にする */
   var ADV_RATIO = 5;
 
@@ -9872,7 +10096,7 @@ var WORDS = [
   var WORDS_KEY = 'v4m_words_v1';        /* 取ってきた単語データの保存先 */
   var WORDS_INTERVAL = 24 * 60 * 60 * 1000;  /* 取り直す間隔（24時間） */
 
-  var wordList = WORDS.slice();          /* いま使っている単語データ */
+  var wordList = withIikae(WORDS.slice());   /* いま使っている単語データ（＋言い換え） */
   var BANK = {};
   var BANK_INDEX = {};   // 「レベル＋単語」→ 問題　（苦手単語の引き当て用）
 
@@ -9913,6 +10137,7 @@ var WORDS = [
       perUnit[w.u] = (perUnit[w.u] || 0) + 1;
     }
     for (var j = 0; j < UNIT_ORDER.length; j++) {
+      if (HAS_IIKAE && UNIT_ORDER[j] === IIKAE_UNIT) continue;   /* 言い換えはシートに無い（iikae.js から足す） */
       if ((perUnit[UNIT_ORDER[j]] || 0) < 10) {
         return UNIT_ORDER[j] + 'の単語が10語未満です（貼り付け漏れかもしれません）';
       }
@@ -9929,7 +10154,7 @@ var WORDS = [
   }
 
   function applyWordList(list) {
-    wordList = list;
+    wordList = withIikae(list);
     buildBank(wordList);
   }
 
@@ -10407,6 +10632,8 @@ var WORDS = [
    * 除かないと正解が2つある問題ができてしまうためで、ここは緩めないこと。
    */
   function japaneseChoices(q) {
+    /* 言い換えは手書きの4つだけ（ほかの項目の答えは同じ意味になりうるので混ぜない） */
+    if (isIikae(q)) return shuffle(q.c.slice());
     var written = q.c.filter(function (s) { return s !== q.a; });
     var picked  = shuffle(written.slice()).slice(0, 2);
 
@@ -10826,6 +11053,18 @@ var WORDS = [
     else if (spec.kind === 'weak') questions = buildWeak(spec.count);
     else                           questions = buildPractice(spec.unit, spec.count);
 
+    /* 言い換えは「英→意味の4択」だけ。練習で日→英・入力を選んでいても4択で出す。
+       苦手単語の練習（日→英・入力）では言い換えの語を外す */
+    if (HAS_IIKAE) {
+      var onlyIk = (spec.kind === 'test') ? TEST_LEVELS[spec.levelIdx].units[0] === IIKAE_UNIT : spec.unit === IIKAE_UNIT;
+      if (onlyIk) {
+        spec.dir = 'e2j'; spec.style = 'choice';
+        if (spec.kind === 'practice') spec.label = IIKAE_UNIT + '　' + questions.length + '問（同じ意味を選ぶ・4択）';
+      } else if (spec.kind === 'weak' && (spec.dir === 'j2e' || spec.style === 'input')) {
+        questions = questions.filter(function (q) { return !isIikae(q); });
+      }
+    }
+
     if (!questions.length) {
       notice('出題できる単語がありません。');
       return;
@@ -10876,7 +11115,8 @@ var WORDS = [
     var isJ2E   = (state.spec.dir === 'j2e');
     var isInput = (state.spec.style === 'input');
 
-    $('unit-badge').textContent = q.u + (q.p ? '　' + q.p : '');
+    $('unit-badge').textContent = isIikae(q) ? '言い換え：同じ意味の語句はどれ？'
+                                             : q.u + (q.p ? '　' + q.p : '');
     /* 出題の向きで、問題文に出すものが入れ替わります */
     $('question').textContent = isJ2E ? q.a : q.q;
     $('question').classList.toggle('ja', isJ2E);
@@ -11633,7 +11873,7 @@ var WORDS = [
   function rtPool(cat) {
     if (cat !== '全体') return (BANK[cat] || []).slice();
     var out = [];
-    UNIT_ORDER.forEach(function (u) { out = out.concat(BANK[u] || []); });
+    UNIT_ORDER.forEach(function (u) { if (!(HAS_IIKAE && u === IIKAE_UNIT)) out = out.concat(BANK[u] || []); });
     return out;
   }
   function rtParent() {
@@ -26971,7 +27211,7 @@ var MENSETSU = {
 
   /* ---- テスト中に画面を離れた記録（2026-12-07 先生の依頼） ----
      ブラウザの仕組み上、ほかのタブやアプリを開くこと自体は止められない。代わりに、ロック中（テスト・本番形式）に
-     画面が隠れたら数え、戻ったときに警告を出し、「画面離脱記録」シートへ1行送る。テストは止めない
+     画面が隠れたら数え、戻ったときに警告を出し、「中断記録」シートへ1行送る（種類＝画面離脱。2026-12-11 から）。テストは止めない
      （iPadの画面ロックや通知で隠れたときも数えるため）。 */
   var leaveCount = 0, leaveAt = 0, leaveApp = '';
   document.addEventListener('visibilitychange', function () {
