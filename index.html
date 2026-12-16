@@ -707,6 +707,26 @@ body { padding-top: 70px; }
 #rec-audio { display: block; width: 100%; margin: 8px 0; }
 .ghost-btn:disabled { opacity: .45; cursor: default; }
 
+/* 公式サイトの過去問へのリンク（2026-12-14） */
+.kakomon-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.kakomon-h { width: 100%; font-size: 13px; color: #666; }
+.kakomon-links a { display: inline-block; min-width: 64px; padding: 10px 14px; border: 2px solid currentColor; border-radius: 999px; text-align: center; text-decoration: none; font-weight: bold; font-size: 14px; }
+
+/* 同期・送信の健康表示と、4アプリの記録の控え（2026-12-16） */
+.em-health { margin: 18px 0 8px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; font-size: 13px; color: #444; }
+.em-health p { margin: 2px 0; }
+.em-health .eh-why { color: #a23b00; }
+.em-health .eh-ver { color: #888; font-size: 12px; }
+.em-health .eh-dev { margin-top: 6px; font-size: 12px; }
+.em-health .eh-dev ul { margin: 4px 0; padding-left: 18px; word-break: break-all; }
+.menu-wrap .em-health { text-align: left; }
+.bk4 { margin-top: 22px; }
+.bk4 .muted { color: #999; }
+.bk4-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.bk4-table th, .bk4-table td { border: 1px solid #ddd; padding: 6px; vertical-align: top; text-align: left; }
+#bk4-preview .primary-btn.small, #bk4-preview .danger-btn.small { padding: 10px 14px; font-size: 14px; margin: 4px 0; min-height: 44px; }
+#bk4-preview button { max-width: 100%; white-space: normal; }
+
 </style>
 <style>
 /* ============================================================
@@ -1090,6 +1110,14 @@ body.quiz-lock .top-tab:hover { filter: none; }
         間違えた問題は「苦手」にたまり、2回続けて正解すると消えます。<br>
         <strong>本番形式</strong>は、実際と同じ問題数を時間を計って解きます（解説は最後にまとめて出ます）。
       </p>
+      <!-- 公式サイトの過去問（2026-12-14 先生の依頼）。新しいタブで開く -->
+      <div class="kakomon-links">
+        <span class="kakomon-h">📄 過去問（英検公式サイト・問題／リスニング／解答）</span>
+        <a href="https://www.eiken.or.jp/eiken/exam/grade_p2/" target="_blank" rel="noopener noreferrer">準2級</a>
+        <a href="https://www.eiken.or.jp/eiken/exam/grade_2/" target="_blank" rel="noopener noreferrer">2級</a>
+        <a href="https://www.eiken.or.jp/eiken/exam/grade_p1/" target="_blank" rel="noopener noreferrer">準1級</a>
+        <a href="https://www.eiken.or.jp/eiken/exam/grade_1/" target="_blank" rel="noopener noreferrer">1級</a>
+      </div>
       <div id="list-start" class="menu-list"></div>
     </div>
 
@@ -1267,7 +1295,30 @@ body.quiz-lock .top-tab:hover { filter: none; }
         先生に送るのは、結果画面の「結果を送信する」を押したときだけです。
       </p>
       <div id="record-body"></div>
+
+      <!-- 4アプリの記録をまとめて1ファイルに（2026-12-16） -->
+      <div class="bk4">
+        <h3 class="rec-h">4つのアプリの記録をまとめて控える（ファイル）</h3>
+        <p class="hint">英検対策・英文法対策・共通テスト単語・中学必修単語の記録を1つのファイルにします。パスワードは入りません。</p>
+        <button id="btn-bk4-save" class="ghost-btn small">ファイルに書き出す</button>
+        <button id="btn-bk4-text" class="link-btn">文字で出す</button>
+        <div id="bk4-text-wrap" class="hidden">
+          <textarea id="bk4-text" class="bk-text" rows="3" readonly></textarea>
+        </div>
+        <label class="field" style="margin-top:12px"><span>ファイルから戻す</span>
+          <input type="file" id="bk4-file" accept=".json,application/json,text/plain">
+        </label>
+        <details class="bk4-paste-box"><summary>文字から戻す</summary>
+          <textarea id="bk4-paste" class="bk-text" rows="3" placeholder="「文字で出す」で出した文字をここに貼り付け"></textarea>
+          <button id="btn-bk4-paste" class="ghost-btn small">中身を確かめる</button>
+        </details>
+        <div id="bk4-preview" class="hidden"></div>
+        <p id="bk4-msg" class="hint" role="status"></p>
+      </div>
     </div>
+
+    <!-- 同期・送信の健康表示（2026-12-16）。app.js の renderHealth が書く -->
+    <div id="health-home" class="em-health hidden" role="status"></div>
   </section>
 
   <!-- ============ 出題 ============ -->
@@ -1554,10 +1605,10 @@ body.quiz-lock .top-tab:hover { filter: none; }
       <span class="mc-name">英検対策</span><span class="mc-desc">第1問・単語・英作文・面接・レート戦</span>
     </button>
     <button class="menu-card" data-app="bunpo" style="--mc:#0F6E56">
-      <span class="mc-name">英文法対策</span><span class="mc-desc">12の文法項目のテスト・練習・大学入試</span>
+      <span class="mc-name">英文法対策</span><span class="mc-desc">16の文法項目のテスト・練習・大学入試</span>
     </button>
     <button class="menu-card" data-app="bunpo" data-go="shindan" style="--mc:#0F6E56">
-      <span class="mc-name">🔍 苦手文法診断</span><span class="mc-desc">12項目×3問から始めて、苦手な文法を見つける（36〜72問）</span>
+      <span class="mc-name">🔍 苦手文法診断</span><span class="mc-desc">16項目×3問から始めて、苦手な文法を見つける（48〜96問）</span>
     </button>
     <button class="menu-card" data-app="kyotsu" style="--mc:#993C1D">
       <span class="mc-name">共通テスト単語</span><span class="mc-desc">基礎・標準・ハイレベルの単語</span>
@@ -1565,6 +1616,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <button class="menu-card" data-app="chugaku" style="--mc:#185FA5">
       <span class="mc-name">中学必修単語</span><span class="mc-desc">中学で習う単語の総まとめ</span>
     </button>
+    <div id="health-menu" class="em-health hidden" role="status"></div>
   </div>
 </div>
 
@@ -2383,8 +2435,8 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <div id="tab-test" class="tab-panel hidden">
       <div class="notice notice-test">⚠ このテストは、先生の指示があるときだけ受けてください。<br><span>ふだんの練習は「練習」「プレテスト」を使いましょう。</span></div>
       <p class="lead">
-        レベル1〜4は 3つの文法項目 × 10問 = <strong>全30問</strong>。<br>
-        レベル5は<strong>全12項目から50問</strong>の総まとめテストです。<br>
+        レベル1〜4は 3つの文法項目 × 10問 = <strong>全30問</strong>、レベル5は 4つの文法項目 × 10問 = <strong>全40問</strong>。<br>
+        レベル6は<strong>全16項目から64問</strong>の総まとめテストです。<br>
         どちらも<strong>各項目で7割以上</strong>正解すると合格になります。<br>
         問題は毎回<strong>ランダムに出題</strong>され、10問に1問ほど応用問題が入ります。<br>
         解答中は正解・不正解を表示しません。<strong>答え合わせと解説は最後の結果画面</strong>でまとめて見られます。
@@ -2416,7 +2468,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
 
     <div id="tab-nyushi" class="tab-panel hidden">
       <p class="lead">
-        レベル5を終えた人向けの、<strong>大学入試レベル</strong>の文法・語法問題です。<br>
+        レベル6（総まとめ）を終えた人向けの、<strong>大学入試レベル</strong>の文法・語法問題です。<br>
         どの文法項目の問題かは、本番と同じく<strong>解答後の解説で</strong>分かります。<br>
         <strong>7割以上</strong>で合格です。
       </p>
@@ -2613,7 +2665,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
 
 <script>
 /* ============================================================
-   questions.js  --  4択文法問題データ（全1320問／12項目 x 100問 ＋ 大学入試 3 x 40問）
+   questions.js  --  4択文法問題データ（全1720問／16項目 x 100問 ＋ 大学入試 3 x 40問。2026-12-13 に動詞の語法・前置詞・代名詞・特殊構文を追加）
    1問 = { u:文法項目, d:難易度, q:問題文, c:[選択肢x4], a:正解, e:解説 }
      d:1 = 基本問題（その文法の基礎基本だけで解ける問題。各項目77〜90問）
      d:2 = 応用問題（慣用表現・イディオム・特殊構文〈倒置・独立分詞構文など〉・発展形〈完了不定詞・助動詞＋have＋過去分詞など〉。各項目10〜23問。2026-12-01 に先生の定義で見直し）
@@ -3942,11 +3994,412 @@ var QUESTIONS = [
   {u:"入試・難", d:1, q:"It was (   ) of you to bring an umbrella. It's raining hard now.", c:["sensible","sensitive","senseless","sensory"], a:"sensible", e:"sensible は「分別のある・賢明な」。雨が降っているので傘を持ってきたのは賢明だった、という意味です。senseless は「無分別な」で逆の意味になります。", g:"形容詞"},
   {u:"入試・難", d:1, q:"He (   ) on the sofa and soon fell asleep.", c:["lay","laid","lied","lain"], a:"lay", e:"lie（横たわる）は lie-lay-lain と変化するので、過去形は lay です。laid は lay（～を置く）の過去形、lied は lie（うそをつく）の過去形です。", g:"語法"},
   {u:"入試・難", d:1, q:"Happiness consists (   ) being content with what you have.", c:["in","of","with","at"], a:"in", e:"consist in ～ は「～にある（本質がある）」、consist of ～ は「～から成る」です。幸福の本質を述べているので in です。", g:"語法"},
+  /* ---- 2026-12-13 追加：動詞の語法・前置詞・代名詞・特殊構文（各100問＝基本90・応用10、自作） ---- */
+  {u:"動詞の語法", d:1, q:"The teacher made us (   ) the poem by heart.", c:["learn","to learn","learning","learned"], a:"learn", e:"使役の make は「make＋人＋動詞の原形」で「人に～させる」。to learn や learning にはしません。"},
+  {u:"動詞の語法", d:1, q:"My father won't let me (   ) out after dark.", c:["go","to go","going","went"], a:"go", e:"「let＋人＋動詞の原形」で「人に（望みどおり）～させてやる」。let の後ろに to は付けません。"},
+  {u:"動詞の語法", d:1, q:"I had the mechanic (   ) my car.", c:["check","to check","checked","checks"], a:"check", e:"「have＋人＋動詞の原形」で「人に～してもらう」。人が自分で点検するので原形 check。checked にするのは「have＋物＋過去分詞」のときです。"},
+  {u:"動詞の語法", d:1, q:"She got her brother (   ) her with her homework.", c:["to help","help","helped","helps"], a:"to help", e:"get は have と同じ意味でも「get＋人＋to＋動詞の原形」と to が要ります。make・let・have との違いに注意します。"},
+  {u:"動詞の語法", d:1, q:"Please let me (   ) myself.", c:["introduce","to introduce","introducing","introduced"], a:"introduce", e:"Let me ～ は「私に～させてください」。let の後ろは動詞の原形なので introduce です。"},
+  {u:"動詞の語法", d:1, q:"Could you help me (   ) this box?", c:["carry","carrying","carried","to carrying"], a:"carry", e:"「help＋人＋（to）動詞の原形」で「人が～するのを手伝う」。-ing 形や過去形は入りません。"},
+  {u:"動詞の語法", d:1, q:"I want you (   ) this letter.", c:["to read","read","reading","reads"], a:"to read", e:"「want＋人＋to＋動詞の原形」で「人に～してほしい」。want の後ろの人に続く動詞は to 不定詞です。"},
+  {u:"動詞の語法", d:1, q:"The coach told us (   ) on time.", c:["to be","be","being","been"], a:"to be", e:"「tell＋人＋to＋動詞の原形」で「人に～するように言う」。命令や指示を伝える形です。"},
+  {u:"動詞の語法", d:1, q:"She asked her brother (   ) quiet.", c:["to be","be","being","is"], a:"to be", e:"「ask＋人＋to＋動詞の原形」で「人に～するように頼む」。ask の後ろに原形を直接置くことはできません。"},
+  {u:"動詞の語法", d:1, q:"The thief (   ) the old woman of her bag.", c:["robbed","stole","took","got"], a:"robbed", e:"「rob＋人＋of＋物」で「人から物を奪う」。steal は「steal＋物（＋from 人）」の形なので、人を目的語にとる of の形には使えません。"},
+  {u:"動詞の語法", d:1, q:"Someone (   ) my bicycle last night.", c:["stole","robbed","deprived","rid"], a:"stole", e:"steal は「物を盗む」で、盗まれた物を目的語にします。rob・deprive は「rob＋人・場所＋of＋物」の形で、物を目的語にはしません。"},
+  {u:"動詞の語法", d:1, q:"This photo (   ) me of my school trip.", c:["reminds","remembers","recalls","memorizes"], a:"reminds", e:"「remind＋人＋of＋物事」で「人に物事を思い出させる」。remember・recall は自分が思い出すことで、「人＋of」の形はとりません。"},
+  {u:"動詞の語法", d:1, q:"Please (   ) me to call Ken tonight.", c:["remind","remember","forget","recall"], a:"remind", e:"「remind＋人＋to＋動詞の原形」で「人に～することを気づかせる」。remember・forget・recall は「人＋to不定詞」の形をとりません。"},
+  {u:"動詞の語法", d:1, q:"I suggested that we (   ) a break.", c:["take","taking","to take","taken"], a:"take", e:"suggest that S（should）＋動詞の原形 で「～してはどうかと提案する」。that 節の中は原形（または should＋原形）です。"},
+  {u:"動詞の語法", d:1, q:"He suggested (   ) to the beach.", c:["going","to go","go","gone"], a:"going", e:"suggest は動名詞を目的語にとり、to 不定詞はとりません。suggest going で「行くことを提案する」です。"},
+  {u:"動詞の語法", d:1, q:"She (   ) “Good morning” to everyone.", c:["said","told","talked","spoke"], a:"said", e:"say は「言葉そのもの」を目的語にとります。tell は「tell＋人＋事」、talk・speak は言葉を目的語にしません。"},
+  {u:"動詞の語法", d:1, q:"He (   ) me an interesting story.", c:["told","said","spoke","talked"], a:"told", e:"「tell＋人＋物事」で「人に物事を話す」。say は人を直接目的語にとれず、say to 人 の形になります。"},
+  {u:"動詞の語法", d:1, q:"Can you (   ) French?", c:["speak","say","tell","talk"], a:"speak", e:"「言語を話す」は speak を使います。say は言葉の内容、tell は人に伝えること、talk は会話することです。"},
+  {u:"動詞の語法", d:1, q:"Let's (   ) about our summer plans.", c:["talk","say","tell","discuss"], a:"talk", e:"talk about ～ で「～について話し合う」。discuss は他動詞なので about を付けず discuss our plans とします。"},
+  {u:"動詞の語法", d:1, q:"We (   ) the problem for an hour.", c:["discussed","discussed about","talked","said"], a:"discussed", e:"discuss は他動詞で「～について話し合う」。discuss about とは言いません。talk なら talked about the problem となります。"},
+  {u:"動詞の語法", d:1, q:"Can you (   ) the difference between these two cars?", c:["tell","say","speak","talk"], a:"tell", e:"tell には「見分ける・分かる」の意味があり、tell the difference で「違いが分かる」です。"},
+  {u:"動詞の語法", d:1, q:"I'm tired. I'll (   ) down on the sofa.", c:["lie","lay","laid","lying"], a:"lie", e:"lie（自動詞）は「横になる」、lay（他動詞）は「～を置く・横たえる」。自分が横になるので lie です。"},
+  {u:"動詞の語法", d:1, q:"He (   ) the sleeping child on the sofa.", c:["laid","lay","lied","lain"], a:"laid", e:"子どもを「横たえた」ので他動詞 lay の過去形 laid。lay は自動詞 lie（横になる）の過去形なので目的語をとれません。"},
+  {u:"動詞の語法", d:1, q:"Please (   ) your bag on the desk.", c:["lay","lie","lain","lied"], a:"lay", e:"かばんを「置く」ので他動詞 lay。lie は「横になる・ある」という自動詞で、目的語をとりません。"},
+  {u:"動詞の語法", d:1, q:"Can I (   ) your dictionary for a minute? I'll give it back soon.", c:["borrow","lend","lent","borrowing"], a:"borrow", e:"borrow は「借りる」、lend は「貸す」。自分が借りるので borrow です。"},
+  {u:"動詞の語法", d:1, q:"Could you (   ) me your pen?", c:["lend","borrow","borrowed","lent"], a:"lend", e:"「lend＋人＋物」で「人に物を貸す」。borrow は「借りる」で、borrow me ～ という形はありません。"},
+  {u:"動詞の語法", d:1, q:"The sun (   ) in the east.", c:["rises","raises","raising","raise"], a:"rises", e:"rise（自動詞）は「上がる・昇る」、raise（他動詞）は「～を上げる」。太陽が昇るので rises です。"},
+  {u:"動詞の語法", d:1, q:"If you have a question, please (   ) your hand.", c:["raise","rise","rose","risen"], a:"raise", e:"手を「上げる」ので他動詞 raise。rise は自動詞なので目的語をとれません。"},
+  {u:"動詞の語法", d:1, q:"It (   ) me two hours to finish the report.", c:["took","spent","made","passed"], a:"took", e:"「It takes＋人＋時間＋to＋動詞の原形」で「人が～するのに時間がかかる」。spend は人が主語の動詞です。"},
+  {u:"動詞の語法", d:1, q:"This bag (   ) me 5,000 yen.", c:["cost","took","spent","paid"], a:"cost", e:"「物＋cost＋人＋金額」で「物が人にいくらかかる」。spend・pay は人が主語になります。"},
+  {u:"動詞の語法", d:1, q:"I (   ) 3,000 yen on this book.", c:["spent","paid","cost","took"], a:"spent", e:"「spend＋金額＋on＋物」で「物にお金を使う」。pay は pay ～ for 物 の形です。"},
+  {u:"動詞の語法", d:1, q:"I (   ) 2,000 yen for this T-shirt.", c:["paid","spent","cost","took"], a:"paid", e:"「pay＋金額＋for＋物」で「物に代金を払う」。spend は on と組むのがふつうです。"},
+  {u:"動詞の語法", d:1, q:"This jacket doesn't (   ) me. It's too small.", c:["fit","suit","match","go"], a:"fit", e:"fit は「（大きさ・形が）合う」、suit は「（色・服が）似合う」。小さすぎるので大きさの話＝fit です。"},
+  {u:"動詞の語法", d:1, q:"That color really (   ) you.", c:["suits","fits","matches","goes"], a:"suits", e:"suit は「（人に）似合う」。fit は大きさが合うこと、go with は物どうしが合うことに使います。"},
+  {u:"動詞の語法", d:1, q:"She (   ) a famous actor last year.", c:["married","married with","got married","married to"], a:"married", e:"marry は他動詞で「marry＋人」＝「人と結婚する」。with は付けません。got married なら got married to ～ の形になります。"},
+  {u:"動詞の語法", d:1, q:"We (   ) the room quietly.", c:["entered","entered into","went","came"], a:"entered", e:"enter は他動詞で「～に入る」。entered into the room とは言いません（enter into は「議論などを始める」）。"},
+  {u:"動詞の語法", d:1, q:"We (   ) the station at noon.", c:["reached","arrived","got","went"], a:"reached", e:"reach は他動詞で「～に着く」。arrive・get・go は前置詞（at / to）が必要です。"},
+  {u:"動詞の語法", d:1, q:"We (   ) at the airport at six.", c:["arrived","reached","got","visited"], a:"arrived", e:"arrive at ～ で「～に着く」。reach・visit は他動詞なので at を付けず、get は get to になります。"},
+  {u:"動詞の語法", d:1, q:"Ken (   ) his grandfather in many ways.", c:["resembles","resembles to","is resembling","resembles with"], a:"resembles", e:"resemble は他動詞で「～に似ている」。to や with は付けず、状態を表すので進行形にもしません。"},
+  {u:"動詞の語法", d:1, q:"He didn't (   ) the accident to anyone.", c:["mention","talk","say","speak"], a:"mention", e:"mention は他動詞で「～のことを口にする」。talk・speak は about が要り、say は the accident を目的語にしません。"},
+  {u:"動詞の語法", d:1, q:"A man (   ) me on the street and asked the way.", c:["approached","approached to","came","went"], a:"approached", e:"approach は他動詞で「～に近づく」。to は付けません。came なら came up to me となります。"},
+  {u:"動詞の語法", d:1, q:"Could you (   ) how to use this machine?", c:["explain to me","explain me","explain for me","explaining me"], a:"explain to me", e:"explain は「explain＋事＋to＋人」または「explain to＋人＋事」。explain me ～ のように人を直接目的語にはしません。"},
+  {u:"動詞の語法", d:1, q:"Look (   ) the blackboard.", c:["at","to","on","in"], a:"at", e:"look at ～ で「～を（意識して）見る」。look は自動詞なので目的語の前に at が要ります。"},
+  {u:"動詞の語法", d:1, q:"I (   ) a strange noise last night.", c:["heard","listened","sounded","rang"], a:"heard", e:"hear は「（自然に）聞こえる」で他動詞。listen は listen to が必要です。"},
+  {u:"動詞の語法", d:1, q:"I watched the children (   ) in the park.", c:["play","to play","played","plays"], a:"play", e:"知覚動詞 watch は「watch＋人＋動詞の原形（または -ing）」。to play にはしません。"},
+  {u:"動詞の語法", d:1, q:"I saw the window (   ) by the strong wind.", c:["broken","break","to break","breaking"], a:"broken", e:"窓は「割られる」側なので「see＋物＋過去分詞」。by the strong wind があるので受け身の意味です。"},
+  {u:"動詞の語法", d:1, q:"We heard someone (   ) the piano.", c:["play","to play","played","plays"], a:"play", e:"知覚動詞 hear は「hear＋人＋動詞の原形」で「人が～するのを聞く」。to は付けません。"},
+  {u:"動詞の語法", d:1, q:"She always (   ) glasses when she reads.", c:["wears","puts","dresses","clothes"], a:"wears", e:"wear は「身に着けている」状態。put は put on で「身に着ける」動作、dress は「人に服を着せる」です。"},
+  {u:"動詞の語法", d:1, q:"Our team (   ) their team 3 to 1.", c:["beat","won","gained","earned"], a:"beat", e:"「相手を負かす」は beat（または defeat）。win は「試合・賞に勝つ」で、相手を目的語にしません。"},
+  {u:"動詞の語法", d:1, q:"We (   ) the final game.", c:["won","beat","gained","earned"], a:"won", e:"「試合に勝つ」は win the game。beat は相手（人・チーム）を目的語にします。"},
+  {u:"動詞の語法", d:1, q:"Thank you (   ) helping me.", c:["for","to","of","with"], a:"for", e:"「thank＋人＋for＋理由」で「人に～のことで感謝する」。Thank you for ～ の形です。"},
+  {u:"動詞の語法", d:1, q:"He apologized (   ) me for being late.", c:["to","for","with","at"], a:"to", e:"「apologize to＋人＋for＋理由」で「人に～のことで謝る」。人の前は to です。"},
+  {u:"動詞の語法", d:1, q:"Don't blame me (   ) the mistake.", c:["for","of","to","on"], a:"for", e:"「blame＋人＋for＋事」で「事について人を責める」。on を使うなら blame the mistake on me の語順になります。"},
+  {u:"動詞の語法", d:1, q:"The school provided the students (   ) tablets.", c:["with","for","to","of"], a:"with", e:"「provide＋人＋with＋物」で「人に物を与える」。provide 物 for（to）人 の語順もありますが、人が先なら with です。"},
+  {u:"動詞の語法", d:1, q:"The noise kept me (   ) sleeping.", c:["from","of","to","with"], a:"from", e:"「keep＋人＋from＋-ing」で「人が～するのを妨げる」。prevent・stop も同じ形をとります。"},
+  {u:"動詞の語法", d:1, q:"I agree (   ) you.", c:["with","to","on","at"], a:"with", e:"「人に賛成する」は agree with＋人。agree to は「提案などに同意する」、agree on は「～について意見が一致する」です。"},
+  {u:"動詞の語法", d:1, q:"Please (   ) me know when you arrive.", c:["let","make","have","get"], a:"let", e:"let me know で「私に知らせてください」。let＋人＋原形の決まった言い方です。make では強制の意味になり不自然です。"},
+  {u:"動詞の語法", d:1, q:"The sad movie made her (   ).", c:["cry","to cry","cried","crying"], a:"cry", e:"使役の make は「make＋人＋動詞の原形」。映画が彼女を泣かせた、という意味です。"},
+  {u:"動詞の語法", d:1, q:"She was made (   ) for an hour.", c:["to wait","wait","waiting","waited"], a:"to wait", e:"make＋人＋原形を受動態にすると「be made to＋動詞の原形」となり、to が現れます。"},
+  {u:"動詞の語法", d:1, q:"I'll have my brother (   ) you at the station.", c:["meet","to meet","met","meets"], a:"meet", e:"「have＋人＋動詞の原形」で「人に～してもらう」。弟が自分で迎えに行くので原形 meet です。"},
+  {u:"動詞の語法", d:1, q:"I had my hair (   ) yesterday.", c:["cut","cutting","to cut","cuts"], a:"cut", e:"髪は「切られる」側なので「have＋物＋過去分詞」。cut の過去分詞は cut です。"},
+  {u:"動詞の語法", d:1, q:"I got my watch (   ).", c:["repaired","repair","to repair","repairing"], a:"repaired", e:"時計は「直される」側なので「get＋物＋過去分詞」。「時計を直してもらった」の意味です。"},
+  {u:"動詞の語法", d:1, q:"He got his friend (   ) the car.", c:["to wash","wash","washed","washes"], a:"to wash", e:"「get＋人＋to＋動詞の原形」で「人に～してもらう」。人が自分で洗うので to wash です。"},
+  {u:"動詞の語法", d:1, q:"My mother wants me (   ) a doctor.", c:["to become","become","becoming","became"], a:"to become", e:"「want＋人＋to＋動詞の原形」で「人に～してほしい」。原形や -ing は入りません。"},
+  {u:"動詞の語法", d:1, q:"I expect him (   ) here soon.", c:["to be","be","being","is"], a:"to be", e:"「expect＋人＋to＋動詞の原形」で「人が～すると思う・期待する」。"},
+  {u:"動詞の語法", d:1, q:"The doctor advised me (   ) more exercise.", c:["to get","get","getting","got"], a:"to get", e:"「advise＋人＋to＋動詞の原形」で「人に～するよう助言する」。"},
+  {u:"動詞の語法", d:1, q:"She allowed her son (   ) the party.", c:["to attend","attend","attending","attended"], a:"to attend", e:"「allow＋人＋to＋動詞の原形」で「人が～するのを許す」。let と違い to が要ります。"},
+  {u:"動詞の語法", d:1, q:"Would you like me (   ) the door?", c:["to open","open","opening","opened"], a:"to open", e:"「would like＋人＋to＋動詞の原形」で「人に～してほしい」。Would you like me to ～? は「～しましょうか」です。"},
+  {u:"動詞の語法", d:1, q:"My parents encouraged me (   ) abroad.", c:["to study","study","studying","studied"], a:"to study", e:"「encourage＋人＋to＋動詞の原形」で「人に～するよう勧める・励ます」。"},
+  {u:"動詞の語法", d:1, q:"Ken (   ) me that he would be late.", c:["told","said","spoke","talked"], a:"told", e:"「tell＋人＋that 節」で「人に～と言う」。say は人を直接目的語にとれません（said to me that ならよい）。"},
+  {u:"動詞の語法", d:1, q:"He (   ) that he was hungry.", c:["said","told","talked","spoke"], a:"said", e:"人を置かずに that 節を続けるのは say。tell は「tell＋人＋that 節」で、人が必要です。"},
+  {u:"動詞の語法", d:1, q:"She (   ) to me about her trip.", c:["talked","said","told","discussed"], a:"talked", e:"talk to 人 about 事 で「人に事について話す」。tell は to を付けず tell me、discuss は about を付けません。"},
+  {u:"動詞の語法", d:1, q:"The library (   ) books to students for free.", c:["lends","borrows","borrow","borrowing"], a:"lends", e:"「lend＋物＋to＋人」で「人に物を貸す」。図書館は貸す側なので lends です。"},
+  {u:"動詞の語法", d:1, q:"The number of visitors has (   ) every year.", c:["risen","raised","rose","arisen"], a:"risen", e:"「（数が）増える・上がる」は自動詞 rise。rise-rose-risen なので has risen です。raise は「～を上げる」です。"},
+  {u:"動詞の語法", d:1, q:"The company (   ) the price of milk last month.", c:["raised","rose","risen","rised"], a:"raised", e:"会社が値段を「上げた」ので他動詞 raise の過去形 raised。rose は自動詞 rise の過去形です。"},
+  {u:"動詞の語法", d:1, q:"The hen (   ) an egg every day.", c:["lays","lies","lied","lain"], a:"lays", e:"lay an egg で「卵を産む」。目的語があるので他動詞 lay です。"},
+  {u:"動詞の語法", d:1, q:"He (   ) to me about his age.", c:["lied","lay","laid","lain"], a:"lied", e:"「うそをつく」の lie は lie-lied-lied と規則変化します。lay は「横になる」lie の過去形です。"},
+  {u:"動詞の語法", d:1, q:"The book was (   ) on the floor.", c:["lying","laying","lied","lain"], a:"lying", e:"本が床に「置いてある・横たわっている」状態は自動詞 lie の進行形 lying。laying は「～を置いている」で目的語が要ります。"},
+  {u:"動詞の語法", d:1, q:"He (   ) me his notebook.", c:["showed","explained","said","described"], a:"showed", e:"「show＋人＋物」で「人に物を見せる」。explain・say・describe は「人＋物」の形をとりません。"},
+  {u:"動詞の語法", d:1, q:"Ms. Sato (   ) us English.", c:["teaches","learns","studies","says"], a:"teaches", e:"「teach＋人＋教科」で「人に教科を教える」。learn・study は自分が学ぶことです。"},
+  {u:"動詞の語法", d:1, q:"She (   ) me a birthday present.", c:["gave","received","accepted","presented"], a:"gave", e:"「give＋人＋物」で「人に物をあげる」。receive・accept は「受け取る」、present は present 人 with 物 の形です。"},
+  {u:"動詞の語法", d:1, q:"I bought a gift (   ) my sister.", c:["for","to","of","with"], a:"for", e:"buy は「buy＋物＋for＋人」。give・send など相手に届く動詞は to、buy・make など相手のためにする動詞は for です。"},
+  {u:"動詞の語法", d:1, q:"He gave the book (   ) me.", c:["to","for","of","at"], a:"to", e:"「give＋物＋to＋人」。give は相手に渡る動作なので to を使います。"},
+  {u:"動詞の語法", d:1, q:"She made a cake (   ) us.", c:["for","to","of","with"], a:"for", e:"「make＋物＋for＋人」。make は「人のために作る」ので for を使います。"},
+  {u:"動詞の語法", d:1, q:"Please (   ) the door open.", c:["keep","stay","remain","become"], a:"keep", e:"「keep＋物＋形容詞」で「物を～の状態にしておく」。stay・remain・become は目的語をとりません。"},
+  {u:"動詞の語法", d:1, q:"She looked (   ) when she heard the news.", c:["happy","happily","happiness","with happy"], a:"happy", e:"look は「～に見える」で後ろに形容詞を置きます（SVC）。副詞 happily は入りません。"},
+  {u:"動詞の語法", d:1, q:"This soup tastes (   ).", c:["good","well","goodly","nicely"], a:"good", e:"taste は「～な味がする」で後ろに形容詞を置きます。well・nicely は副詞なので入りません。"},
+  {u:"動詞の語法", d:1, q:"That (   ) like a good idea.", c:["sounds","hears","listens","says"], a:"sounds", e:"sound like ～ で「～のように聞こえる・思える」。hear・listen は人が聞く動作です。"},
+  {u:"動詞の語法", d:1, q:"He (   ) the police of the accident at once.", c:["informed","said","talked","explained"], a:"informed", e:"「inform＋人＋of＋事」で「人に事を知らせる」。say・talk・explain は「人＋of」の形をとりません。"},
+  {u:"動詞の語法", d:1, q:"Can you (   ) me a favor?", c:["do","make","give","take"], a:"do", e:"「do＋人＋a favor」で「人の頼みを聞く」。Can you do me a favor? は「お願いがあるのですが」の定番表現です。"},
+  {u:"動詞の語法", d:2, q:"The doctor insisted that he (   ) smoking.", c:["give up","gives up","to give up","giving up"], a:"give up", e:"insist that S（should）＋原形 で「～すべきだと強く求める」。主語が he でも原形 give up になります（仮定法現在）。"},
+  {u:"動詞の語法", d:2, q:"This machine will (   ) you a lot of trouble.", c:["save","avoid","prevent","protect"], a:"save", e:"「save＋人＋手間・時間」で「人の手間を省く」。avoid・prevent・protect は人と物の2つの目的語をとりません。"},
+  {u:"動詞の語法", d:2, q:"A little exercise will (   ) you good.", c:["do","make","give","take"], a:"do", e:"「do＋人＋good」で「人のためになる」。反対は do＋人＋harm（害を与える）です。"},
+  {u:"動詞の語法", d:2, q:"His careless mistake (   ) him his job.", c:["cost","took","spent","paid"], a:"cost", e:"「cost＋人＋物」で「人に物を失わせる・犠牲にさせる」。金額だけでなく仕事や命などにも使います。"},
+  {u:"動詞の語法", d:2, q:"She (   ) me of telling a lie.", c:["accused","blamed","charged","criticized"], a:"accused", e:"「accuse＋人＋of＋事」で「人を事で責める・訴える」。blame・criticize は for、charge は with を使います。"},
+  {u:"動詞の語法", d:2, q:"It suddenly (   ) to me that I had left my phone at home.", c:["occurred","thought","remembered","reminded"], a:"occurred", e:"「It occurs to＋人＋that 節」で「人に～という考えが浮かぶ」。think・remember・remind はこの形をとりません。"},
+  {u:"動詞の語法", d:2, q:"Her new novel (   ) well.", c:["sells","is sold","sales","selling"], a:"sells", e:"sell は「（物が）売れる」の意味で自動詞としても使い、能動態で受け身の意味を表します。sell well＝「よく売れる」。"},
+  {u:"動詞の語法", d:2, q:"I can't (   ) to buy a new car now.", c:["afford","allow","spend","pay"], a:"afford", e:"can't afford to ～ で「～する（経済的・時間的）余裕がない」。allow は「allow＋人＋to」で人が要ります。"},
+  {u:"動詞の語法", d:2, q:"He (   ) his success to his parents' support.", c:["owes","thanks","gives","depends"], a:"owes", e:"「owe A to B」で「A は B のおかげだ」。thank は thank 人 for、depend は depend on です。"},
+  {u:"動詞の語法", d:2, q:"I'll see (   ) it that the door is locked.", c:["to","for","about","on"], a:"to", e:"see to it that ～ で「～するように取り計らう・気をつける」。決まった言い方です。"},
+  {u:"前置詞", d:1, q:"I was born (   ) 2010.", c:["in","on","at","by"], a:"in", e:"年・月・季節など幅のある時は in。日付・曜日は on、時刻は at です。"},
+  {u:"前置詞", d:1, q:"The concert starts (   ) seven o'clock.", c:["at","in","on","for"], a:"at", e:"時刻（時の一点）は at。in は年・月など、on は日付・曜日に使います。"},
+  {u:"前置詞", d:1, q:"We have no school (   ) Sunday.", c:["on","in","at","for"], a:"on", e:"曜日・日付は on。on Sunday で「日曜日に」です。"},
+  {u:"前置詞", d:1, q:"I usually read books (   ) night.", c:["at","in","on","for"], a:"at", e:"at night で「夜に」。in the morning / in the evening とは前置詞が違うので注意します。"},
+  {u:"前置詞", d:1, q:"It's very cold here (   ) winter.", c:["in","on","at","by"], a:"in", e:"季節は in を使います。in winter で「冬に」です。"},
+  {u:"前置詞", d:1, q:"My birthday is (   ) May 5.", c:["on","in","at","by"], a:"on", e:"特定の日付は on。月だけなら in May ですが、日まで言うと on May 5 です。"},
+  {u:"前置詞", d:1, q:"Let's meet (   ) Monday afternoon.", c:["on","in","at","by"], a:"on", e:"in the afternoon ですが、曜日が付いて特定の日の午後になると on を使います（on Monday afternoon）。"},
+  {u:"前置詞", d:1, q:"Please finish this work (   ) Friday.", c:["by","until","till","for"], a:"by", e:"by は「～までに（期限）」、until / till は「～までずっと（継続）」。「金曜までに終える」は期限なので by です。"},
+  {u:"前置詞", d:1, q:"I'll wait here (   ) five o'clock.", c:["until","by","in","since"], a:"until", e:"「5時までずっと待つ」は継続なので until。by は「～までに」で、wait のような続く動作には合いません。"},
+  {u:"前置詞", d:1, q:"You must come home (   ) six.", c:["by","until","during","for"], a:"by", e:"「6時までに帰る」は期限なので by。until は「6時までずっと」で、come home には合いません。"},
+  {u:"前置詞", d:1, q:"I stayed in Kyoto (   ) five days.", c:["for","during","while","since"], a:"for", e:"for＋期間の長さ（five days）で「～の間」。during は後ろに特定の期間（the vacation など）を置き、while は接続詞です。"},
+  {u:"前置詞", d:1, q:"I fell asleep (   ) the movie.", c:["during","while","for","since"], a:"during", e:"during＋特定の期間・出来事で「～の間に」。while は接続詞なので後ろに S＋V が要ります。"},
+  {u:"前置詞", d:1, q:"He has lived here (   ) 2015.", c:["since","for","from","at"], a:"since", e:"現在完了とともに「～以来」と始まった時点を言うときは since。for は期間の長さに使います。"},
+  {u:"前置詞", d:1, q:"He has been sick in bed (   ) a week.", c:["for","since","during","from"], a:"for", e:"a week は期間の長さなので for。since は始まった時点（last Monday など）に使います。"},
+  {u:"前置詞", d:1, q:"The store is open (   ) 9 a.m. to 8 p.m.", c:["from","since","at","by"], a:"from", e:"from A to B で「A から B まで」。since は現在完了とともに「～以来」です。"},
+  {u:"前置詞", d:1, q:"I'll be back (   ) ten minutes.", c:["in","since","at","on"], a:"in", e:"in＋時間で「（今から）～後に」。I'll be back in ten minutes. で「10分で戻ります」です。"},
+  {u:"前置詞", d:1, q:"My house is (   ) the station and the park.", c:["between","among","in","with"], a:"between", e:"2つのものの間は between（A and B）。3つ以上の中は among です。"},
+  {u:"前置詞", d:1, q:"The singer is popular (   ) young people.", c:["among","between","into","across"], a:"among", e:"3人以上の集団の中では among。between は2つのものの間に使います。"},
+  {u:"前置詞", d:1, q:"We swam (   ) the river to the other side.", c:["across","along","among","between"], a:"across", e:"across は「～を横切って（向こう側へ）」。along は「～に沿って」なので向こう岸へは行きません。"},
+  {u:"前置詞", d:1, q:"The train went (   ) a long tunnel.", c:["through","across","among","between"], a:"through", e:"through は「～を通り抜けて」。トンネルの中を通るので through です。"},
+  {u:"前置詞", d:1, q:"She came (   ) of the room.", c:["out","off","away","from"], a:"out", e:"out of ～ で「～の中から外へ」。部屋から出てくるので out of です。"},
+  {u:"前置詞", d:1, q:"I go to school (   ) bus.", c:["by","on","with","in"], a:"by", e:"交通手段は by＋乗り物（冠詞なし）。by bus で「バスで」です。"},
+  {u:"前置詞", d:1, q:"I go to school (   ) foot.", c:["on","by","with","in"], a:"on", e:"「歩いて」は on foot。by foot とは言いません。"},
+  {u:"前置詞", d:1, q:"Please write your name (   ) a pen.", c:["with","by","in","on"], a:"with", e:"道具を使って「～で」は with。in を使うなら in pen（冠詞なし）です。"},
+  {u:"前置詞", d:1, q:"Write the answer (   ) English.", c:["in","by","with","on"], a:"in", e:"言語を表す「～語で」は in。in English で「英語で」です。"},
+  {u:"前置詞", d:1, q:"The museum is closed (   ) Mondays.", c:["on","in","at","for"], a:"on", e:"曜日は on。on Mondays で「毎週月曜日に」です。"},
+  {u:"前置詞", d:1, q:"Butter is made (   ) milk.", c:["from","of","by","at"], a:"from", e:"牛乳はバターになると形が変わるので、原料を表す be made from を使います。"},
+  {u:"前置詞", d:1, q:"Please sit (   ) me.", c:["beside","besides","between","among"], a:"beside", e:"beside は「～のそばに」、besides は「～に加えて」。「私の隣に座って」なので beside です。"},
+  {u:"前置詞", d:1, q:"(   ) English, she can speak French.", c:["Besides","Beside","Except","Without"], a:"Besides", e:"besides は「～に加えて」。英語に加えてフランス語も話せる、という意味です。beside は「～のそばに」です。"},
+  {u:"前置詞", d:1, q:"I went there (   ) my sister.", c:["with","by","at","on"], a:"with", e:"「（人）と一緒に」は with です。"},
+  {u:"前置詞", d:1, q:"She left (   ) saying goodbye.", c:["without","with","of","at"], a:"without", e:"without -ing で「～しないで」。さよならを言わずに去った、という意味です。"},
+  {u:"前置詞", d:1, q:"This present is (   ) you.", c:["for","at","of","in"], a:"for", e:"「～のための・～へ」の受け取る相手は for。This is for you. は物を渡すときの定番表現です。"},
+  {u:"前置詞", d:1, q:"I'm interested (   ) science.", c:["in","at","on","with"], a:"in", e:"be interested in ～ で「～に興味がある」。形容詞と組む前置詞は決まっています。"},
+  {u:"前置詞", d:1, q:"She is good (   ) cooking.", c:["at","in","on","with"], a:"at", e:"be good at ～ で「～が得意だ」。反対は be poor at ～ です。"},
+  {u:"前置詞", d:1, q:"He is afraid (   ) dogs.", c:["of","at","with","for"], a:"of", e:"be afraid of ～ で「～がこわい」です。"},
+  {u:"前置詞", d:1, q:"This bag is different (   ) mine.", c:["from","with","at","of"], a:"from", e:"be different from ～ で「～と違う」。with や of は使いません。"},
+  {u:"前置詞", d:1, q:"The room was full (   ) people.", c:["of","with","in","at"], a:"of", e:"be full of ～ で「～でいっぱいだ」。with を使うなら be filled with ～ です。"},
+  {u:"前置詞", d:1, q:"The town is famous (   ) its hot springs.", c:["for","as","of","with"], a:"for", e:"be famous for ～ で「～で有名だ」。as は「～として」で、温泉地として、のように役割を言うときに使います。"},
+  {u:"前置詞", d:1, q:"I'm proud (   ) my son.", c:["of","for","with","at"], a:"of", e:"be proud of ～ で「～を誇りに思う」です。"},
+  {u:"前置詞", d:1, q:"She was surprised (   ) the news.", c:["at","of","for","to"], a:"at", e:"be surprised at ～ で「～に驚く」。by も使えますが、選択肢の中では at です。"},
+  {u:"前置詞", d:1, q:"Let's talk (   ) the trip.", c:["about","at","to","with"], a:"about", e:"talk about ～ で「～について話す」。talk to / with の後ろは話す相手（人）です。"},
+  {u:"前置詞", d:1, q:"He started playing the piano (   ) the age of five.", c:["at","in","on","by"], a:"at", e:"at the age of ～ で「～歳のときに」。年齢の一点を表すので at です。"},
+  {u:"前置詞", d:1, q:"The bus stopped (   ) front of the school.", c:["in","at","on","by"], a:"in", e:"in front of ～ で「～の前に」。3語で1つの前置詞のように働きます。"},
+  {u:"前置詞", d:1, q:"We stayed home (   ) of the rain.", c:["because","instead","despite","although"], a:"because", e:"because of ～ で「～のために（理由）」。because 単独は接続詞で S＋V が続きます。despite に of は付けません。"},
+  {u:"前置詞", d:1, q:"I drank tea (   ) of coffee.", c:["instead","because","out","in front"], a:"instead", e:"instead of ～ で「～の代わりに」。コーヒーの代わりに紅茶を飲んだ、という意味です。"},
+  {u:"前置詞", d:1, q:"(   ) to the weather report, it will rain tomorrow.", c:["According","Thanks","Because","Instead"], a:"According", e:"according to ～ で「～によれば」。thanks to は「～のおかげで」で、意味が合いません。"},
+  {u:"前置詞", d:1, q:"(   ) to your help, I finished the work.", c:["Thanks","According","Because","Instead"], a:"Thanks", e:"thanks to ～ で「～のおかげで」。because は because of、instead は instead of の形です。"},
+  {u:"前置詞", d:1, q:"Turn left (   ) the second corner.", c:["at","in","for","of"], a:"at", e:"曲がる地点（一点）は at。at the corner で「角で」です。"},
+  {u:"前置詞", d:1, q:"He lives (   ) Tokyo.", c:["in","at","on","to"], a:"in", e:"都市・国など広い場所の中は in。live in ～ で「～に住んでいる」です。"},
+  {u:"前置詞", d:1, q:"I'll meet you (   ) the station.", c:["at","on","to","for"], a:"at", e:"待ち合わせの地点（一点）は at。meet は他動詞なので to は使いません。"},
+  {u:"前置詞", d:1, q:"My office is (   ) the third floor.", c:["on","in","at","to"], a:"on", e:"建物の「～階に」は on。床（面）の上にあるイメージです。"},
+  {u:"前置詞", d:1, q:"I got (   ) the bus at the next stop.", c:["off","out","from","away"], a:"off", e:"バス・電車など大きな乗り物から降りるのは get off。タクシー・車から降りるのは get out of です。"},
+  {u:"前置詞", d:1, q:"She got (   ) the taxi.", c:["into","on","at","over"], a:"into", e:"タクシー・車など小さな乗り物に乗り込むのは get into（get in）。バス・電車は get on です。"},
+  {u:"前置詞", d:1, q:"Get (   ) the train quickly!", c:["on","at","to","over"], a:"on", e:"電車・バスなど大きな乗り物に乗るのは get on です。"},
+  {u:"前置詞", d:1, q:"The sun sets (   ) the west.", c:["in","to","from","at"], a:"in", e:"方角は in を使い、in the west で「西に」。to the west は「西の方へ」と方向を言うときです。"},
+  {u:"前置詞", d:1, q:"He is (   ) his twenties.", c:["in","at","on","for"], a:"in", e:"in one's twenties で「20代で」。年代という幅のある期間なので in です。"},
+  {u:"前置詞", d:1, q:"We arrived (   ) Japan last week.", c:["in","at","to","on"], a:"in", e:"arrive は広い場所（国・都市）には in、駅や空港など地点には at。arrive to とは言いません。"},
+  {u:"前置詞", d:1, q:"The meeting was put off (   ) next week.", c:["until","by","during","within"], a:"until", e:"put off until ～ で「～まで延期する」。延期された状態が来週まで続くので until です。"},
+  {u:"前置詞", d:1, q:"I have to return this book (   ) tomorrow.", c:["by","until","during","since"], a:"by", e:"「明日までに返す」は期限なので by。until は状態がずっと続くときに使います。"},
+  {u:"前置詞", d:1, q:"He worked (   ) midnight.", c:["until","by","during","since"], a:"until", e:"「真夜中までずっと働いた」は継続なので until です。"},
+  {u:"前置詞", d:1, q:"It rained (   ) three days.", c:["for","during","while","since"], a:"for", e:"three days は期間の長さなので for。during は during the night のように特定の期間に使います。"},
+  {u:"前置詞", d:1, q:"Don't use your phone (   ) class.", c:["during","while","since","among"], a:"during", e:"during＋名詞で「～の間に」。while は接続詞なので名詞 class だけを続けられません。"},
+  {u:"前置詞", d:1, q:"I'll call you (   ) a few days.", c:["in","for","since","at"], a:"in", e:"in＋期間で「（今から）～後に」。in a few days で「2、3日したら」です。"},
+  {u:"前置詞", d:1, q:"The train will arrive (   ) 5:30.", c:["at","in","on","for"], a:"at", e:"時刻は at を使います。"},
+  {u:"前置詞", d:1, q:"She was born (   ) the morning of July 7.", c:["on","in","at","by"], a:"on", e:"in the morning ですが、特定の日の朝（the morning of July 7）は on を使います。"},
+  {u:"前置詞", d:1, q:"This novel was written (   ) a famous writer.", c:["by","with","of","from"], a:"by", e:"受動態で「～によって」行為をした人を表すのは by です。"},
+  {u:"前置詞", d:1, q:"He cut the paper (   ) scissors.", c:["with","by","in","of"], a:"with", e:"道具は with。by は by bus のように手段（冠詞なし）に使います。"},
+  {u:"前置詞", d:1, q:"I sent the letter (   ) air mail.", c:["by","with","on","in"], a:"by", e:"by＋通信・交通の手段（冠詞なし）。by air mail で「航空便で」です。"},
+  {u:"前置詞", d:1, q:"She is talking (   ) the phone.", c:["on","at","in","with"], a:"on", e:"「電話で話す」は on the phone。by を使うなら by phone（冠詞なし）です。"},
+  {u:"前置詞", d:1, q:"He came here (   ) taxi.", c:["by","on","in","with"], a:"by", e:"by＋乗り物（冠詞なし）で手段を表します。in なら in a taxi と冠詞が要ります。"},
+  {u:"前置詞", d:1, q:"The temperature is ten degrees (   ) zero.", c:["below","down","lower","low"], a:"below", e:"below は「（基準）より下に」。below zero で「氷点下」です。"},
+  {u:"前置詞", d:1, q:"Our team lost the game (   ) two points.", c:["by","with","at","for"], a:"by", e:"差を表す by。lose by two points で「2点差で負ける」です。"},
+  {u:"前置詞", d:1, q:"Prices went up (   ) 10 percent.", c:["by","at","for","with"], a:"by", e:"増減の幅（差）は by で表します。「10パーセント上がった」です。"},
+  {u:"前置詞", d:1, q:"I took your umbrella (   ) mistake.", c:["by","in","with","for"], a:"by", e:"by mistake で「間違えて」。決まった言い方です。"},
+  {u:"前置詞", d:1, q:"He broke the window (   ) purpose.", c:["on","by","for","in"], a:"on", e:"on purpose で「わざと」。反対は by mistake / by accident です。"},
+  {u:"前置詞", d:1, q:"I received a letter (   ) my friend.", c:["from","of","by","at"], a:"from", e:"出どころ・送り主を表すのは from です。"},
+  {u:"前置詞", d:1, q:"I'm (   ) a hurry.", c:["in","on","at","for"], a:"in", e:"in a hurry で「急いでいる」。決まった言い方です。"},
+  {u:"前置詞", d:1, q:"There are 30 students (   ) this class.", c:["in","at","on","of"], a:"in", e:"集団・組織の中にいるときは in を使います。"},
+  {u:"前置詞", d:1, q:"I bought this book (   ) 500 yen.", c:["for","by","with","on"], a:"for", e:"交換・代金の for。buy ～ for 500 yen で「500円で買う」です。"},
+  {u:"前置詞", d:1, q:"He wrote to me (   ) the first time in years.", c:["for","at","in","on"], a:"for", e:"for the first time で「初めて」。at first（はじめは）と区別します。"},
+  {u:"前置詞", d:1, q:"(   ) first, I didn't like natto.", c:["At","In","For","On"], a:"At", e:"at first で「はじめは（後で変わった）」。for the first time（初めて）とは意味が違います。"},
+  {u:"前置詞", d:1, q:"He was absent (   ) school yesterday.", c:["from","of","in","at"], a:"from", e:"be absent from ～ で「～を欠席する」です。"},
+  {u:"前置詞", d:1, q:"This road leads (   ) the station.", c:["to","at","in","on"], a:"to", e:"lead to ～ で「（道が）～に通じる」。到達点を表す to です。"},
+  {u:"前置詞", d:1, q:"He left Tokyo (   ) Osaka yesterday.", c:["for","at","in","on"], a:"for", e:"leave A for B で「B に向けて A を出発する」。行き先を表す for です。"},
+  {u:"前置詞", d:1, q:"He is tall (   ) his age.", c:["for","to","of","at"], a:"for", e:"for は「～のわりには」。for his age で「年のわりに」です。"},
+  {u:"前置詞", d:1, q:"We have to finish this project (   ) the end of this month.", c:["by","until","during","since"], a:"by", e:"by the end of ～ で「～の終わりまでに」。期限を表す by です。"},
+  {u:"前置詞", d:1, q:"I'll stay (   ) my uncle's this weekend.", c:["at","in","on","to"], a:"at", e:"stay at ～'s で「～の家に泊まる」。家という地点に at を使います。"},
+  {u:"前置詞", d:1, q:"A boy (   ) a big bag came into the room.", c:["with","in","of","by"], a:"with", e:"with は「～を持った・～のある」。大きなかばんを持った少年、という意味です。"},
+  {u:"前置詞", d:1, q:"The man (   ) the black suit is our principal.", c:["in","on","at","by"], a:"in", e:"服を「着ている」は in。the man in the black suit で「黒いスーツを着た男性」です。"},
+  {u:"前置詞", d:1, q:"Everyone (   ) Ken came to the party.", c:["except","beside","among","between"], a:"except", e:"except は「～を除いて」。ケン以外の全員が来た、という意味です。beside は「～のそばに」です。"},
+  {u:"前置詞", d:2, q:"(   ) your help, I couldn't have finished the work.", c:["But for","Except for","In spite of","Instead of"], a:"But for", e:"but for ～ で「～がなければ（なかったら）」。仮定法の if it had not been for と同じ意味です。"},
+  {u:"前置詞", d:2, q:"(   ) all his efforts, he failed the exam.", c:["Despite","Although","Though","Even"], a:"Despite", e:"despite は前置詞で「～にもかかわらず」。although・though は接続詞なので名詞だけを続けられません。"},
+  {u:"前置詞", d:2, q:"I'm speaking (   ) behalf of my class.", c:["on","at","for","by"], a:"on", e:"on behalf of ～ で「～を代表して・～の代わりに」。決まった言い方です。"},
+  {u:"前置詞", d:2, q:"Anyone can join the club (   ) of age.", c:["regardless","instead","because","ahead"], a:"regardless", e:"regardless of ～ で「～に関係なく」。年齢に関係なく誰でも入れる、という意味です。"},
+  {u:"前置詞", d:2, q:"He expressed his feelings (   ) means of music.", c:["by","with","in","for"], a:"by", e:"by means of ～ で「～によって・～を手段として」。決まった言い方です。"},
+  {u:"前置詞", d:2, q:"The new road is (   ) construction.", c:["under","in","on","at"], a:"under", e:"under＋名詞で「～の最中で」。under construction で「工事中」です（under discussion＝議論中）。"},
+  {u:"前置詞", d:2, q:"(   ) from a few mistakes, your essay is excellent.", c:["Apart","Except","Instead","Because"], a:"Apart", e:"apart from ～ で「～を除けば（～は別として）」。except は from を付けず、instead は of、because は of と組みます。"},
+  {u:"前置詞", d:2, q:"This vending machine is out (   ) order.", c:["of","from","in","off"], a:"of", e:"out of order で「故障して」。反対の「調子がよい」は in good order です。"},
+  {u:"前置詞", d:2, q:"(   ) terms of price, this one is better.", c:["In","On","By","At"], a:"In", e:"in terms of ～ で「～の点から見ると」。値段の点では、という意味です。"},
+  {u:"前置詞", d:2, q:"She succeeded (   ) the cost of her health.", c:["at","by","for","in"], a:"at", e:"at the cost of ～ で「～を犠牲にして」。健康を犠牲にして成功した、という意味です。"},
+  {u:"代名詞", d:1, q:"My bike was stolen, so I bought a new (   ).", c:["one","it","that","them"], a:"one", e:"同じ種類の別の物（不特定の自転車）は one。it は盗まれたその自転車そのものを指してしまいます。"},
+  {u:"代名詞", d:1, q:"I lost my umbrella yesterday, but I found (   ) this morning.", c:["it","one","them","its"], a:"it", e:"なくした「その傘」そのものを見つけたので、特定の物を指す it。one は同じ種類の別の物です。"},
+  {u:"代名詞", d:1, q:"These shoes are too small. Do you have bigger (   )?", c:["ones","one","it","them"], a:"ones", e:"複数の名詞（shoes）を受けて「同じ種類の別の物」を言うときは ones です。"},
+  {u:"代名詞", d:1, q:"I don't like this cup. Please show me (   ).", c:["another","other","the others","others"], a:"another", e:"another は「（不特定の）別の1つ」。other は単独では使わず、the others は「残り全部」です。"},
+  {u:"代名詞", d:1, q:"I have two brothers. One is a teacher, and (   ) is a doctor.", c:["the other","another","other","others"], a:"the other", e:"2つ（2人）のうち、1つを one と言ったら残りの1つは the other。残りが決まっているので the が付きます。"},
+  {u:"代名詞", d:1, q:"I have three pens. One is red, and (   ) are blue.", c:["the others","others","another","the other"], a:"the others", e:"3本のうち1本を除いた残り全部（2本）は the others。動詞が are なので複数です。"},
+  {u:"代名詞", d:1, q:"Some people like summer, and (   ) like winter.", c:["others","another","other","the other"], a:"others", e:"Some ～, others … で「～する人もいれば…する人もいる」。another・the other は単数なので like と合いません。"},
+  {u:"代名詞", d:1, q:"Would you like (   ) cup of tea?", c:["another","other","the other","others"], a:"another", e:"another＋単数名詞で「もう1つの」。「お茶をもう1杯いかが」の意味です。"},
+  {u:"代名詞", d:1, q:"(   ) student has a computer.", c:["Each","All","Both","Many"], a:"Each", e:"each＋単数名詞＋単数動詞で「それぞれの」。All・Both・Many は複数名詞と組みます。"},
+  {u:"代名詞", d:1, q:"(   ) of the students has a smartphone.", c:["Each","Every","All","Both"], a:"Each", e:"each of ～ は単数扱いで has と合います。every は形容詞なので every of とは言えず、All・Both of は複数扱いです。"},
+  {u:"代名詞", d:1, q:"I go jogging (   ) morning.", c:["every","both","whole","either"], a:"every", e:"every＋単数名詞で「毎～」。every morning で「毎朝」です。"},
+  {u:"代名詞", d:1, q:"(   ) of my parents are teachers.", c:["Both","Either","Each","Neither"], a:"Both", e:"both of ～ は「両方とも」で複数扱い（are）。Either・Each・Neither of は単数扱いです。"},
+  {u:"代名詞", d:1, q:"I asked two friends, but (   ) of them knew the answer, so I asked the teacher.", c:["neither","either","both","all"], a:"neither", e:"neither は「2つ（2人）のどちらも～ない」。どちらも知らなかったので先生に聞いた、という流れです。"},
+  {u:"代名詞", d:1, q:"There are two boys over there. I don't know (   ) of them.", c:["either","neither","every","whether"], a:"either", e:"not ～ either で「どちらも～ない」（全部否定）。否定文の not と neither を重ねることはしません。"},
+  {u:"代名詞", d:1, q:"She made this dress (   ).", c:["herself","her","hers","she"], a:"herself", e:"「自分で」と強めるのは再帰代名詞 herself。ここでは「彼女自身で」作ったことを表します。"},
+  {u:"代名詞", d:1, q:"Please help (   ) to the cake.", c:["yourself","you","your","yours"], a:"yourself", e:"help yourself to ～ で「～を自由に取って食べる」。主語と目的語が同じ人なので再帰代名詞です。"},
+  {u:"代名詞", d:1, q:"We enjoyed (   ) at the party.", c:["ourselves","us","our","ours"], a:"ourselves", e:"enjoy oneself で「楽しく過ごす」。主語 we と同じ人なので ourselves です。"},
+  {u:"代名詞", d:1, q:"This bag is not (   ). It's my sister's.", c:["mine","my","me","myself"], a:"mine", e:"mine は「私のもの」（所有代名詞）。my は後ろに名詞が要ります。"},
+  {u:"代名詞", d:1, q:"Is this notebook (   )?", c:["yours","your","you","yourself"], a:"yours", e:"yours は「あなたのもの」。後ろに名詞がないので所有代名詞を使います。"},
+  {u:"代名詞", d:1, q:"The climate of Japan is milder than (   ) of Canada.", c:["that","it","those","this"], a:"that", e:"同じ名詞（the climate）のくり返しを避けて that of ～ とします。単数なので that、複数なら those です。"},
+  {u:"代名詞", d:1, q:"The ears of a rabbit are longer than (   ) of a cat.", c:["those","that","these","them"], a:"those", e:"複数の名詞 the ears をくり返す代わりに those of ～ を使います。"},
+  {u:"代名詞", d:1, q:"(   ) who work hard will succeed.", c:["Those","They","These","That"], a:"Those", e:"those who ～ で「～する人々」。They who とは言いません。"},
+  {u:"代名詞", d:1, q:"I don't have (   ) to do today.", c:["anything","something","nothing","everything"], a:"anything", e:"否定文では anything を使い、not ～ anything で「何も～ない」。nothing だと否定が二重になります。"},
+  {u:"代名詞", d:1, q:"There is (   ) in the box. It's empty.", c:["nothing","something","anything","everything"], a:"nothing", e:"箱が空なので nothing（何もない）。肯定文の There is の後ろに anything は使いません。"},
+  {u:"代名詞", d:1, q:"(   ) of the students was absent today. Everyone came.", c:["None","All","Each","Any"], a:"None", e:"全員来たので「誰も欠席しなかった」＝none。All・Each では全員欠席になり、Any は肯定文の主語に合いません。"},
+  {u:"代名詞", d:1, q:"All of the cake (   ) eaten.", c:["was","were","are","have"], a:"was", e:"all of ～ は後ろの名詞に数を合わせます。cake は数えない名詞として使っているので単数 was です。"},
+  {u:"代名詞", d:1, q:"Each of them (   ) a different opinion.", c:["has","have","are","having"], a:"has", e:"each of ～ は単数扱いなので has です。"},
+  {u:"代名詞", d:1, q:"Every student (   ) to wear a uniform.", c:["has","have","having","to have"], a:"has", e:"every＋単数名詞は単数扱い。has to ～ で「～しなければならない」です。"},
+  {u:"代名詞", d:1, q:"I have two cats. (   ) of them are white.", c:["Both","Either","Each","Neither"], a:"Both", e:"動詞が are なので複数扱いの both。either・each・neither of は単数扱いです。"},
+  {u:"代名詞", d:1, q:"She and I helped (   ) other.", c:["each","one","the","another"], a:"each", e:"each other で「お互い」。one another も同じ意味ですが、ここは other の前なので each です。"},
+  {u:"代名詞", d:1, q:"They looked at (   ) another and smiled.", c:["one","each","the","other"], a:"one", e:"one another で「お互い」。each なら each other です。"},
+  {u:"代名詞", d:1, q:"The company changed (   ) name last year.", c:["its","it's","it","it is"], a:"its", e:"its は it の所有格「その」。it's は it is の短縮形です。"},
+  {u:"代名詞", d:1, q:"This is my brother's room, and that is (   ).", c:["mine","my","me","myself"], a:"mine", e:"that is mine で「あれは私のもの（部屋）です」。my の後ろには名詞が要ります。"},
+  {u:"代名詞", d:1, q:"(   ) is raining hard outside.", c:["It","That","There","This"], a:"It", e:"天気・寒暖・時間などを言うときの主語は it。日本語に訳さない it です。"},
+  {u:"代名詞", d:1, q:"How far is (   ) from here to the station?", c:["it","that","there","this"], a:"it", e:"距離を言うときも主語は it。How far is it from A to B? で「A から B までどのくらいの距離か」です。"},
+  {u:"代名詞", d:1, q:"(   ) is important to keep promises.", c:["It","That","This","There"], a:"It", e:"形式主語の it。本当の主語 to keep promises を後ろに回しています。"},
+  {u:"代名詞", d:1, q:"I found (   ) difficult to answer the question.", c:["it","that","this","them"], a:"it", e:"形式目的語の it。find it ～ to … で「…するのは～だと分かる」です。"},
+  {u:"代名詞", d:1, q:"I said hello to Mr. Kato and (   ) wife.", c:["his","him","he","himself"], a:"his", e:"名詞 wife の前なので所有格 his（彼の）です。"},
+  {u:"代名詞", d:1, q:"My shoes are dirty. I have to wash (   ).", c:["them","it","ones","they"], a:"them", e:"自分の汚れたその靴（複数）を指すので them。ones は「同じ種類の別の物」です。"},
+  {u:"代名詞", d:1, q:"My pen is broken. Can you lend me (   )?", c:["one","it","ones","that"], a:"one", e:"壊れたペンではなく「（どれでもよい）ペン1本」なので one。it だと壊れたそのペンになります。"},
+  {u:"代名詞", d:1, q:"This T-shirt is too big. Do you have a smaller (   )?", c:["one","it","ones","other"], a:"one", e:"a smaller ～ の後ろなので単数の one。不特定の同じ種類の物を表します。"},
+  {u:"代名詞", d:1, q:"One of my friends (   ) in Canada.", c:["lives","live","living","are living"], a:"lives", e:"one of ～ の主語は one なので単数扱い。lives です。"},
+  {u:"代名詞", d:1, q:"(   ) of us want to go to the sea.", c:["Some","Every","Each","Either"], a:"Some", e:"some of ～ は後ろが複数（us）なら複数扱いで want と合います。Each・Either of は単数扱い、every は of を続けられません。"},
+  {u:"代名詞", d:1, q:"Help (   ) to the snacks, everyone.", c:["yourselves","yourself","you","your"], a:"yourselves", e:"呼びかけが everyone（複数の人）なので、help oneself の oneself は yourselves になります。"},
+  {u:"代名詞", d:1, q:"He lives in a big house by (   ).", c:["himself","him","his","he"], a:"himself", e:"by oneself で「ひとりで」。主語 he に合わせて himself です。"},
+  {u:"代名詞", d:1, q:"Take care of (   ).", c:["yourself","you","your","yours"], a:"yourself", e:"命令文の主語は you なので、「自分の体に気をつけて」は take care of yourself です。"},
+  {u:"代名詞", d:1, q:"Did you hurt (   )?", c:["yourself","you","your","yours"], a:"yourself", e:"主語と目的語が同じ人のときは再帰代名詞。hurt oneself で「けがをする」です。"},
+  {u:"代名詞", d:1, q:"I'll introduce (   ) to the class.", c:["myself","me","I","mine"], a:"myself", e:"主語 I と目的語が同じ人なので myself。introduce oneself で「自己紹介する」です。"},
+  {u:"代名詞", d:1, q:"The girl looked at (   ) in the mirror.", c:["herself","she","hers","her's"], a:"herself", e:"鏡の中の「自分自身」なので再帰代名詞 herself。her's という形はありません。"},
+  {u:"代名詞", d:1, q:"I don't have (   ) money with me.", c:["any","some","no","none"], a:"any", e:"否定文では any。not ～ any で「少しも～ない」です。no を使うと否定が二重になります。"},
+  {u:"代名詞", d:1, q:"There isn't (   ) milk in the fridge.", c:["any","some","no","none"], a:"any", e:"否定文 There isn't の後ろは any。There is no milk なら同じ意味ですが、isn't と no は重ねません。"},
+  {u:"代名詞", d:1, q:"(   ) of the boys is my brother.", c:["One","Some","Both","All"], a:"One", e:"動詞が is（単数）で「その少年たちのうちの1人」なので one。Some・Both・All of the boys は複数扱いです。"},
+  {u:"代名詞", d:1, q:"Everyone (   ) here.", c:["is","are","am","be"], a:"is", e:"everyone は意味は「みんな」でも単数扱い。is です。"},
+  {u:"代名詞", d:1, q:"Nobody (   ) the answer.", c:["knows","know","knowing","are knowing"], a:"knows", e:"nobody は単数扱いなので三人称単数の knows です。"},
+  {u:"代名詞", d:1, q:"(   ) of the two shirts do you like better?", c:["Which","What","Who","Whose"], a:"Which", e:"限られたものの中から「どちら」と選ぶときは which。of the two と組んでいます。"},
+  {u:"代名詞", d:1, q:"I have a lot of books. You can take (   ) you like.", c:["any","either","each","every"], a:"any", e:"肯定文の any は「どれでも」。either は2つのうち、each・every はこの形では使えません。"},
+  {u:"代名詞", d:1, q:"(   ) of the three answers is right.", c:["None","Neither","Either","Both"], a:"None", e:"3つ以上について「どれも～ない」は none。neither・either は2つのものに使います。"},
+  {u:"代名詞", d:1, q:"There are two windows in this room. One is open, but (   ) is closed.", c:["the other","another","other","the others"], a:"the other", e:"2つのうち残りの1つは the other。another は「ほかにもある中の別の1つ」です。"},
+  {u:"代名詞", d:1, q:"Please give me (   ) apple.", c:["another","other","others","the others"], a:"another", e:"another＋単数名詞で「もう1つの」。other は単数名詞の前に単独では置けません。"},
+  {u:"代名詞", d:1, q:"The two sisters look like (   ) other.", c:["each","one","another","the"], a:"each", e:"each other で「お互い」。2人の姉妹が互いに似ている、という意味です。"},
+  {u:"代名詞", d:1, q:"Both of the sisters (   ) long hair.", c:["have","has","having","is having"], a:"have", e:"both of ～ は複数扱いなので have です。"},
+  {u:"代名詞", d:1, q:"Either of you (   ) come with me.", c:["can","are","have","to"], a:"can", e:"either of ～ で「（2人のうち）どちらか」。助動詞 can＋原形 come が入ります。are・have では come と続きません。"},
+  {u:"代名詞", d:1, q:"Neither of them (   ) to the party yesterday.", c:["came","didn't come","come","comes"], a:"came", e:"neither 自体が否定なので動詞は肯定形 came。didn't come にすると否定が二重になります。"},
+  {u:"代名詞", d:1, q:"He is a friend of (   ).", c:["mine","me","my","I"], a:"mine", e:"a friend of mine で「私の友達の1人」。of の後ろは所有代名詞 mine です。"},
+  {u:"代名詞", d:1, q:"Is this your bike or (   )?", c:["hers","her","she","herself"], a:"hers", e:"「彼女のもの」は hers。your bike と並べているので、後ろに名詞のない所有代名詞を使います。"},
+  {u:"代名詞", d:1, q:"(   ) is my favorite song.", c:["This","These","Those","They"], a:"This", e:"動詞が is で song が単数なので this。these・those・they は複数です。"},
+  {u:"代名詞", d:1, q:"(   ) books on the desk are mine.", c:["Those","That","This","It"], a:"Those", e:"books は複数なので those（あれらの）。that・this は単数名詞の前に使います。"},
+  {u:"代名詞", d:1, q:"How about (   ) red shoes?", c:["those","that","this","it"], a:"those", e:"shoes は複数なので those。that・this は単数名詞の前に使います。"},
+  {u:"代名詞", d:1, q:"We should help (   ) in need.", c:["those","they","that","these"], a:"those", e:"those＋修飾語句で「～の人々」。those in need で「困っている人々」です。"},
+  {u:"代名詞", d:1, q:"The houses in this town are bigger than (   ) in my town.", c:["those","that","them","these"], a:"those", e:"複数の名詞 the houses のくり返しを避けて those を使います。単数なら that です。"},
+  {u:"代名詞", d:1, q:"My father made (   ) a desk.", c:["me","my","mine","I"], a:"me", e:"「make＋人＋物」で「人に物を作ってあげる」。人の位置は目的格 me です。"},
+  {u:"代名詞", d:1, q:"Could you help (   ) with this bag?", c:["me","my","mine","I"], a:"me", e:"help の目的語なので目的格 me です。help＋人＋with＋物 で「人の物の手伝いをする」。"},
+  {u:"代名詞", d:1, q:"The children did their homework by (   ).", c:["themselves","theirselves","them","their"], a:"themselves", e:"by oneself で「自分たちだけで」。they の再帰代名詞は themselves で、theirselves という形はありません。"},
+  {u:"代名詞", d:1, q:"I have three sons. (   ) of them likes soccer.", c:["Each","All","Both","Every"], a:"Each", e:"動詞が likes（単数）なので each of ～。All・Both of は複数扱い、every は of を続けられません。"},
+  {u:"代名詞", d:1, q:"Some of the water (   ) spilled.", c:["was","were","are","have"], a:"was", e:"some of ～ は後ろの名詞に数を合わせます。water は数えない名詞なので単数 was です。"},
+  {u:"代名詞", d:1, q:"Some of the students (   ) absent.", c:["were","was","is","has"], a:"were", e:"some of ～ の後ろが複数名詞 students なので複数扱い。were です。"},
+  {u:"代名詞", d:1, q:"There is (   ) in the room. It's quiet.", c:["nobody","somebody","anybody","everybody"], a:"nobody", e:"静かなので「誰もいない」＝nobody。肯定文の There is の後ろに anybody は使いません。"},
+  {u:"代名詞", d:1, q:"(   ) knows his secret now. He told it to all of us.", c:["Everybody","Nobody","Anybody","Somebody"], a:"Everybody", e:"全員に話したので「みんな知っている」＝everybody。nobody では意味が反対になります。"},
+  {u:"代名詞", d:1, q:"We built this doghouse (   ).", c:["ourselves","us","our","ours"], a:"ourselves", e:"「自分たちで」と強めるのは再帰代名詞 ourselves。主語 we に合わせます。"},
+  {u:"代名詞", d:1, q:"My sister and (   ) went shopping.", c:["I","me","my","mine"], a:"I", e:"主語の位置なので主格 I。My sister and I で「姉と私は」です。"},
+  {u:"代名詞", d:1, q:"The book on the table is (   ).", c:["his","him","he","himself"], a:"his", e:"「彼のもの」は his。his は所有格と所有代名詞が同じ形です。"},
+  {u:"代名詞", d:1, q:"Our school is older than (   ).", c:["theirs","their","them","they"], a:"theirs", e:"「彼らの学校」の代わりに所有代名詞 theirs。their の後ろには名詞が要ります。"},
+  {u:"代名詞", d:1, q:"These are my shoes, and (   ) are yours.", c:["those","that","this","it"], a:"those", e:"are に合う複数の指示代名詞 those（あれら）。that・this・it は単数です。"},
+  {u:"代名詞", d:1, q:"I have no money with me. Do you have (   )?", c:["any","none","no","every"], a:"any", e:"疑問文で「いくらか」は any（ここでは any money の意味）。no・every は後ろに名詞が要ります。"},
+  {u:"代名詞", d:1, q:"Do you have a pen? — Yes, I have (   ).", c:["one","it","ones","that"], a:"one", e:"相手の言った「（どれでもよい）ペン」と同じ種類の物を持っている、なので one。it は特定の物を指します。"},
+  {u:"代名詞", d:1, q:"There are two ways. You can choose (   ) one.", c:["either","both","neither","every"], a:"either", e:"either＋単数名詞で「（2つのうち）どちらの～でも」。both は複数名詞、neither は否定になります。"},
+  {u:"代名詞", d:1, q:"(   ) of you has passed the test. Congratulations to all!", c:["Each","All","Every","Both"], a:"Each", e:"has（単数）に合うのは each of ～。All・Both of は複数扱い、every は of を続けられません。"},
+  {u:"代名詞", d:1, q:"I don't like this song, and she doesn't like (   ) either.", c:["it","one","them","its"], a:"it", e:"同じ「この歌」そのものを指すので it。one は同じ種類の別の物です。"},
+  {u:"代名詞", d:1, q:"Mr. and Mrs. Tanaka love (   ) dog.", c:["their","them","they","theirs"], a:"their", e:"名詞 dog の前なので所有格 their（彼らの）です。"},
+  {u:"代名詞", d:1, q:"Something (   ) wrong with my computer.", c:["is","are","be","am"], a:"is", e:"something は単数扱いなので is。Something is wrong with ～ で「～の調子がおかしい」です。"},
+  {u:"代名詞", d:2, q:"To know is one thing, and to teach is (   ).", c:["another","the other","other","others"], a:"another", e:"A is one thing, and B is another. で「A と B は別のことだ」。決まった言い方です。"},
+  {u:"代名詞", d:2, q:"(   ) present at the meeting agreed with the plan.", c:["Those","They","Them","That"], a:"Those", e:"those present で「出席者たち」。those の後ろに形容詞を置いて「～な人々」を表します。"},
+  {u:"代名詞", d:2, q:"I have a dog and a cat. The former is white, and (   ) is black.", c:["the latter","the later","latter","later"], a:"the latter", e:"the former は「前者」、the latter は「後者」。later は「後で」なので別の語です。"},
+  {u:"代名詞", d:2, q:"He has a room of his (   ).", c:["own","self","one","mine"], a:"own", e:"of one's own で「自分自身の」。a room of his own で「自分専用の部屋」です。"},
+  {u:"代名詞", d:2, q:"She was beside (   ) with joy.", c:["herself","her","hers","she"], a:"herself", e:"beside oneself で「（喜び・怒りで）我を忘れて」。主語に合わせて herself です。"},
+  {u:"代名詞", d:2, q:"The idea is not bad in (   ).", c:["itself","it","its","themselves"], a:"itself", e:"in itself で「それ自体は」。考えそのものは悪くない、という意味です。"},
+  {u:"代名詞", d:2, q:"I make (   ) a rule to get up at six.", c:["it","that","this","one"], a:"it", e:"make it a rule to ～ で「～することにしている」。it は形式目的語で、to get up 以下を指します。"},
+  {u:"代名詞", d:2, q:"The man who visited you was (   ) other than the president.", c:["none","no","nothing","nobody"], a:"none", e:"none other than ～ で「ほかならぬ～」。驚きを込めて人を示す言い方です。"},
+  {u:"代名詞", d:2, q:"He visits his grandmother every (   ) day.", c:["other","another","the other","others"], a:"other", e:"every other day で「1日おきに」。every＋other＋単数名詞の決まった形です。"},
+  {u:"代名詞", d:2, q:"Hurry up, or we won't make (   ) in time.", c:["it","that","one","them"], a:"it", e:"make it で「間に合う・うまくいく」。it は漠然と状況を指します。"},
+  {u:"特殊構文", d:1, q:"A: I like cats. B: So (   ) I.", c:["do","am","have","did"], a:"do", e:"「So＋（助）動詞＋主語」で「～もそうだ」。前の文が一般動詞の現在形 like なので do を使います。"},
+  {u:"特殊構文", d:1, q:"A: I'm hungry. B: So (   ) I.", c:["am","do","have","was"], a:"am", e:"前の文が be 動詞（am）なので So am I。前の文の動詞の種類と時制に合わせます。"},
+  {u:"特殊構文", d:1, q:"A: I can't drive. B: Neither (   ) my father.", c:["can","does","is","can't"], a:"can", e:"「Neither＋（助）動詞＋主語」で「～もそうではない」。前の文の can に合わせ、neither が否定なので can't にはしません。"},
+  {u:"特殊構文", d:1, q:"A: Ken didn't go to the party. B: Neither (   ) I.", c:["did","do","was","didn't"], a:"did", e:"前の文が一般動詞の過去の否定文なので Neither did I。neither に否定が含まれるので didn't にはしません。"},
+  {u:"特殊構文", d:1, q:"My sister has been to Hawaii, and so (   ) my brother.", c:["has","is","does","did"], a:"has", e:"前の文が現在完了（has been）なので so has my brother。倒置で主語が後ろに来ています。"},
+  {u:"特殊構文", d:1, q:"Tom was tired, and so (   ) we.", c:["were","was","did","are"], a:"were", e:"前の文が be 動詞の過去形なので were。主語 we に合わせて was ではなく were です。"},
+  {u:"特殊構文", d:1, q:"A: I haven't seen the movie yet. B: Neither (   ) I.", c:["have","do","am","haven't"], a:"have", e:"前の文が現在完了の否定なので Neither have I。neither が否定なので haven't にはしません。"},
+  {u:"特殊構文", d:1, q:"Look! Here (   ) the bus.", c:["comes","come","coming","to come"], a:"comes", e:"Here＋動詞＋名詞の主語 で倒置が起きます。主語 the bus は単数なので comes です。"},
+  {u:"特殊構文", d:1, q:"Never (   ) such a delicious cake.", c:["have I eaten","I have eaten","I ate","did I ate"], a:"have I eaten", e:"否定の語 never が文頭に出ると、疑問文と同じ語順（have I eaten）に倒置します。did I ate は did の後ろが原形でないので誤りです。"},
+  {u:"特殊構文", d:1, q:"Little (   ) that he was a famous actor.", c:["did I know","I knew","I did know","knew I"], a:"did I know", e:"否定の意味の little（少しも～ない）が文頭に出ると倒置します。「彼が有名な俳優だとは夢にも思わなかった」。"},
+  {u:"特殊構文", d:1, q:"Not only (   ) late, but he also forgot his homework.", c:["was he","he was","did he","he did"], a:"was he", e:"Not only が文頭に出ると倒置します。late は形容詞なので be 動詞を使い was he です。"},
+  {u:"特殊構文", d:1, q:"Hardly ever (   ) to bed before midnight.", c:["does she go","she goes","she does go","goes she"], a:"does she go", e:"hardly ever（めったに～ない）が文頭に出ると倒置し、一般動詞は does＋主語＋原形 になります。"},
+  {u:"特殊構文", d:1, q:"Only then (   ) the truth.", c:["did I realize","I realized","realized I","I did realize"], a:"did I realize", e:"Only＋副詞（句）が文頭に出ると倒置します。「そのとき初めて真実に気づいた」。"},
+  {u:"特殊構文", d:1, q:"Never (   ) him again.", c:["will I see","I will see","I see","see I"], a:"will I see", e:"never が文頭に出ているので、助動詞＋主語＋動詞（will I see）の語順に倒置します。"},
+  {u:"特殊構文", d:1, q:"Seldom (   ) late for school.", c:["is she","she is","does she","she does"], a:"is she", e:"seldom（めったに～ない）が文頭に出ると倒置。late は形容詞なので be 動詞 is を使います。"},
+  {u:"特殊構文", d:1, q:"Rarely (   ) TV these days.", c:["do I watch","I watch","I do watch","watch I"], a:"do I watch", e:"rarely（めったに～ない）が文頭に出ると倒置し、一般動詞は do＋主語＋原形 になります。"},
+  {u:"特殊構文", d:1, q:"Not a word (   ) during the meeting.", c:["did he say","he said","said he","he did say"], a:"did he say", e:"否定の語句（Not a word）を目的語ごと文頭に出すと倒置します。「会議中ひと言も言わなかった」。"},
+  {u:"特殊構文", d:1, q:"No sooner (   ) home than it started to rain.", c:["had I got","I had got","did I get","I got"], a:"had I got", e:"No sooner had S 過去分詞 ～ than … で「～するとすぐに…」。no sooner が文頭なので had I got と倒置します。"},
+  {u:"特殊構文", d:1, q:"Hardly (   ) the room when the bell rang.", c:["had he entered","he had entered","did he enter","he entered"], a:"had he entered", e:"Hardly had S 過去分詞 ～ when … で「～するとすぐに…」。hardly が文頭なので倒置します。"},
+  {u:"特殊構文", d:1, q:"Only after the game (   ) how tired I was.", c:["did I notice","I noticed","noticed I","I did notice"], a:"did I notice", e:"Only after ～ が文頭に出ると倒置します。「試合の後になって初めて疲れに気づいた」。"},
+  {u:"特殊構文", d:1, q:"Under the tree (   ) an old man.", c:["sat","sitting","to sit","seated"], a:"sat", e:"場所を表す語句が文頭に出ると「動詞＋主語」の倒置が起きます（An old man sat under the tree.）。"},
+  {u:"特殊構文", d:1, q:"On the hill (   ) a small church.", c:["stands","standing","to stand","stand"], a:"stands", e:"場所の語句が文頭に出て、動詞＋主語の順になっています。主語 a small church は単数なので stands です。"},
+  {u:"特殊構文", d:1, q:"So tired (   ) that I went to bed early.", c:["was I","I was","did I","I did"], a:"was I", e:"so＋形容詞を文頭に出すと倒置します（I was so tired that ～ の倒置）。"},
+  {u:"特殊構文", d:1, q:"It was Ken (   ) broke the window.", c:["that","what","which","where"], a:"that", e:"強調構文 It is（was）～ that … で「…したのは～だ」。人を強調するときは who も使えます。"},
+  {u:"特殊構文", d:1, q:"It was in this park (   ) I first met her.", c:["that","which","what","when"], a:"that", e:"場所の語句 in this park を強調する強調構文。It was ～ that … の形で、that を使います。"},
+  {u:"特殊構文", d:1, q:"It was yesterday (   ) I lost my wallet.", c:["that","what","which","where"], a:"that", e:"時を表す yesterday を強調する強調構文です。It was ～ that … の that を使います。"},
+  {u:"特殊構文", d:1, q:"It is you (   ) are to blame.", c:["that","what","which","where"], a:"that", e:"強調構文で you を強調しています。that の後ろの動詞は強調された you に合わせて are です。"},
+  {u:"特殊構文", d:1, q:"It is not money (   ) makes people happy.", c:["that","what","where","whose"], a:"that", e:"強調構文 It is not ～ that … で「…するのは～ではない」。what は先行詞をふくむので入りません。"},
+  {u:"特殊構文", d:1, q:"What (   ) is a good night's sleep.", c:["I need","do I need","need I","am I need"], a:"I need", e:"What I need is ～ で「私に必要なのは～だ」。名詞節の中はふつうの語順（S＋V）です。"},
+  {u:"特殊構文", d:1, q:"I (   ) call you last night, but you didn't answer.", c:["did","do","does","was"], a:"did", e:"動詞の前に do / does / did を置くと「本当に～した」と強調できます。過去のことなので did＋原形 call です。"},
+  {u:"特殊構文", d:1, q:"She (   ) like you. She just doesn't show it.", c:["does","do","is","has"], a:"does", e:"強調の does＋動詞の原形 で「本当に～する」。主語が she で現在の話なので does です。"},
+  {u:"特殊構文", d:1, q:"(   ) be careful when you cross the street.", c:["Do","Does","Did","Be"], a:"Do", e:"命令文の前に Do を置くと「ぜひ～しなさい」と強調できます。Do be careful で「くれぐれも気をつけて」。"},
+  {u:"特殊構文", d:1, q:"This is the (   ) book I was looking for.", c:["very","much","so","too"], a:"very", e:"the very＋名詞で「まさにその～」。名詞を強調する very です。"},
+  {u:"特殊構文", d:1, q:"What (   ) earth are you doing?", c:["on","in","at","of"], a:"on", e:"疑問詞＋on earth で「いったい～」と疑問を強めます。"},
+  {u:"特殊構文", d:1, q:"I don't like him (   ) all.", c:["at","in","on","for"], a:"at", e:"not ～ at all で「まったく～ない」と否定を強めます。"},
+  {u:"特殊構文", d:1, q:"(   ) young, my father lived in Hokkaido.", c:["When","During","For","In"], a:"When", e:"When (he was) young の省略。主節と主語が同じとき、時の接続詞の後ろの「主語＋be動詞」は省略できます。during は前置詞で形容詞を続けられません。"},
+  {u:"特殊構文", d:1, q:"There are few, if (   ), mistakes in his essay.", c:["any","some","ever","none"], a:"any", e:"few, if any で「たとえあってもごくわずか」（if there are any の省略）。"},
+  {u:"特殊構文", d:1, q:"Come early if (   ).", c:["possible","possibly","possibility","able"], a:"possible", e:"if possible で「できれば」（if it is possible の省略）。possible は形容詞です。"},
+  {u:"特殊構文", d:1, q:"Though (   ), she kept working.", c:["tired","tiring","tire","to tire"], a:"tired", e:"Though (she was) tired の省略。「疲れていたが」なので過去分詞（形容詞）tired です。"},
+  {u:"特殊構文", d:1, q:"I'll help you if (   ).", c:["necessary","necessarily","necessity","need"], a:"necessary", e:"if necessary で「必要なら」（if it is necessary の省略）。形容詞 necessary が入ります。"},
+  {u:"特殊構文", d:1, q:"You can come with us if you want (   ).", c:["to","it","so","that"], a:"to", e:"want to (come with us) の省略（代不定詞）。くり返しを避けて to だけを残します。"},
+  {u:"特殊構文", d:1, q:"A: Is Ken coming to the party? B: I think (   ).", c:["so","it","that","such"], a:"so", e:"I think so. の so は前の内容（Ken is coming）の代わり。that 節をくり返さずに済みます。"},
+  {u:"特殊構文", d:1, q:"A: Will it rain tomorrow? B: I hope (   ).", c:["not","no","don't","never"], a:"not", e:"I hope not. で「そうならないといいね」（I hope it won't rain の省略）。"},
+  {u:"特殊構文", d:1, q:"A: Did we miss the last train? B: I'm afraid (   ).", c:["so","it","that","such"], a:"so", e:"I'm afraid so. で「残念ながらそのようです」。so が前の内容の代わりをしています。"},
+  {u:"特殊構文", d:1, q:"He is, (   ), the best player on our team.", c:["I think","I think that","think I","thinking"], a:"I think", e:"I think が文の途中に挿入されています。挿入では that は付けません。"},
+  {u:"特殊構文", d:1, q:"This plan, (   ) seems to me, will fail.", c:["it","what","that","which"], a:"it", e:"it seems to me（私には～に思える）が挿入されています。"},
+  {u:"特殊構文", d:1, q:"The meeting, (   ) to say, ended late.", c:["needless","needed","needs","need"], a:"needless", e:"needless to say で「言うまでもなく」。文の途中にも挿入できる決まった言い方です。"},
+  {u:"特殊構文", d:1, q:"The story was, (   ) a matter of fact, true.", c:["as","in","at","for"], a:"as", e:"as a matter of fact で「実は」。挿入句として文の途中に入っています。"},
+  {u:"特殊構文", d:1, q:"I heard the news (   ) he won the prize.", c:["that","which","what","of"], a:"that", e:"同格の that。the news の中身を that 節が説明しています。that の後ろが完全な文なので which・what は入りません。"},
+  {u:"特殊構文", d:1, q:"We were surprised at the fact (   ) she was only ten.", c:["that","which","what","of"], a:"that", e:"同格の that で「～という事実」。the fact の内容を that 節が表しています。"},
+  {u:"特殊構文", d:1, q:"The city (   ) Kyoto is famous for its temples.", c:["of","in","that","which"], a:"of", e:"同格の of。the city of Kyoto で「京都という都市」です。"},
+  {u:"特殊構文", d:1, q:"Mr. Smith, (   ) teacher, is from Canada.", c:["our","we","us","ours"], a:"our", e:"名詞を並べて言いかえる同格。Mr. Smith, our teacher で「私たちの先生のスミス先生」。teacher の前は所有格です。"},
+  {u:"特殊構文", d:1, q:"There is no hope (   ) he will recover.", c:["that","which","what","of"], a:"that", e:"同格の that で「～という望み」。of の後ろには S＋V を置けません。"},
+  {u:"特殊構文", d:1, q:"I had the idea (   ) going to Okinawa.", c:["of","that","to","for"], a:"of", e:"同格の of＋動名詞で「～するという考え」。that の後ろには S＋V が要ります。"},
+  {u:"特殊構文", d:1, q:"The rumor (   ) the singer is getting married is not true.", c:["that","which","what","of"], a:"that", e:"同格の that。the rumor の中身を that 節が説明しています。後ろが完全な文なので関係代名詞 which は入りません。"},
+  {u:"特殊構文", d:1, q:"The thought (   ) I might fail worried me.", c:["that","which","what","of"], a:"that", e:"同格の that で「～かもしれないという考え」。of の後ろに S＋V は置けません。"},
+  {u:"特殊構文", d:1, q:"Not until yesterday (   ) about the accident.", c:["did I hear","I heard","heard I","I did hear"], a:"did I hear", e:"Not until ～ が文頭に出ると倒置します。「昨日になって初めて事故のことを聞いた」。"},
+  {u:"特殊構文", d:1, q:"Only by working hard (   ) succeed.", c:["can you","you can","do you","you do"], a:"can you", e:"Only＋副詞句が文頭に出ると倒置し、助動詞が主語の前に来ます。"},
+  {u:"特殊構文", d:1, q:"So fast (   ) that I couldn't catch him.", c:["did he run","he ran","ran he","he did run"], a:"did he run", e:"so＋副詞を文頭に出すと倒置し、一般動詞は did＋主語＋原形 になります（He ran so fast that ～ の倒置）。"},
+  {u:"特殊構文", d:1, q:"Not once (   ) complain about the work.", c:["did she","she did","she","she has"], a:"did she", e:"Not once（一度も～ない）が文頭に出ると倒置。did she＋原形 complain です。"},
+  {u:"特殊構文", d:1, q:"At no time (   ) the room.", c:["did he leave","he left","left he","he did leave"], a:"did he leave", e:"At no time（一度も～ない）は否定の語句。文頭に出ると倒置します。"},
+  {u:"特殊構文", d:1, q:"In no way (   ) responsible for the accident.", c:["am I","I am","do I","I do"], a:"am I", e:"In no way（決して～ない）が文頭に出ると倒置。responsible は形容詞なので be 動詞 am を使います。"},
+  {u:"特殊構文", d:1, q:"He didn't call me, nor (   ) a letter.", c:["did he write","he wrote","wrote he","he did write"], a:"did he write", e:"nor（～もまた…ない）の後ろは倒置します。nor did he write で「手紙も書かなかった」。"},
+  {u:"特殊構文", d:1, q:"At the door (   ) a strange man.", c:["stood","standing","to stand","stand"], a:"stood", e:"場所の語句が文頭に出て「動詞＋主語」の倒置。主語 a strange man は単数なので stand は入りません。"},
+  {u:"特殊構文", d:1, q:"Down (   ) the rain.", c:["came","come","coming","to come"], a:"came", e:"方向の副詞 down が文頭に出て「動詞＋主語」の倒置が起きています（The rain came down.）。"},
+  {u:"特殊構文", d:1, q:"Away (   ) the bird.", c:["flew","flying","to fly","flown"], a:"flew", e:"方向の副詞 away が文頭に出て、動詞＋主語の順になっています（The bird flew away.）。"},
+  {u:"特殊構文", d:1, q:"It was my sister (   ) I met at the station.", c:["that","what","which","where"], a:"that", e:"目的語 my sister を強調する強調構文。人なので whom（who）も使えますが、選択肢では that です。"},
+  {u:"特殊構文", d:1, q:"It is the process, not the result, (   ) matters.", c:["that","what","where","whose"], a:"that", e:"強調構文 It is A, not B, that … で「…なのは B ではなく A だ」。"},
+  {u:"特殊構文", d:1, q:"Who was it (   ) called you last night?", c:["that","what","where","which"], a:"that", e:"疑問詞を強調する強調構文 Who was it that ～? で「～したのはいったい誰か」。"},
+  {u:"特殊構文", d:1, q:"It was (   ) that I lost my bag.", c:["on the train","the train","train","in train"], a:"on the train", e:"強調構文では、もとの文（I lost my bag on the train）の語句をそのまま It was と that の間に置きます。"},
+  {u:"特殊構文", d:1, q:"It was because he was sick (   ) he was absent.", c:["that","so","which","what"], a:"that", e:"理由の節 because he was sick を強調する強調構文。It was ～ that … の that です。"},
+  {u:"特殊構文", d:1, q:"She does (   ) the guitar well.", c:["play","plays","played","playing"], a:"play", e:"強調の does の後ろは動詞の原形。「本当に上手に弾く」の意味です。"},
+  {u:"特殊構文", d:1, q:"He did (   ) to the meeting, but he left early.", c:["come","came","comes","coming"], a:"come", e:"強調の did の後ろは動詞の原形。「確かに会議に来たが」の意味です。"},
+  {u:"特殊構文", d:1, q:"While (   ) in London, she studied art.", c:["staying","stayed","stay","to stay"], a:"staying", e:"While (she was) staying の省略。主語と be 動詞が省かれ、進行形の -ing が残っています。"},
+  {u:"特殊構文", d:1, q:"If (   ) by the teacher, answer the question in English.", c:["asked","asking","ask","to ask"], a:"asked", e:"If (you are) asked の省略。あなたは「質問される」側なので過去分詞 asked です。"},
+  {u:"特殊構文", d:1, q:"Unless (   ) otherwise, come at nine.", c:["told","telling","tell","to tell"], a:"told", e:"Unless (you are) told otherwise で「別に言われない限り」。「言われる」側なので過去分詞です。"},
+  {u:"特殊構文", d:1, q:"Take the medicine as (   ).", c:["directed","directing","direct","to direct"], a:"directed", e:"as (it is) directed で「指示どおりに」。薬は「指示される」側なので過去分詞です。"},
+  {u:"特殊構文", d:1, q:"He ran faster than (   ) expected.", c:["I","me","did I","had I"], a:"I", e:"than I expected で「私が思っていたより」。than の後ろは S＋V なので主格 I です。"},
+  {u:"特殊構文", d:1, q:"I'll go if you (   ).", c:["do","does","are","is"], a:"do", e:"if you do (go) の省略。くり返しを避けて代動詞 do を使います。"},
+  {u:"特殊構文", d:1, q:"She can swim faster than I (   ).", c:["can","do","am","does"], a:"can", e:"than I can (swim) の省略。前の動詞が助動詞 can なので、代わりも can です。"},
+  {u:"特殊構文", d:1, q:"We came to the conclusion (   ) he was right.", c:["that","which","what","where"], a:"that", e:"同格の that で「～という結論」。後ろが完全な文なので which・what は入りません。"},
+  {u:"特殊構文", d:1, q:"There is a possibility (   ) it will snow tonight.", c:["that","which","what","of"], a:"that", e:"同格の that で「～という可能性」。of の後ろには S＋V を置けません。"},
+  {u:"特殊構文", d:1, q:"I have a feeling (   ) something good will happen.", c:["that","which","what","of"], a:"that", e:"同格の that で「～という予感」。後ろが完全な文なので that です。"},
+  {u:"特殊構文", d:1, q:"The question (   ) we should go or not is still open.", c:["whether","that","which","if"], a:"whether", e:"「～かどうかという問題」は同格の whether。if は名詞の後ろで同格には使えません。"},
+  {u:"特殊構文", d:1, q:"This is, (   ) know, the oldest temple in Japan.", c:["as you","as do you","so you","you that"], a:"as you", e:"as you know（ご存じのとおり）が挿入されています。"},
+  {u:"特殊構文", d:1, q:"His plan, (   ) words, was a failure.", c:["in other","in another","on other","at other"], a:"in other", e:"in other words で「言いかえれば」。挿入句として使われています。"},
+  {u:"特殊構文", d:1, q:"Tom is, (   ) speaking, a good student.", c:["generally","general","generality","generalize"], a:"generally", e:"generally speaking で「一般的に言えば」。慣用的な分詞構文が挿入されています。"},
+  {u:"特殊構文", d:1, q:"Rich people are not (   ) happy.", c:["always","never","ever","once"], a:"always", e:"not always で「いつも～とは限らない」（部分否定）。never を入れると否定が二重になります。"},
+  {u:"特殊構文", d:1, q:"Not (   ) the students agreed with the plan.", c:["all","every","each","both"], a:"all", e:"not all で「全員が～したわけではない」（部分否定）。every・each は the students の前に直接置けません。"},
+  {u:"特殊構文", d:1, q:"Not (   ) student passed the exam. Some failed.", c:["every","all","each","both"], a:"every", e:"not every＋単数名詞で「すべての～が…するわけではない」（部分否定）。all・both は複数名詞と組み、each は not と組んで部分否定を作りません。"},
+  {u:"特殊構文", d:2, q:"Such (   ) his anger that he couldn't speak.", c:["was","did","is","had"], a:"was", e:"Such was ～ that … で「～はとても大きかったので…」。His anger was such that ～ の倒置です。"},
+  {u:"特殊構文", d:2, q:"(   ) you have any questions, please call me.", c:["Should","Were","Had","Did"], a:"Should", e:"Should you have ～ は If you should have ～ の if を省いた倒置。「万一～なら」です。"},
+  {u:"特殊構文", d:2, q:"(   ) I in your place, I would accept the offer.", c:["Were","Was","Am","Had"], a:"Were", e:"Were I in your place は If I were in your place の倒置（if の省略）。"},
+  {u:"特殊構文", d:2, q:"Under no circumstances (   ) this door.", c:["should you open","you should open","you open","open you"], a:"should you open", e:"Under no circumstances（どんなことがあっても～ない）が文頭に出ると倒置します。"},
+  {u:"特殊構文", d:2, q:"So great (   ) the noise that nobody could sleep.", c:["was","is","did","had"], a:"was", e:"so＋形容詞を文頭に出し、be 動詞＋主語 の順に倒置した形（The noise was so great that ～）。"},
+  {u:"特殊構文", d:2, q:"Strange (   ) may seem, it is true.", c:["as it","though it","it as","as if"], a:"as it", e:"形容詞＋as＋S＋V で「～だけれども」（譲歩）。Strange as it may seem で「奇妙に思えるかもしれないが」。"},
+  {u:"特殊構文", d:2, q:"Try (   ) she might, she couldn't open the jar.", c:["as","though","if","so"], a:"as", e:"Try as S might で「どんなにがんばっても」。動詞＋as＋S＋might の譲歩の形です。"},
+  {u:"特殊構文", d:2, q:"Come (   ) may, I will not give up.", c:["what","that","which","how"], a:"what", e:"Come what may で「何が起ころうとも」。仮定法現在が残った決まった言い方です。"},
+  {u:"特殊構文", d:2, q:"Among the guests (   ) a famous singer.", c:["was","were","being","been"], a:"was", e:"場所の語句 Among the guests が文頭に出て倒置。主語は a famous singer（単数）なので was です。"},
+  {u:"特殊構文", d:2, q:"He is (   ) means a good swimmer.", c:["by no","in no","on no","at no"], a:"by no", e:"by no means で「決して～ない」。否定を強める決まった言い方です。"},
 ];
 
 /* 単元の並び順（練習タブ・学習記録の表示順。レベル分けもこの順に3つずつ）
    ※ 時制を先頭に移動したため、スプレッドシートのタブ順とは一致しません */
-var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分詞","比較","関係詞","仮定法","接続詞","名詞節","副詞節"];
+var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分詞","比較","関係詞","仮定法","接続詞","名詞節","副詞節","動詞の語法","前置詞","代名詞","特殊構文"];
 
 <\/script>
 <\!-- レーティングの共通部品（英検1問対策アプリの rating.js）。無くても単体版は今までどおり動く -->
@@ -4412,27 +4865,35 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
 
   /* テストの構成（UNIT_ORDER の並び順に合わせています）
        レベル1〜4 … 3項目 × 10問 = 30問
-       レベル5    … 全12項目から50問（各項目4〜5問）
+       レベル5    … 動詞の語法・前置詞・代名詞・特殊構文 4項目 × 10問 = 40問（2026-12-13 追加）
+       レベル6（総まとめ） … 全16項目から64問（各項目4問。2026-12-13 に12項目50問から広げた）
+     ※ 記録（history）はレベルを配列の番号 levelIdx で持つので、番号は変えない。
+       総まとめは今までどおり4番、新しいレベル5は5番。表示の順番だけ LEVEL_VIEW で並べ替える。
      合格はどのレベルも「各項目で7割以上」です。
 
-     ※ レベル5だけ「全体の正答率で判定」に変えたい場合は、
-       レベル5の定義に judgeBy: 'total' を1行足してください。 */
+     ※ 総まとめだけ「全体の正答率で判定」に変えたい場合は、
+       総まとめの定義に judgeBy: 'total' を1行足してください。 */
   var TEST_LEVELS = [
     { name: 'レベル1', units: ['時制',   '助動詞', '受動態'] },
     { name: 'レベル2', units: ['不定詞', '動名詞', '分詞'  ] },
     { name: 'レベル3', units: ['比較',   '関係詞', '仮定法'] },
     { name: 'レベル4', units: ['接続詞', '名詞節', '副詞節'] },
     {
-      name: 'レベル5（総まとめ）',
+      name: 'レベル6（総まとめ）',
       units: UNIT_ORDER.slice(),
       all: true,
-      total: 50,
-      sub: '全12項目からまんべんなく　（全50問）',
-      short: '全12項目',
-      note: '各項目から4〜5問ずつ出題されます。<strong>すべての項目で7割以上</strong>で合格です' +
-            '（4問なら3問、5問なら4問）。'
-    }
+      total: 64,
+      sub: '全16項目からまんべんなく　（全64問）',
+      short: '全16項目',
+      note: '各項目から4問ずつ出題されます。<strong>すべての項目で7割以上</strong>で合格です' +
+            '（4問中3問）。'
+    },
+    { name: 'レベル5', units: ['動詞の語法', '前置詞', '代名詞', '特殊構文'] }
   ];
+  /* 画面に出す順番（レベル1〜5 → 総まとめ）。中身は TEST_LEVELS の番号 */
+  var LEVEL_VIEW = [0, 1, 2, 3, 5, 4];
+  /* 総まとめ（all:true）の番号。入試タブの案内に使う */
+  var FINAL_LEVEL = 4;
   /* 出題は毎回ランダム。10問に1問を応用問題（d:2）にする（基本9：応用1。2026-12-01 先生の指示。前は5） */
   var ADV_RATIO = 10;
 
@@ -4444,7 +4905,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     shindan:  { label: '苦手診断',   badge: 'prac', banner: 'banner-prac' }
   };
 
-  /* 苦手診断（2026-12-07 先生と合意）：1段目＝12項目×3問（基本だけ）。
+  /* 苦手診断（2026-12-07 先生と合意）：1段目＝全項目（2026-12-13 から16項目）×3問（基本だけ）。
      3問正解＝できている、0〜1問＝苦手、2問＝迷う項目 → 同じ項目の別の基本問題を3問足し、6問中4問以上でできている */
   var SHINDAN_FIRST = 3;
   var SHINDAN_EXTRA = 3;
@@ -4812,8 +5273,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
   }
 
   /**
-   * 全12項目から total 問。項目ごとの出題数がなるべく均等になるようにします。
-   * 50問なら 10項目が4問・2項目が5問（余りをもらう項目は毎回ランダム）。
+   * 全項目（UNIT_ORDER）から total 問。項目ごとの出題数がなるべく均等になるようにします。
+   * 16項目×64問なら各4問（割り切れないときは余りをもらう項目を毎回ランダムに決める）。
    * 応用問題も合計が total/ADV_RATIO 問になるよう、項目をまたいで散らします。
    */
   function buildAllUnits(total) {
@@ -4941,14 +5402,15 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     var host = $('list-nyushi');
     if (!host) return;
 
-    /* レベル5に一度でも合格しているか（ロックはせず、目安として表示するだけ） */
-    var lv5 = TEST_LEVELS.length - 1;
+    /* 総まとめ（レベル6）に一度でも合格しているか（ロックはせず、目安として表示するだけ）。
+       総まとめは番号4のまま（2026-12-13）。12項目だったころの合格もここに数える */
+    var lv5 = FINAL_LEVEL;
     var passed = record.history.some(function (x) {
       return x.mode === 'test' && x.levelIdx === lv5 && x.overall === '合格';
     });
     $('nyushi-gate').innerHTML = passed
-      ? '🎉 レベル5に合格しています。入試レベルに挑戦しましょう。'
-      : 'まだテストのレベル5に合格していません。先にレベル5に挑戦するのがおすすめです' +
+      ? '🎉 レベル6（総まとめ）に合格しています。入試レベルに挑戦しましょう。'
+      : 'まだテストのレベル6（総まとめ）に合格していません。先にレベル6に挑戦するのがおすすめです' +
         '（このまま解くこともできます）。';
     $('nyushi-gate').className = 'notice ' + (passed ? 'notice-ok' : '');
 
@@ -4992,7 +5454,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     host.innerHTML = '';
     host.className = 'menu-list' + (mode === 'pretest' ? ' pre' : '');
 
-    TEST_LEVELS.forEach(function (level, li) {
+    LEVEL_VIEW.forEach(function (li) {
+      var level = TEST_LEVELS[li];
       var pool = 0;
       level.units.forEach(function (u) { pool += (BANK[u] || []).length; });
 
@@ -5002,7 +5465,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
         '<div class="menu-head">' +
           '<span class="menu-name">' + esc(level.name) + '</span>' +
           '<span class="menu-sub">' +
-            (level.sub ? esc(level.sub) : esc(level.units.join('　/　')) + '　（各10問・全30問）') +
+            (level.sub ? esc(level.sub) : esc(level.units.join('　/　')) + '　（各' + PER_UNIT + '問・全' + (PER_UNIT * level.units.length) + '問）') +
           '</span>' +
         '</div>' +
         '<div class="menu-note">' + pool + '問の中から毎回ランダムに出題されます</div>' +
@@ -5182,7 +5645,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     h.push('<p class="hint" style="margin-top:-6px">1回でも合格すれば「合格」と表示されます。</p>');
     h.push('<div class="rec-table"><table><thead><tr>' +
            '<th>レベル</th><th>プレテスト</th><th>テスト</th></tr></thead><tbody>');
-    TEST_LEVELS.forEach(function (level, li) {
+    LEVEL_VIEW.forEach(function (li) {
+      var level = TEST_LEVELS[li];
       h.push('<tr><td class="lv">' + esc(level.name) + '<small>' +
              esc(level.short || level.units.join('・')) + '</small></td>' +
              judgeCell(hist, 'pretest', li) + judgeCell(hist, 'test', li) + '</tr>');
@@ -5789,7 +6253,20 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
       var s = JSON.parse(localStorage.getItem('em_sync_v1') || 'null'), cur = localStorage.getItem('em_current_v1');
       if (s && s.key && s.auth && cur && s.id === cur) { p.key = s.key; p.auth = s.auth; p.password = ''; }
     } catch (e) { /* 単体で使うときは何もしない */ }
+    /* 版の情報（2026-12-16）：GAS が版ちがいを見分けられるように。英語マスターの中なら親の版と配布面も付ける */
+    p.schemaVersion = 2;
+    try {
+      var info = window.parent !== window && window.parent.emInfo;
+      if (info) { p.emVersion = info.version; p.surface = info.surface(); }
+    } catch (e2) { /* 単体で使うときは付けない */ }
     return p;
+  }
+  /* 英語マスターの中では、自動で送れなかった結果を親の「送り直しの列」に預ける（2026-12-16）。預けられたら true */
+  function emQueue(p, err) {
+    try {
+      if (window.parent !== window && window.parent.emQueue) return !!window.parent.emQueue(p, err && err.message);
+    } catch (e) { /* 単体で使うときは預けない */ }
+    return false;
   }
 
   function sendToSheet(payload) {
@@ -5983,9 +6460,12 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
             '\n通信環境と、⚙設定の送信先URLをご確認ください。');
           return;
         }
+        var queued = emQueue(payload, err);   // 英語マスターの中なら未送信として残し、つながったときに送り直す
         if (lastResult !== r) return;
         st.className = 'send-state send-ng';
-        st.textContent = '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
+        st.textContent = queued
+          ? '⏳ 今は送れませんでした（' + err.message + '）。未送信として残したので、つながったときに自動で送ります。'
+          : '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
         st.classList.remove('hidden');
         $('btn-send').disabled = false;
       });
@@ -6092,7 +6572,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
 
   /* ---------------------------------------------------------
      レーティング戦（2026-11-25。英語マスター＝英検アプリの中でだけ出す。単体版では何もしない）
-     ・1回20問・1問10秒（時間切れは不正解）・区分（全体＋12項目）ごとに1日3回まで。
+     ・1回20問・1問10秒（時間切れは不正解）・区分（全体＋全項目）ごとに1日3回まで。
      ・計算・出題の選び方・保存の形は 英検1問対策アプリ\rating.js（window.EMRating）。記録は g4q_record_v1 の rating 欄。
      ・問題の値：基本 d:1＝1000、応用 d:2＝1250、大学入試 易1150・中1300・難1450（全体の回だけに入る）。
      ・普通の練習・テストの履歴（history）には入れない（日ごとの数・項目別の成績・苦手には入る）。
@@ -6195,7 +6675,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
       html +=
         '<div class="menu-item rt-row' + (cat === rtSel ? ' is-sel' : '') + '">' +
           '<button class="rt-pick" data-cat="' + esc(cat) + '">' +
-            '<span class="menu-name">' + esc(cat) + (cat === '全体' ? '<small>（12項目＋大学入試）</small>' : '') + '</span>' +
+            '<span class="menu-name">' + esc(cat) + (cat === '全体' ? '<small>（' + UNIT_ORDER.length + '項目＋大学入試）</small>' : '') + '</span>' +
             '<span class="rt-row-r">' + (k.n ? Math.round(k.r) + ' <span class="rt-badge small rt-' + tt.cls + '">' + tt.name + '</span>' : 'まだ') + '</span>' +
             '<span class="rt-left">今日あと ' + left + ' 回</span>' +
           '</button>' +
@@ -7006,6 +7486,11 @@ h3 { font-size: 17px; color: #1a3a5c; margin: 0 0 14px; }
 .notice-test { background: #fdecea; border: 3px solid #e53935; color: #b71c1c; font-size: 18px; font-weight: bold; text-align: center; line-height: 1.6; }
 .notice-test span { font-size: 14px; font-weight: normal; }
 
+/* 公式サイトの過去問へのリンク（2026-12-14） */
+.kakomon-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.kakomon-h { width: 100%; font-size: 13px; color: #666; }
+.kakomon-links a { display: inline-block; min-width: 64px; padding: 10px 14px; border: 2px solid currentColor; border-radius: 999px; text-align: center; text-decoration: none; font-weight: bold; font-size: 14px; }
+
 </style>
 <style>
 /* ============================================================
@@ -7294,6 +7779,11 @@ body.quiz-lock .top-tab:hover { filter: none; }
   <section id="screen-home" class="screen hidden">
     <p id="words-notice" class="words-notice hidden"></p>
     <div id="exam-strip" class="exam-strip"></div>
+    <\!-- 公式サイトの過去問（2026-12-14 先生の依頼）。新しいタブで開く -->
+    <div class="kakomon-links">
+      <span class="kakomon-h">📄 過去問（大学入試センター公式サイト・直近3年分の問題／正解）</span>
+      <a href="https://www.dnc.ac.jp/kyotsu/kakomondai/" target="_blank" rel="noopener noreferrer">共通テストの過去問を開く</a>
+    </div>
 
     <nav class="tabs tabs-5" role="tablist">
       <button class="tab is-active" data-tab="practice" role="tab">練習</button>
@@ -9711,16 +10201,18 @@ var IIKAE = (function () {
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
-    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
-    [a, b].forEach(function (s) {
-      var r = s && s.r;
-      if (!r || typeof r !== 'object') return;
-      for (var k in r) {
-        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
-        if (!out.r) out.r = {};
-        var x = out.r[k], y = r[k];
-        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
-      }
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）、rn＝分からなかった語だけの周回（2026-12-12）：周の多い方、同じなら新しい方 */
+    ['r', 'rn'].forEach(function (f) {
+      [a, b].forEach(function (s) {
+        var r = s && s[f];
+        if (!r || typeof r !== 'object') return;
+        for (var k in r) {
+          if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+          if (!out[f]) out[f] = {};
+          var x = out[f][k], y = r[k];
+          if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out[f][k] = y;
+        }
+      });
     });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
@@ -9772,6 +10264,16 @@ var IIKAE = (function () {
       return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
     }
     function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    /* 「分からなかった語だけ」の周回（2026-12-12）：rn[区分] = [その周を始めた分, 何周目, 始めたときの語数]。
+       まだの語＝今も「分からなかった」で、答えた時刻がその周の始まりより前の語。途中で戻っても続きから */
+    function ngRoundOf(g) {
+      var s = K(), d = s.d, k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.rn && s.rn[k] instanceof Array ? s.rn[k] : null;
+      if (!r) return { key: k, no: 0, start: 0, n: 0, q: [] };
+      var start = +r[0] || 0;
+      var q = curWords(g).filter(function (w) { var v = +d[w.k] || 0; return v < 0 && -v < start; });
+      return { key: k, no: +r[1] || 1, start: start, n: +r[2] || 0, q: q };
+    }
     function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
@@ -9832,12 +10334,32 @@ var IIKAE = (function () {
                (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
                       : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
                             : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
-             '</button></div></div>' +
+             '</button></div></div>';
+      /* 1周終わったあとは「分からなかった語だけ」でも回せる（2026-12-12 先生の依頼）。周回と進み具合は全部の周とは別に持つ */
+      var ng = ngRoundOf(g), ngLeft = ng.q.length;
+      if (laps >= 1 && (no || ngLeft)) {
+        var ngDid = Math.max(0, ng.n - ngLeft), ngN = ng.n || 1;
+        var ngLaps = ng.no ? (ngLeft ? ng.no - 1 : ng.no) : 0;
+        h += '<div class="tg-sum">' +
+               (ngLeft
+                 ? '<div class="tg-sum-line"><span>分からなかった語だけ　' + ng.no + '周目</span><span><b>' + ngDid + '</b> / ' + ng.n + '</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + Math.round(ngDid / ngN * 100) + '%;background:#D9822B"></span></div>'
+                 : '<div class="tg-sum-line"><span>分からなかった語だけ</span><span>' + no + ' 語</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + (ng.no ? 100 : 0) + '%;background:#D9822B"></span></div>') +
+               '<p class="tg-cnts" style="margin-top:8px"><span>分からなかった語だけで終えた回数 <b>' + ngLaps + '</b> 周</span></p>' +
+               '<div class="tg-btns"><button class="tg-btn tg-diag-ng">' +
+                 (ngLeft ? '続きをする（' + ng.no + '周目・残り ' + ngLeft + ' 語）'
+                         : '分からなかった語だけ診断する（' + (ng.no + 1) + '周目・' + no + ' 語）') +
+               '</button></div></div>';
+      }
+      h += '' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
       bindTop();
-      top.querySelector('.tg-diag').onclick = startDiag;
+      top.querySelector('.tg-diag').onclick = function () { startDiag(false); };
+      var ngb = top.querySelector('.tg-diag-ng');
+      if (ngb) ngb.onclick = function () { startDiag(true); };
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
@@ -9851,10 +10373,24 @@ var IIKAE = (function () {
       });
     }
 
-    function startDiag() {
+    function startDiag(ngOnly) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
-      var q = words.filter(function (w) { return !doneIn(rd, w); });
-      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+      /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
+      var ng = null, s0;
+      if (ngOnly) {
+        ng = ngRoundOf(g);
+        if (!ng.q.length) {
+          var nq = unknownOf(g);
+          if (!nq.length) return;
+          s0 = K();
+          if (!s0.rn || typeof s0.rn !== 'object') s0.rn = {};
+          s0.rn[ng.key] = [Math.floor(Date.now() / 60) / 1000, ng.no + 1, nq.length];
+          o.save();
+          ng = ngRoundOf(g);
+        }
+      }
+      var q = ngOnly ? ng.q : words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length && !ngOnly) {                          // この周が終わっている → 次の周を始める（何回でも）
         var s = K();
         if (!s.r || typeof s.r !== 'object') s.r = {};
         s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
@@ -9865,7 +10401,8 @@ var IIKAE = (function () {
       if (!q.length) return;
       q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+             label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -9884,7 +10421,9 @@ var IIKAE = (function () {
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
           (s.shown
-            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div></div>' +
+            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div>' +
+                /* 覚え方のポイント（じっくり単語帳と同じ w.note。英検＝語源・コロケーションなど。2026-12-12 先生の依頼） */
+                (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') + '</div>' +
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
@@ -11537,7 +12076,20 @@ var IIKAE = (function () {
       var s = JSON.parse(localStorage.getItem('em_sync_v1') || 'null'), cur = localStorage.getItem('em_current_v1');
       if (s && s.key && s.auth && cur && s.id === cur) { p.key = s.key; p.auth = s.auth; p.password = ''; }
     } catch (e) { /* 単体で使うときは何もしない */ }
+    /* 版の情報（2026-12-16）：GAS が版ちがいを見分けられるように。英語マスターの中なら親の版と配布面も付ける */
+    p.schemaVersion = 2;
+    try {
+      var info = window.parent !== window && window.parent.emInfo;
+      if (info) { p.emVersion = info.version; p.surface = info.surface(); }
+    } catch (e2) { /* 単体で使うときは付けない */ }
     return p;
+  }
+  /* 英語マスターの中では、自動で送れなかった結果を親の「送り直しの列」に預ける（2026-12-16）。預けられたら true */
+  function emQueue(p, err) {
+    try {
+      if (window.parent !== window && window.parent.emQueue) return !!window.parent.emQueue(p, err && err.message);
+    } catch (e) { /* 単体で使うときは預けない */ }
+    return false;
   }
 
   function sendToSheet(payload) {
@@ -11720,9 +12272,12 @@ var IIKAE = (function () {
             '\n通信環境と、⚙設定の送信先URLをご確認ください。');
           return;
         }
+        var queued = emQueue(payload, err);   // 英語マスターの中なら未送信として残し、つながったときに送り直す
         if (lastResult !== r) return;
         st.className = 'send-state send-ng';
-        st.textContent = '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
+        st.textContent = queued
+          ? '⏳ 今は送れませんでした（' + err.message + '）。未送信として残したので、つながったときに自動で送ります。'
+          : '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
         st.classList.remove('hidden');
         $('btn-send').disabled = false;
       });
@@ -14735,16 +15290,18 @@ var WORDS = [
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
-    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
-    [a, b].forEach(function (s) {
-      var r = s && s.r;
-      if (!r || typeof r !== 'object') return;
-      for (var k in r) {
-        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
-        if (!out.r) out.r = {};
-        var x = out.r[k], y = r[k];
-        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
-      }
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）、rn＝分からなかった語だけの周回（2026-12-12）：周の多い方、同じなら新しい方 */
+    ['r', 'rn'].forEach(function (f) {
+      [a, b].forEach(function (s) {
+        var r = s && s[f];
+        if (!r || typeof r !== 'object') return;
+        for (var k in r) {
+          if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+          if (!out[f]) out[f] = {};
+          var x = out[f][k], y = r[k];
+          if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out[f][k] = y;
+        }
+      });
     });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
@@ -14796,6 +15353,16 @@ var WORDS = [
       return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
     }
     function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    /* 「分からなかった語だけ」の周回（2026-12-12）：rn[区分] = [その周を始めた分, 何周目, 始めたときの語数]。
+       まだの語＝今も「分からなかった」で、答えた時刻がその周の始まりより前の語。途中で戻っても続きから */
+    function ngRoundOf(g) {
+      var s = K(), d = s.d, k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.rn && s.rn[k] instanceof Array ? s.rn[k] : null;
+      if (!r) return { key: k, no: 0, start: 0, n: 0, q: [] };
+      var start = +r[0] || 0;
+      var q = curWords(g).filter(function (w) { var v = +d[w.k] || 0; return v < 0 && -v < start; });
+      return { key: k, no: +r[1] || 1, start: start, n: +r[2] || 0, q: q };
+    }
     function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
@@ -14856,12 +15423,32 @@ var WORDS = [
                (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
                       : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
                             : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
-             '</button></div></div>' +
+             '</button></div></div>';
+      /* 1周終わったあとは「分からなかった語だけ」でも回せる（2026-12-12 先生の依頼）。周回と進み具合は全部の周とは別に持つ */
+      var ng = ngRoundOf(g), ngLeft = ng.q.length;
+      if (laps >= 1 && (no || ngLeft)) {
+        var ngDid = Math.max(0, ng.n - ngLeft), ngN = ng.n || 1;
+        var ngLaps = ng.no ? (ngLeft ? ng.no - 1 : ng.no) : 0;
+        h += '<div class="tg-sum">' +
+               (ngLeft
+                 ? '<div class="tg-sum-line"><span>分からなかった語だけ　' + ng.no + '周目</span><span><b>' + ngDid + '</b> / ' + ng.n + '</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + Math.round(ngDid / ngN * 100) + '%;background:#D9822B"></span></div>'
+                 : '<div class="tg-sum-line"><span>分からなかった語だけ</span><span>' + no + ' 語</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + (ng.no ? 100 : 0) + '%;background:#D9822B"></span></div>') +
+               '<p class="tg-cnts" style="margin-top:8px"><span>分からなかった語だけで終えた回数 <b>' + ngLaps + '</b> 周</span></p>' +
+               '<div class="tg-btns"><button class="tg-btn tg-diag-ng">' +
+                 (ngLeft ? '続きをする（' + ng.no + '周目・残り ' + ngLeft + ' 語）'
+                         : '分からなかった語だけ診断する（' + (ng.no + 1) + '周目・' + no + ' 語）') +
+               '</button></div></div>';
+      }
+      h += '' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
       bindTop();
-      top.querySelector('.tg-diag').onclick = startDiag;
+      top.querySelector('.tg-diag').onclick = function () { startDiag(false); };
+      var ngb = top.querySelector('.tg-diag-ng');
+      if (ngb) ngb.onclick = function () { startDiag(true); };
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
@@ -14875,10 +15462,24 @@ var WORDS = [
       });
     }
 
-    function startDiag() {
+    function startDiag(ngOnly) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
-      var q = words.filter(function (w) { return !doneIn(rd, w); });
-      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+      /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
+      var ng = null, s0;
+      if (ngOnly) {
+        ng = ngRoundOf(g);
+        if (!ng.q.length) {
+          var nq = unknownOf(g);
+          if (!nq.length) return;
+          s0 = K();
+          if (!s0.rn || typeof s0.rn !== 'object') s0.rn = {};
+          s0.rn[ng.key] = [Math.floor(Date.now() / 60) / 1000, ng.no + 1, nq.length];
+          o.save();
+          ng = ngRoundOf(g);
+        }
+      }
+      var q = ngOnly ? ng.q : words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length && !ngOnly) {                          // この周が終わっている → 次の周を始める（何回でも）
         var s = K();
         if (!s.r || typeof s.r !== 'object') s.r = {};
         s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
@@ -14889,7 +15490,8 @@ var WORDS = [
       if (!q.length) return;
       q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+             label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -14908,7 +15510,9 @@ var WORDS = [
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
           (s.shown
-            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div></div>' +
+            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div>' +
+                /* 覚え方のポイント（じっくり単語帳と同じ w.note。英検＝語源・コロケーションなど。2026-12-12 先生の依頼） */
+                (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') + '</div>' +
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
@@ -16510,7 +17114,20 @@ var WORDS = [
       var s = JSON.parse(localStorage.getItem('em_sync_v1') || 'null'), cur = localStorage.getItem('em_current_v1');
       if (s && s.key && s.auth && cur && s.id === cur) { p.key = s.key; p.auth = s.auth; p.password = ''; }
     } catch (e) { /* 単体で使うときは何もしない */ }
+    /* 版の情報（2026-12-16）：GAS が版ちがいを見分けられるように。英語マスターの中なら親の版と配布面も付ける */
+    p.schemaVersion = 2;
+    try {
+      var info = window.parent !== window && window.parent.emInfo;
+      if (info) { p.emVersion = info.version; p.surface = info.surface(); }
+    } catch (e2) { /* 単体で使うときは付けない */ }
     return p;
+  }
+  /* 英語マスターの中では、自動で送れなかった結果を親の「送り直しの列」に預ける（2026-12-16）。預けられたら true */
+  function emQueue(p, err) {
+    try {
+      if (window.parent !== window && window.parent.emQueue) return !!window.parent.emQueue(p, err && err.message);
+    } catch (e) { /* 単体で使うときは預けない */ }
+    return false;
   }
 
   function sendToSheet(payload) {
@@ -16693,9 +17310,12 @@ var WORDS = [
             '\n通信環境と、⚙設定の送信先URLをご確認ください。');
           return;
         }
+        var queued = emQueue(payload, err);   // 英語マスターの中なら未送信として残し、つながったときに送り直す
         if (lastResult !== r) return;
         st.className = 'send-state send-ng';
-        st.textContent = '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
+        st.textContent = queued
+          ? '⏳ 今は送れませんでした（' + err.message + '）。未送信として残したので、つながったときに自動で送ります。'
+          : '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。';
         st.classList.remove('hidden');
         $('btn-send').disabled = false;
       });
@@ -23771,16 +24391,18 @@ var MENSETSU = {
      --------------------------------------------------------- */
   function mergeSk(a, b) {
     var out = { d: merge(a && a.d, b && b.d), srs: mergeSrs(a && a.srs, b && b.srs) };
-    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）：周の多い方、同じなら新しい方 */
-    [a, b].forEach(function (s) {
-      var r = s && s.r;
-      if (!r || typeof r !== 'object') return;
-      for (var k in r) {
-        if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
-        if (!out.r) out.r = {};
-        var x = out.r[k], y = r[k];
-        if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out.r[k] = y;
-      }
+    /* 周回 r[区分] = [その周を始めた分, 何周目]（2026-12-08）、rn＝分からなかった語だけの周回（2026-12-12）：周の多い方、同じなら新しい方 */
+    ['r', 'rn'].forEach(function (f) {
+      [a, b].forEach(function (s) {
+        var r = s && s[f];
+        if (!r || typeof r !== 'object') return;
+        for (var k in r) {
+          if (!r.hasOwnProperty(k) || !(r[k] instanceof Array)) continue;
+          if (!out[f]) out[f] = {};
+          var x = out[f][k], y = r[k];
+          if (!x || +y[1] > +x[1] || (+y[1] === +x[1] && +y[0] > +x[0])) out[f][k] = y;
+        }
+      });
     });
     /* 診断した語数の日ごとの記録 dl[日] = [語数]（ノルマに足す。2026-12-08）：同じ日は多い方 */
     [a, b].forEach(function (s) {
@@ -23832,6 +24454,16 @@ var MENSETSU = {
       return { key: k, start: +r[0] || 0, no: +r[1] || 1 };
     }
     function doneIn(rd, w) { var v = Math.abs(+K().d[w.k] || 0); return v > 0 && v >= rd.start; }
+    /* 「分からなかった語だけ」の周回（2026-12-12）：rn[区分] = [その周を始めた分, 何周目, 始めたときの語数]。
+       まだの語＝今も「分からなかった」で、答えた時刻がその周の始まりより前の語。途中で戻っても続きから */
+    function ngRoundOf(g) {
+      var s = K(), d = s.d, k = g.name + (o.quickPos ? '|' + pname : '');
+      var r = s.rn && s.rn[k] instanceof Array ? s.rn[k] : null;
+      if (!r) return { key: k, no: 0, start: 0, n: 0, q: [] };
+      var start = +r[0] || 0;
+      var q = curWords(g).filter(function (w) { var v = +d[w.k] || 0; return v < 0 && -v < start; });
+      return { key: k, no: +r[1] || 1, start: start, n: +r[2] || 0, q: q };
+    }
     function unknownOf(g) { var d = K().d; return curWords(g).filter(function (w) { return +d[w.k] < 0; }); }
     function each(sel, f) { var a = top.querySelectorAll(sel); for (var i = 0; i < a.length; i++) f(a[i]); }
 
@@ -23892,12 +24524,32 @@ var MENSETSU = {
                (!left ? 'もう一度診断する（' + (rd.no + 1) + '周目・' + total + ' 語）'
                       : did ? '診断の続きをする（' + rd.no + '周目・残り ' + left + ' 語）'
                             : '診断を始める（' + (rd.no > 1 ? rd.no + '周目・' : '') + total + ' 語）') +
-             '</button></div></div>' +
+             '</button></div></div>';
+      /* 1周終わったあとは「分からなかった語だけ」でも回せる（2026-12-12 先生の依頼）。周回と進み具合は全部の周とは別に持つ */
+      var ng = ngRoundOf(g), ngLeft = ng.q.length;
+      if (laps >= 1 && (no || ngLeft)) {
+        var ngDid = Math.max(0, ng.n - ngLeft), ngN = ng.n || 1;
+        var ngLaps = ng.no ? (ngLeft ? ng.no - 1 : ng.no) : 0;
+        h += '<div class="tg-sum">' +
+               (ngLeft
+                 ? '<div class="tg-sum-line"><span>分からなかった語だけ　' + ng.no + '周目</span><span><b>' + ngDid + '</b> / ' + ng.n + '</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + Math.round(ngDid / ngN * 100) + '%;background:#D9822B"></span></div>'
+                 : '<div class="tg-sum-line"><span>分からなかった語だけ</span><span>' + no + ' 語</span></div>' +
+                   '<div class="tg-bar"><span style="width:' + (ng.no ? 100 : 0) + '%;background:#D9822B"></span></div>') +
+               '<p class="tg-cnts" style="margin-top:8px"><span>分からなかった語だけで終えた回数 <b>' + ngLaps + '</b> 周</span></p>' +
+               '<div class="tg-btns"><button class="tg-btn tg-diag-ng">' +
+                 (ngLeft ? '続きをする（' + ng.no + '周目・残り ' + ngLeft + ' 語）'
+                         : '分からなかった語だけ診断する（' + (ng.no + 1) + '周目・' + no + ' 語）') +
+               '</button></div></div>';
+      }
+      h += '' +
            '<p class="tg-qh">分からなかった語を覚える（' + no + ' 語）</p>' +
            (no ? '' : '<p class="tg-none">診断で「分からなかった」にした語が、ここで覚えられます。</p>');
       top.innerHTML = h;
       bindTop();
-      top.querySelector('.tg-diag').onclick = startDiag;
+      top.querySelector('.tg-diag').onclick = function () { startDiag(false); };
+      var ngb = top.querySelector('.tg-diag-ng');
+      if (ngb) ngb.onclick = function () { startDiag(true); };
       subHost.classList.toggle('tg-hidden', !no);
       if (no) { if (sub) sub.refresh(); else ensureSub(); }
     }
@@ -23911,10 +24563,24 @@ var MENSETSU = {
       });
     }
 
-    function startDiag() {
+    function startDiag(ngOnly) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
-      var q = words.filter(function (w) { return !doneIn(rd, w); });
-      if (!q.length) {                                     // この周が終わっている → 次の周を始める（何回でも）
+      /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
+      var ng = null, s0;
+      if (ngOnly) {
+        ng = ngRoundOf(g);
+        if (!ng.q.length) {
+          var nq = unknownOf(g);
+          if (!nq.length) return;
+          s0 = K();
+          if (!s0.rn || typeof s0.rn !== 'object') s0.rn = {};
+          s0.rn[ng.key] = [Math.floor(Date.now() / 60) / 1000, ng.no + 1, nq.length];
+          o.save();
+          ng = ngRoundOf(g);
+        }
+      }
+      var q = ngOnly ? ng.q : words.filter(function (w) { return !doneIn(rd, w); });
+      if (!q.length && !ngOnly) {                          // この周が終わっている → 次の周を始める（何回でも）
         var s = K();
         if (!s.r || typeof s.r !== 'object') s.r = {};
         s.r[rd.key] = [Math.floor(Date.now() / 60) / 1000, rd.no + 1];   // 答えの時刻と同じ刻み（切り捨て）
@@ -23925,7 +24591,8 @@ var MENSETSU = {
       if (!q.length) return;
       q = shuffle(q);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(), label: curLabel(g) + '　' + rd.no + '周目' };
+      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+             label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
       try { host.scrollIntoView({ block: 'start' }); } catch (e) { /* 何もしない */ }
@@ -23944,7 +24611,9 @@ var MENSETSU = {
             (o.speak ? '<button class="tg-say" title="発音を聞く">🔊</button>' : '') + '</div>' +
             (w.pos ? '<span class="tg-pos">' + esc(w.pos) + '</span>' : '') + '</div>' +
           (s.shown
-            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div></div>' +
+            ? '<div class="tg-back"><div class="tg-ja">' + esc(w.ja) + '</div>' +
+                /* 覚え方のポイント（じっくり単語帳と同じ w.note。英検＝語源・コロケーションなど。2026-12-12 先生の依頼） */
+                (w.note ? '<div class="tg-note">' + esc(w.note) + '</div>' : '') + '</div>' +
               '<div class="tg-judge"><button class="tg-no" data-v="0">分からなかった</button><button class="tg-yes" data-v="1">すぐ分かった</button></div>'
             : '<button class="tg-show">タップして意味を見る</button>') +
           (s.done.length ? '<button class="tg-undo">← 1つ前の語に戻る</button>' : '') +
@@ -24074,6 +24743,12 @@ var MENSETSU = {
   'use strict';
 
   var APP_VERSION = '1.2';
+  /* 英語マスター全体の版（2026-12-16）。直して配るたびに EM_VERSION を上げる。
+     EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
+     SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
+  var EM_VERSION = '2.0';
+  var EM_BUILD = '2026-12-16 11:16';
+  var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
      GASから配信しているときはこれを使わず google.script.run で直接送るので、
@@ -24535,6 +25210,157 @@ var MENSETSU = {
   function needBackup() {
     if (totals().days < 3) return false;              /* 始めたばかりなら失うものが少ない */
     return !record.backupAt || Date.now() - record.backupAt > BACKUP_NUDGE_DAYS * 86400000;
+  }
+
+  /* ---- 4アプリの記録をまとめて1ファイルに（2026-12-16） ----
+     英検対策・英文法対策・共通テスト単語・中学必修単語の記録（e1q/g4q/v4q/jh4 の *_record_v1）をそのまま1つの JSON にする。
+     パスワード・照合値は記録に入っていないが、念のため名前で落とす。戻す前に中身（アプリ別の件数・日時）を見せ、
+     「合わせる（今の記録＋ファイル）」か「置き換える（この端末の記録をファイルの中身に）」を選ばせる。
+     どちらも、保管先（ほかの端末）の記録とは次の同期で合わさる（保管先の記録は消さない）。 */
+  var BK4_FORMAT = 'eigo-master-backup';
+  var BK4_NAMES = { e1q: '英検対策', g4q: '英文法対策', v4q: '共通テスト単語', jh4: '中学必修単語' };
+  var BK4_DROP = /^(pw|pwHash|salt|auth|key|password|newAuth)$/i;
+  function bk4Clean(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var o = {};
+    for (var k in r) if (r.hasOwnProperty(k) && !BK4_DROP.test(k)) o[k] = r[k];
+    return o;
+  }
+  function bk4Make() {
+    var recs = {};
+    Object.keys(BK4_NAMES).forEach(function (kind) {
+      var r = null;
+      try { r = JSON.parse(lsGet(kind + '_record_v1') || 'null'); } catch (e) { r = null; }
+      r = bk4Clean(r);
+      if (r) recs[kind] = r;
+    });
+    return { format: BK4_FORMAT, v: 1, at: new Date().toISOString(), emVersion: EM_VERSION, build: emBuild(),
+             who: currentUser() || '', records: recs };
+  }
+  /** ファイル（または貼り付けた文字）を読む。形が違えば null */
+  function bk4Read(text) {
+    try {
+      var o = JSON.parse(String(text).replace(/^﻿/, '').trim());
+      if (!o || o.format !== BK4_FORMAT || !o.records || typeof o.records !== 'object') return null;
+      var recs = {};
+      Object.keys(BK4_NAMES).forEach(function (kind) { var r = bk4Clean(o.records[kind]); if (r) recs[kind] = r; });
+      o.records = recs;
+      return o;
+    } catch (e) { return null; }
+  }
+  /** 件数の目安：解いた問題数・学習した日数・結果の件数・苦手・単語帳の語数・最後に学習した日 */
+  function bk4Stat(r) {
+    if (!r) return null;
+    var days = (r.days && typeof r.days === 'object') ? r.days : {}, n = 0, last = '';
+    Object.keys(days).forEach(function (d) { n += +(days[d] && days[d].n) || 0; if (d > last) last = d; });
+    var hist = Array.isArray(r.history) ? r.history : [];
+    return { q: n, days: Object.keys(days).length, hist: hist.length, weak: Object.keys(r.weak || {}).length,
+             srs: (r.srs && r.srs.c) ? Object.keys(r.srs.c).length : 0, last: last };
+  }
+  function bk4StatText(s) {
+    if (!s) return '<span class="muted">なし</span>';
+    return '解いた問題 ' + s.q + '・学習した日 ' + s.days + '・結果 ' + s.hist + '件・苦手 ' + s.weak +
+           (s.srs ? '・単語帳 ' + s.srs + '語' : '') + (s.last ? '<br><small>最後に学習：' + esc(s.last) + '</small>' : '');
+  }
+  function bk4Local(kind) {
+    try { return JSON.parse(lsGet(kind + '_record_v1') || 'null'); } catch (e) { return null; }
+  }
+  function bk4Preview(o) {
+    var who = String(o.who || ''), me = currentUser() || '';
+    var h = ['<p class="hint">ファイルを作った日時：<strong>' + esc(stampText(Date.parse(o.at))) + '</strong>' +
+             '（英語マスター 版' + esc(o.emVersion || '?') + '）</p>'];
+    if (who && who !== me) {
+      h.push('<p class="error-msg">⚠ ほかの人（または前の学年・組・番号）の記録です：' + esc(who.split('|').join(' ')) +
+             '。戻すと、今ログインしている人の記録になります。</p>');
+    }
+    h.push('<div class="table-wrap"><table class="bk4-table"><thead><tr><th>アプリ</th><th>ファイル</th><th>この端末（今）</th></tr></thead><tbody>');
+    Object.keys(BK4_NAMES).forEach(function (kind) {
+      h.push('<tr><td>' + BK4_NAMES[kind] + '</td><td>' + bk4StatText(bk4Stat(o.records[kind])) + '</td><td>' +
+             bk4StatText(bk4Stat(bk4Local(kind))) + '</td></tr>');
+    });
+    h.push('</tbody></table></div>');
+    h.push('<button id="btn-bk4-merge" class="primary-btn small">合わせる（おすすめ：今の記録＋ファイル）</button> ' +
+           '<button id="btn-bk4-replace" class="danger-btn small">置き換える</button> ' +
+           '<button id="btn-bk4-cancel" class="ghost-btn small">やめる</button>');
+    h.push('<p class="hint">「置き換える」は、この端末の記録をファイルの中身にします。どちらでも、ほかの端末（保管先）の記録は消えず、次の同期で合わさります。</p>');
+    return h.join('');
+  }
+  function bk4Apply(o, how) {
+    Object.keys(o.records).forEach(function (kind) {
+      var out = how === 'merge' ? mergeRecord(kind, bk4Local(kind), o.records[kind], null) : o.records[kind];
+      lsSet(kind + '_record_v1', JSON.stringify(out));
+    });
+    /* 開いてあった英文法・共通テスト単語・中学必修単語は閉じて、次に開いたときに新しい記録で読み直させる */
+    ['bunpo', 'kyotsu', 'chugaku'].forEach(function (n) {
+      var fr = $(n + '-frame');
+      if (fr) { fr.removeAttribute('data-loaded'); fr.removeAttribute('srcdoc'); }
+    });
+    record = loadRecord();
+    renderHome();
+    scheduleSync(500);
+  }
+  function bindBk4() {
+    var msg = $('bk4-msg'), prev = $('bk4-preview'), pending = null;
+    if (!msg) return;
+    function say(t) { msg.textContent = t || ''; }
+    function show(text) {
+      var o = bk4Read(text);
+      if (!o) { prev.classList.add('hidden'); say('英語マスターの記録のファイルとして読めませんでした。書き出したファイルをそのまま選んでください。'); return; }
+      pending = o;
+      say('');
+      prev.innerHTML = bk4Preview(o);
+      prev.classList.remove('hidden');
+      $('btn-bk4-cancel').onclick = function () { pending = null; prev.classList.add('hidden'); $('bk4-file').value = ''; };
+      $('btn-bk4-merge').onclick = function () { done('merge'); };
+      var armed = false, rb = $('btn-bk4-replace');
+      rb.onclick = function () {
+        if (!armed) {   /* confirm() は GAS・Artifact の枠で効かないので2回押させる */
+          armed = true;
+          rb.textContent = 'この端末の今の記録は置き換わります。もう一度押すと置き換えます';
+          setTimeout(function () { armed = false; rb.textContent = '置き換える'; }, 6000);
+          return;
+        }
+        done('replace');
+      };
+    }
+    function done(how) {
+      if (!pending) return;
+      bk4Apply(pending, how);
+      var s = Object.keys(BK4_NAMES).map(function (k) { var x = bk4Stat(bk4Local(k)); return BK4_NAMES[k] + ' ' + (x ? x.q : 0) + '問'; });
+      pending = null;
+      prev.classList.add('hidden');
+      $('bk4-file').value = '';
+      say('✅ ' + (how === 'merge' ? '合わせました' : '置き換えました') + '（' + s.join('・') + '）。');
+    }
+    $('btn-bk4-save').onclick = function () {
+      var o = bk4Make(), text = JSON.stringify(o);
+      $('bk4-text').value = text;
+      try {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = '英語マスター記録_' + dayKey(new Date()) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 2000);
+      } catch (e) { /* 保存できない枠では下の「文字で出す」を使う */ }
+      var n = Object.keys(o.records).map(function (k) { return BK4_NAMES[k] + ' ' + bk4Stat(o.records[k]).q + '問'; });
+      say('ファイルに書き出しました（' + (n.join('・') || '記録なし') + '）。保存されないときは「文字で出す」を押して、全部コピーしてください。');
+    };
+    $('btn-bk4-text').onclick = function () {
+      if (!$('bk4-text').value) $('bk4-text').value = JSON.stringify(bk4Make());
+      $('bk4-text-wrap').classList.remove('hidden');
+      $('bk4-text').focus(); $('bk4-text').select();
+    };
+    $('bk4-file').onchange = function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (f.size > 20 * 1024 * 1024) { say('ファイルが大きすぎます（20MBまで）。'); return; }
+      var rd = new FileReader();
+      rd.onload = function () { show(rd.result); };
+      rd.onerror = function () { say('ファイルを読めませんでした。'); };
+      rd.readAsText(f);
+    };
+    $('btn-bk4-paste').onclick = function () { show($('bk4-paste').value); };
   }
 
   /** 1問ごとに呼ばれ、級別の累計・その日の学習量・苦手を更新します */
@@ -25649,6 +26475,35 @@ var MENSETSU = {
     return !!(window.google && window.google.script && window.google.script.run);
   }
 
+  /* ---- 版と配布面（2026-12-16） ---- */
+  function emBuild() { return /^__/.test(EM_BUILD) ? '開発版' : EM_BUILD; }
+  /** どこで配っているページか。Artifact 版は amstore.html が window.EM_SURFACE を入れる */
+  function surfaceName() {
+    if (window.EM_SURFACE) return String(window.EM_SURFACE);
+    if (hasScriptRun()) return 'GAS';
+    if (/github\.io$/i.test(location.hostname)) return 'GitHub';
+    if (location.protocol === 'file:') return 'ファイル';
+    return 'その他';
+  }
+  /** 送るデータに版を付ける（GAS が旧版・新しすぎる版を見分けて、記録を失わないようにするため） */
+  function stampVersion(p) {
+    if (!p || typeof p !== 'object') return p;
+    p.schemaVersion = SCHEMA_VERSION;
+    p.emVersion = EM_VERSION;
+    p.surface = surfaceName();
+    if (!p.appVersion) p.appVersion = APP_VERSION;
+    return p;
+  }
+  /** 返事に GAS の版（server）があれば覚える（古い GAS は付けないので「不明」のまま） */
+  function noteServer(res) {
+    if (res && res.server) {
+      var h = health(), g = String(res.server) + (res.schemaMax ? '（データの形 ' + res.schemaMax + ' まで）' : '');
+      if (h.gas !== g) health({ gas: g });
+    }
+    return res;
+  }
+  window.emInfo = { version: EM_VERSION, build: emBuild, surface: surfaceName };
+
   /* 本人の確認（2026-12-02）：ログインのときに作った保管キー・照合値を付けて送る。
      GAS が「名前とキーが合うか」「保管してある照合値と同じか」を見る。パスワードそのものは送らない */
   function withLogin(p) {
@@ -25669,10 +26524,12 @@ var MENSETSU = {
   }
 
   function sendToSheet(payload) {
+    stampVersion(payload);
     if (hasScriptRun()) {
       return new Promise(function (resolve, reject) {
         window.google.script.run
           .withSuccessHandler(function (res) {
+            noteServer(res);
             if (res && res.ok) { resolve(res); return; }
             var e = new Error((res && res.error) ? res.error : 'サーバーがエラーを返しました');
             e.code = res && res.code;
@@ -25695,6 +26552,7 @@ var MENSETSU = {
     })
       .then(function (res) { return res.json(); })
       .then(function (j) {
+        noteServer(j);
         if (j && j.ok) return j;
         var e = new Error((j && j.error) ? j.error : 'サーバーがエラーを返しました');
         e.fromServer = true;
@@ -25842,8 +26700,10 @@ var MENSETSU = {
             '　通信環境と、⚙設定の送信先URLをご確認ください。');
           return;
         }
+        /* 未送信として残し、つながったとき（次に開いた・同期できた・電波が戻った）に送り直す（2026-12-16） */
+        queueSend(payload, err);
         if (lastResult !== r) return;
-        sendState('ng', '⚠ 自動で送れませんでした（' + err.message + '）。電波のよいところで「結果を送信する」を押してください。');
+        sendState('ng', '⏳ 今は送れませんでした（' + err.message + '）。未送信として残したので、つながったときに自動で送ります。');
         $('btn-send').disabled = false;
       }).then(function () { scheduleSync(500); });   // 送ったあとに学習記録もそろえる
     });
@@ -26185,6 +27045,7 @@ var MENSETSU = {
       fr.removeAttribute('srcdoc');
     });
     showApp(loggedIn() ? 'menu' : 'eiken');   // ログインしたら目次のページから（2026-12-01）
+    renderHealth();
   }
 
   function setupError(msg) {
@@ -26614,7 +27475,9 @@ var MENSETSU = {
      GAS配信は google.script.run、それ以外は POST（返事を読む）。返事が読めない環境（file:// など）は、
      読み込みを JSONP（URLには保管キーと照合値＝ハッシュだけ）、保存を no-cors POST ＋読み直して版を確かめる。 */
   function syncCall(payload) {
+    stampVersion(payload);
     function check(res) {
+      noteServer(res);
       if (res && res.ok) return res;
       var e = new Error((res && res.error) || '記録の保管先が応答しませんでした');
       e.code = res && res.code;
@@ -26782,10 +27645,13 @@ var MENSETSU = {
     syncBusy = syncRun(s, 0).then(function () {
       syncDirty = false;
       setSyncNote();
+      health({ id: s.id, syncAt: Date.now(), syncErr: '', syncCode: '' });
+      flushAborts();                              // つながったので、残っている未送信も送る
       return true;
     }, function (err) {
       syncDirty = true;
       setSyncNote(err);
+      health({ id: s.id, syncErr: String(err && err.message || '通信できませんでした'), syncCode: String(err && err.code || ''), syncFailAt: Date.now() });
       return false;
     }).then(function (r) {
       syncBusy = null;
@@ -26820,7 +27686,79 @@ var MENSETSU = {
     }
     el.textContent = msg;
     el.classList.toggle('hidden', !msg);
+    renderHealth();
   }
+
+  /* ---- 同期・送信の健康表示（2026-12-16） ----
+     ホームと目次のページの下に、だれにでも「最終同期日時・未送信件数・同期できない平易な理由・版」を出す。
+     制作者だけ、エラーの詳細・版の情報・未送信の中身（氏名は出さない）を足す。
+     em_health_v1 = { id, syncAt, syncErr, syncCode, syncFailAt, gas }（端末に1つ。ログインした人が変わったら作り直す） */
+  function health(upd) {
+    var h;
+    try { h = JSON.parse(lsGet('em_health_v1') || '{}') || {}; } catch (e) { h = {}; }
+    if (!upd) return h;
+    if (upd.id && h.id && upd.id !== h.id) h = { gas: h.gas };
+    for (var k in upd) if (upd.hasOwnProperty(k)) h[k] = upd[k];
+    lsSet('em_health_v1', JSON.stringify(h));
+    renderHealth();
+    return h;
+  }
+  function stampText(t) {
+    if (!t) return '';
+    var d = new Date(+t), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  /** 同期できていない理由を、生徒にも分かることばで */
+  function plainWhy(h, pend) {
+    if (!syncState()) return '一度ログアウトして、ログインし直すと同期が始まります。';
+    if (!gasUrl() && !hasScriptRun()) return 'この画面には送信先がありません（記録はこの端末の中だけです）。';
+    if (h.syncErr) {
+      if (h.syncCode === 'auth') return 'ほかの端末で別のパスワードが使われています。前と同じパスワードでログインし直してください。';
+      if (h.syncCode === 'moved') return '学年・組・番号が変わっています。⚙設定で今の学年・組・番号にしてください。';
+      if (navigator.onLine === false) return 'インターネットにつながっていません。つながると自動でそろえます。';
+      return '通信できませんでした。電波のよいところで開き直すと、自動でそろえます。';
+    }
+    for (var i = 0; i < pend.length; i++) {
+      if (pend[i]._code === 'who') return '本人の確認ができない未送信があります。ログアウトして、ログインし直してください。';
+    }
+    if (pend.length && navigator.onLine === false) return 'インターネットにつながっていません。つながると自動で送ります。';
+    return '';
+  }
+  function renderHealth() {
+    var boxes = document.querySelectorAll('.em-health');
+    if (!boxes.length) return;
+    var html = '';
+    if (loggedIn()) {
+      var h = health(), me = currentUser();
+      if (h.id && h.id !== me) h = { gas: h.gas };
+      var pend = loadAborts().filter(function (x) { return !x._uid || x._uid === me; });
+      var why = plainWhy(h, pend);
+      html = '<p class="eh-line">🔄 最終同期：<strong>' + (h.syncAt ? esc(stampText(h.syncAt)) : 'まだ') + '</strong>' +
+             '　📮 未送信：<strong>' + pend.length + '件</strong></p>' +
+             (why ? '<p class="eh-why">⚠ ' + esc(why) + '</p>' : '') +
+             '<p class="eh-ver">英語マスター 版' + esc(EM_VERSION) + '（' + esc(emBuild()) + '）・' + esc(surfaceName()) + '</p>';
+      if (isCreator()) {
+        var rows = pend.map(function (x) {
+          return '<li>' + esc(x.action || '結果') + '　' + esc(stampText(x._at)) + '　試した回数 ' + (+x._tries || 0) +
+                 (x._err ? '　理由：' + esc(x._err) + (x._code ? '（' + esc(x._code) + '）' : '') : '') + '</li>';
+        }).join('');
+        html += '<details class="eh-dev"><summary>制作者用の詳細</summary>' +
+                '<p>英語マスター版 ' + esc(EM_VERSION) + '／作成 ' + esc(emBuild()) + '／英検アプリ版 ' + esc(APP_VERSION) +
+                '／データの形 ' + SCHEMA_VERSION + '／配布面 ' + esc(surfaceName()) + '</p>' +
+                '<p>GASの版：' + esc(h.gas || '不明（返事に版が無い＝2026-12-16より前のGASか、まだ通信していない）') + '</p>' +
+                '<p>同期の最後のエラー：' + (h.syncErr ? esc(h.syncErr) + (h.syncCode ? '（' + esc(h.syncCode) + '）' : '') +
+                  '　' + esc(stampText(h.syncFailAt)) : 'なし') + '</p>' +
+                '<p>この端末の未送信（全員分）：' + loadAborts().length + '件</p>' +
+                (rows ? '<ul>' + rows + '</ul>' : '') + '</details>';
+      }
+    }
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].innerHTML = html;
+      boxes[i].classList.toggle('hidden', !html);
+    }
+  }
+  window.addEventListener('online', function () { flushAborts(); if (loggedIn()) scheduleSync(1000); });
+  window.addEventListener('offline', renderHealth);
 
   /** 保管先にこのパスワードの照合値で記録があるか（ほかの端末で変えたパスワードを、この端末でも通すため） */
   function serverPwCheck(id, pw) {
@@ -27250,7 +28188,13 @@ var MENSETSU = {
 
   var ABORT_KEY = 'em_send_pending', abortBusy = false;
   function loadAborts() {
-    try { var q = JSON.parse(localStorage.getItem(ABORT_KEY) || '[]'); return (q instanceof Array) ? q : []; }
+    try {
+      var q = JSON.parse(localStorage.getItem(ABORT_KEY) || '[]');
+      if (!(q instanceof Array)) return [];
+      /* 本人の確認ができないまま（code who）30日たった分は捨てる（2026-12-16 先生の決定） */
+      var cut = Date.now() - 30 * 86400000;
+      return q.filter(function (x) { return !(x && x._code === 'who' && (+x._at || 0) < cut); });
+    }
     catch (e) { return []; }
   }
   function saveAborts(q) {
@@ -27270,12 +28214,28 @@ var MENSETSU = {
     queueSend(p);
   }
   /** 送る分をためてから送る（送れなかった分は次の機会に送り直す） */
-  function queueSend(p) {
+  /* 2026-12-16：結果（4アプリ）も、送れなかったらここに残す。err を渡したとき（いま送って失敗した直後）はすぐには送り直さない。
+     保管キー・照合値・パスワードは列に残さない（送るときに sendAsMe がその時のログインから付け直す）。上限 QUEUE_MAX 件 */
+  var QUEUE_MAX = 200;
+  function queueSend(p, err) {
+    if (!p || !p.submissionId) return false;
     /* だれの分か（送るときにその人の確認を付ける）。ログアウトの途中で知らされることもあるので、行の氏名から作る */
     p._uid = accId(String(p.className || ''), String(p.number || ''), String(p.name || ''));
-    saveAborts(loadAborts().concat([p]).slice(-50));
-    flushAborts();
+    delete p.key; delete p.auth; p.password = '';
+    p._at = p._at || Date.now();
+    if (err) { p._err = String(err.message || err); p._code = String(err.code || ''); p._tries = 1; }
+    var q = loadAborts().filter(function (x) { return x.submissionId !== p.submissionId; });   // 同じ送信は1つだけ
+    saveAborts(q.concat([p]).slice(-QUEUE_MAX));
+    renderHealth();
+    if (!err) flushAborts();
+    return true;
   }
+  /** 英文法・共通テスト単語・中学必修単語（iframe）が、自動で送れなかった結果を預ける（2026-12-16） */
+  window.emQueue = function (p, msg) {
+    if (!p || typeof p !== 'object' || !canAutoSend()) return false;
+    var copy = JSON.parse(JSON.stringify(p));
+    return queueSend(copy, { message: msg || '送れませんでした' });
+  };
 
   /** レーティング戦が1回終わった（または途中で閉じた回を締めた）とき、「レート戦記録」シートへ1行送る（2026-12-02） */
   function logRating(app, info) {
@@ -27325,12 +28285,31 @@ var MENSETSU = {
     var q = loadAborts().filter(function (x) { return !x._uid || x._uid === me; });
     if (abortBusy || !q.length || !me || !(gasUrl() || hasScriptRun())) return;
     abortBusy = true;
-    var p = q[0];
-    sendAsMe(p).then(function () {
-      saveAborts(loadAborts().filter(function (x) { return x.submissionId !== p.submissionId; }));
-      abortBusy = false;
-      flushAborts();
-    }, function () { abortBusy = false; });          // 送れなければ次の機会に送り直す
+    /* 古い順に1件ずつ。GAS がその1件だけを断った（理由 code つき）ときは、理由を残して次へ進む
+       （前は先頭の1件が断られ続けると、後ろが全部止まっていた）。通信できないときは、そこでやめて次の機会に。 */
+    var i = 0;
+    function next() {
+      if (i >= q.length) { abortBusy = false; renderHealth(); return; }
+      var p = q[i++], send = JSON.parse(JSON.stringify(p));
+      ['_uid', '_at', '_err', '_code', '_tries', '_last'].forEach(function (k) { delete send[k]; });
+      sendAsMe(send).then(function () {
+        saveAborts(loadAborts().filter(function (x) { return x.submissionId !== p.submissionId; }));
+        next();
+      }, function (err) {
+        var all = loadAborts();
+        all.forEach(function (x) {
+          if (x.submissionId !== p.submissionId) return;
+          x._err = String(err && err.message || '送れませんでした');
+          x._code = String(err && err.code || '');
+          x._tries = (+x._tries || 0) + 1;
+          x._last = Date.now();
+        });
+        saveAborts(all);
+        if (err && err.code) next();                // この1件だけの理由（本人確認など）→ 次の分は送ってみる
+        else { abortBusy = false; renderHealth(); } // 通信できない → 残りも次の機会に
+      });
+    }
+    next();
   }
 
   window.addEventListener('message', function (e) {
@@ -27526,6 +28505,9 @@ var MENSETSU = {
     $('kl-number').addEventListener('blur', fixNumber);
     $('cfg-number').addEventListener('input', fixNumber);
     $('cfg-number').addEventListener('blur', fixNumber);
+
+    bindBk4();        // 4アプリの記録をまとめてファイルに（2026-12-16）
+    renderHealth();   // 同期・送信の健康表示（2026-12-16）
 
     if (!loggedIn()) { showLogin(); return; }
     renderHome();
