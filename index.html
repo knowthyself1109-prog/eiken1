@@ -5466,7 +5466,11 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
 
   function saveRecord() {
     try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); }
-    catch (e) { /* 保存できなくても学習は続けられるようにする */ }
+    catch (e) {   // 学習は続けられるが、保存できていないことは知らせる（30秒に1回まで。2026-12-22）
+      if (Date.now() - (saveRecord.at || 0) < 30000) return;
+      saveRecord.at = Date.now();
+      toast('⚠ この端末に記録を保存できませんでした。端末の空きを増やしてください。直らないときは先生に知らせてください。');
+    }
   }
 
   /** 1問ごとに呼ばれ、項目別の累計と苦手問題を更新します */
@@ -14502,7 +14506,11 @@ var IIKAE = (function () {
 
   function saveRecord() {
     try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); }
-    catch (e) { /* 保存できなくても学習は続けられるようにする */ }
+    catch (e) {   // 学習は続けられるが、保存できていないことは知らせる（30秒に1回まで。2026-12-22）
+      if (Date.now() - (saveRecord.at || 0) < 30000) return;
+      saveRecord.at = Date.now();
+      notice('⚠ この端末に記録を保存できませんでした。端末の空きを増やしてください。直らないときは先生に知らせてください。');
+    }
   }
 
   /** 1問ごとに呼ばれ、レベル別の累計と苦手単語を更新します */
@@ -19603,7 +19611,11 @@ var WORDS = [
 
   function saveRecord() {
     try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); }
-    catch (e) { /* 保存できなくても学習は続けられるようにする */ }
+    catch (e) {   // 学習は続けられるが、保存できていないことは知らせる（30秒に1回まで。2026-12-22）
+      if (Date.now() - (saveRecord.at || 0) < 30000) return;
+      saveRecord.at = Date.now();
+      notice('⚠ この端末に記録を保存できませんでした。端末の空きを増やしてください。直らないときは先生に知らせてください。');
+    }
   }
 
   /** 1問ごとに呼ばれ、レベル別の累計と苦手単語を更新します */
@@ -31231,7 +31243,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.0';
-  var EM_BUILD = '2026-12-16 21:04';
+  var EM_BUILD = '2026-12-22 18:46';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -31656,9 +31668,25 @@ var KISO_KDIAG = [
     return r;
   }
 
+  /** 端末に保存できなかったとき（空き不足など）：お知らせを出し、直るまでホームと目次の下にも出しておく（2026-12-22） */
+  var saveNg = false, saveWarnAt = 0;
+  function saveWarn() {
+    saveNg = true;
+    if (Date.now() - saveWarnAt < 30000) return;     // 1問ごとに出し続けない
+    saveWarnAt = Date.now();
+    toastMsg('⚠ この端末に記録を保存できませんでした。端末の空きを増やしてください。直らないときは先生に知らせてください。');
+    renderHealth();
+  }
+  function toastMsg(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.remove('show'); }, 7000);
+  }
+
   function saveRecord() {
-    try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); }
-    catch (e) { /* 保存できなくても学習は続けられるようにする */ }
+    try { localStorage.setItem(RECORD_KEY, JSON.stringify(record)); saveNg = false; }
+    catch (e) { saveWarn(); }   // 学習は続けられるが、保存できていないことは知らせる（2026-12-22）
   }
 
   /* ---- 記録の控え ----
@@ -32408,7 +32436,7 @@ var KISO_KDIAG = [
   /* ---------------------------------------------------------
      学習記録（ぜんぶまとめて）2026-12-16 先生の依頼「記録を一本化できないか」
      ・目次のページの <details id="rec-all">。開いたときに、英検・英文法・英語基礎・共通テスト単語・中学必修単語の
-       記録（e1q/g4q/ks1/v4q/jh4 の *_record_v1 の history）を読んで1画面にまとめる。読むだけで、記録は何も書き換えない。
+       記録（e1q/g4q/ks1/v4q/jh4 の *_record_v1 ）を読んで1画面にまとめる。読むだけで、記録は何も書き換えない。
      ・各アプリの「記録」タブ（級・項目ごとの成績、控え、消去）はそのまま。日の区切りはこの画面では 0時。
      --------------------------------------------------------- */
   var REC_ALL_APPS = [
@@ -32416,40 +32444,71 @@ var KISO_KDIAG = [
     { kind: 'ks1', name: '英語基礎', c: '#2E7D32' }, { kind: 'v4q', name: '共通テスト単語', c: '#993C1D' },
     { kind: 'jh4', name: '中学必修単語', c: '#185FA5' }
   ];
-  function recAllRows() {
-    var rows = [];
-    REC_ALL_APPS.forEach(function (a) {
-      var r = null;
-      try { r = JSON.parse(lsGet(a.kind + '_record_v1') || 'null'); } catch (e) { r = null; }
-      ((r && r.history) || []).forEach(function (h) {
-        var c = h.correct != null ? h.correct : h.totalCorrect, t = h.total != null ? h.total : h.totalCount;
-        if (!h.at || !(+t >= 0)) return;
-        rows.push({ at: +h.at, app: a, label: (h.modeLabel ? h.modeLabel + '：' : '') + (h.label || ''), c: +c || 0, t: +t || 0 });
-      });
+  /** 1つのアプリの分。問題数・正答数は各アプリの「記録」と同じ累計を使う（2026-12-22）。
+      真の原因：前は history を足していたが、history は新しい300件だけで、レート戦も入らないため、通算が少なく出ていた */
+  function recAllApp(a) {
+    var r = null, o = { app: a, rows: [], n: 0, t: 0, c: 0, last: 0, day: {}, act: {}, capped: false }, k;
+    try { r = JSON.parse(lsGet(a.kind + '_record_v1') || 'null'); } catch (e) { r = null; }
+    if (!r || typeof r !== 'object') return o;
+    var kiso = a.kind === 'ks1', days = r.days && typeof r.days === 'object' ? r.days : null, hday = {};
+    var key = function (at) { return kiso && window.EMKiso ? EMKiso.dayKey(at) : dayKey(new Date(at)); };
+    (r.history instanceof Array ? r.history : []).forEach(function (h) {
+      var c = h.correct != null ? h.correct : h.totalCorrect, t = h.total != null ? h.total : h.totalCount;
+      if (!h.at || !(+t >= 0)) return;
+      o.rows.push({ at: +h.at, app: a, label: (h.modeLabel ? h.modeLabel + '：' : '') + (h.label || ''), c: +c || 0, t: +t || 0 });
+      k = key(+h.at); hday[k] = (hday[k] || 0) + (+t || 0); o.act[k] = 1;
+      if (+h.at > o.last) o.last = +h.at;
     });
-    rows.sort(function (x, y) { return y.at - x.at; });
-    return rows;
+    o.n = o.rows.length;
+    o.capped = o.n >= HISTORY_MAX;
+    /* レート戦は history に入らないので、日付と最後の日だけここから足す */
+    var ks = (r.rating && r.rating.kinds) || {};
+    for (k in ks) if (ks.hasOwnProperty(k)) (ks[k] && ks[k].hist instanceof Array ? ks[k].hist : []).forEach(function (x) {
+      if (!x || !+x.at) return;
+      var d = key(+x.at); hday[d] = (hday[d] || 0) + (+x.q || 0); o.act[d] = 1;
+      if (+x.at > o.last) o.last = +x.at;
+    });
+    /* 日ごとの数：日ごとの記録（days）を持つアプリはそれを、無いアプリ（単語の2つ）は上で数えた分を使う */
+    if (days) {
+      for (k in days) if (days.hasOwnProperty(k) && days[k]) {
+        var d = days[k];
+        if (+d.n > 0) o.day[k] = +d.n;
+        if (['n', 'learn', 'make', 'rev', 'dg'].some(function (f) { return +d[f] > 0; })) o.act[k] = 1;
+        if (kiso) { o.t += +d.n || 0; o.c += +d.c || 0; }
+      }
+    } else o.day = hday;
+    if (!kiso) {
+      var u = r.grades || r.units || {};
+      for (k in u) if (u.hasOwnProperty(k) && u[k]) { o.t += +u[k].total || 0; o.c += +u[k].correct || 0; }
+    }
+    /* 単語帳だけの日も「学習した日」に入れる（めくった枚数は問題数に入れない） */
+    [r.srs && r.srs.log, r.sk && r.sk.srs && r.sk.srs.log, r.sk && r.sk.dl].forEach(function (lg) {
+      if (lg && typeof lg === 'object') for (var dn in lg) {
+        if (lg.hasOwnProperty(dn) && lg[dn] instanceof Array && +lg[dn][0] > 0) o.act[new Date(+dn * 86400000).toISOString().slice(0, 10)] = 1;
+      }
+    });
+    return o;
   }
   function renderAllRecord() {
     var host = $('rec-all-body');
     if (!host) return;
-    var rows = recAllRows(), h = [], byDay = {}, per = {};
-    rows.forEach(function (x) {
-      var k = dayKey(new Date(x.at));
-      byDay[k] = (byDay[k] || 0) + x.t;
-      var p = per[x.app.kind] || (per[x.app.kind] = { n: 0, t: 0, c: 0, last: 0 });
-      p.n++; p.t += x.t; p.c += x.c; if (x.at > p.last) p.last = x.at;
+    var rows = [], h = [], byDay = {}, act = {}, per = {}, tot = 0, cor = 0, capped = false, k;
+    REC_ALL_APPS.forEach(function (a) {
+      var o = recAllApp(a);
+      per[a.kind] = o; rows = rows.concat(o.rows); tot += o.t; cor += o.c; capped = capped || o.capped;
+      for (k in o.day) byDay[k] = (byDay[k] || 0) + o.day[k];
+      for (k in o.act) act[k] = 1;
     });
-    var tot = 0, cor = 0;
-    rows.forEach(function (x) { tot += x.t; cor += x.c; });
-    var st = 0, k = todayKey();
-    if (!byDay[k]) k = shiftDay(k, 1);              // 今日まだなら昨日から数える
-    while (byDay[k]) { st++; k = shiftDay(k, 1); }
+    rows.sort(function (x, y) { return y.at - x.at; });
+    var st = 0;
+    k = todayKey();
+    if (!act[k]) k = shiftDay(k, 1);              // 今日まだなら昨日から数える
+    while (act[k]) { st++; k = shiftDay(k, 1); }
     h.push('<div class="stat-grid">');
-    h.push(statTile('取り組んだ回数', rows.length + ' 回'));
+    h.push(statTile('取り組んだ回数', rows.length + ' 回' + (capped ? '以上' : '')));
     h.push(statTile('解いた問題', tot + ' 問'));
     h.push(statTile('通算正答率', (tot ? Math.round(cor / tot * 100) : 0) + ' %'));
-    h.push(statTile('学習した日数', Object.keys(byDay).length + ' 日'));
+    h.push(statTile('学習した日数', Object.keys(act).length + ' 日'));
     h.push(statTile('連続日数', st + ' 日', st > 0 ? 'good' : ''));
     h.push('</div>');
     h.push('<h3 class="rec-h">この2週間（5つの合計）</h3>');
@@ -32464,8 +32523,8 @@ var KISO_KDIAG = [
     h.push('<h3 class="rec-h">アプリごと</h3><div class="rec-table"><table><thead><tr><th>アプリ</th><th>回数</th><th>問題</th><th>最後</th></tr></thead><tbody>');
     REC_ALL_APPS.forEach(function (a) {
       var p = per[a.kind];
-      h.push('<tr><td class="lv" style="color:' + a.c + '">' + esc(a.name) + '</td>' + (p
-        ? '<td>' + p.n + '回</td><td>' + p.t + '問<small>正答率 ' + (p.t ? Math.round(p.c / p.t * 100) : 0) + '%</small></td><td class="dt">' + fmtDate(p.last).slice(5, 10) + '</td>'
+      h.push('<tr><td class="lv" style="color:' + a.c + '">' + esc(a.name) + '</td>' + (p.n || p.t || p.last
+        ? '<td>' + p.n + '回' + (p.capped ? '以上' : '') + '</td><td>' + p.t + '問<small>正答率 ' + (p.t ? Math.round(p.c / p.t * 100) : 0) + '%</small></td><td class="dt">' + (p.last ? fmtDate(p.last).slice(5, 10) : '－') + '</td>'
         : '<td colspan="3" class="dt">まだ記録がありません</td>') + '</tr>');
     });
     h.push('</tbody></table></div>');
@@ -33407,7 +33466,7 @@ var KISO_KDIAG = [
   var ACC_KEY = 'em_accounts_v1', CUR_KEY = 'em_current_v1';
   var USER_DATA_KEYS = ['e1q_record_v1', 'g4q_record_v1', 'v4q_record_v1', 'jh4_record_v1', 'ks1_record_v1'];   // jh4＝中学必修単語（2026-11-25）、ks1＝英語基礎（2026-12-16）
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { if (v !== null) saveWarn(); } }
   function loadAccounts() { try { return JSON.parse(lsGet(ACC_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function saveAccounts(a) { lsSet(ACC_KEY, JSON.stringify(a)); }
   function currentUser() { return lsGet(CUR_KEY); }
@@ -34308,13 +34367,15 @@ var KISO_KDIAG = [
       var h = health(), me = currentUser();
       if (h.id && h.id !== me) h = { gas: h.gas };
       var pend = loadAborts().filter(function (x) { return !x._uid || x._uid === me; });
-      var why = plainWhy(h, pend);
+      var why = plainWhy(h, pend), qw = queueWarn();
       html = '<p class="eh-line">🔄 最終同期：<strong>' + (h.syncAt ? esc(stampText(h.syncAt)) : 'まだ') + '</strong>' +
              '　📮 未送信：<strong>' + pend.length + '件</strong>' +
              (function () {   // 英語基礎の分は先生のGASの更新待ち（2026-12-16）
                var w = pend.filter(function (x) { return x.needGas && !gasAtLeast(x.needGas); }).length;
                return w ? '<small>（うち英語基礎 ' + w + '件は先生のGASの更新待ち。記録は端末に残っています）</small>' : '';
              })() + '</p>' +
+             (saveNg ? '<p class="eh-why">⚠ この端末に記録を保存できていません。端末の空きを増やしてください。</p>' : '') +
+             (qw ? '<p class="eh-why">⚠ ' + esc(qw) + '</p>' : '') +
              (why ? '<p class="eh-why">⚠ ' + esc(why) + '</p>' : '') +
              '<p class="eh-ver">英語マスター 版' + esc(EM_VERSION) + '（' + esc(emBuild()) + '）・' + esc(surfaceName()) + '</p>';
       if (isCreator()) {
@@ -34782,7 +34843,7 @@ var KISO_KDIAG = [
   }
   function saveAborts(q) {
     try { if (q.length) localStorage.setItem(ABORT_KEY, JSON.stringify(q)); else localStorage.removeItem(ABORT_KEY); }
-    catch (e) { /* 保存できなくても学習は続けられる */ }
+    catch (e) { saveWarn(); }
   }
   function logAbort(app, info) {
     if (!info || !canAutoSend()) return;             // 制作者・未設定のときは送らない（自動送信と同じ条件）
@@ -34799,7 +34860,30 @@ var KISO_KDIAG = [
   /** 送る分をためてから送る（送れなかった分は次の機会に送り直す） */
   /* 2026-12-16：結果（4アプリ）も、送れなかったらここに残す。err を渡したとき（いま送って失敗した直後）はすぐには送り直さない。
      保管キー・照合値・パスワードは列に残さない（送るときに sendAsMe がその時のログインから付け直す）。上限 QUEUE_MAX 件 */
-  var QUEUE_MAX = 200;
+  /* 2026-12-22：英語基礎の分は別に数える（先生のGASの更新待ちで長くたまるため）。前は60件を超えると古い結果から黙って捨てていた。
+     待っている間は、新しい60件だけ1問ごとの明細を持ち、それより古い分は1回分の結果（正解数など）だけにして端末の空きを守る。 */
+  var QUEUE_MAX = 200, KISO_QUEUE_MAX = 300, KISO_DETAIL_MAX = 60;
+  function trimQueue(q) {
+    var wait = !gasAtLeast(KISO_GAS), ks = 0, other = 0, lost = 0, out = [];
+    for (var i = q.length - 1; i >= 0; i--) {          // 新しい順に数える
+      var x = q[i];
+      if (x.action === 'kisoLog') {
+        if (++ks > KISO_QUEUE_MAX) { lost++; continue; }
+        if (wait && ks > KISO_DETAIL_MAX && x.details && x.details.length) x.details = [];
+      } else if (++other > QUEUE_MAX) { lost++; continue; }
+      out.unshift(x);
+    }
+    if (lost) toastMsg('⚠ 送れていない結果が多すぎるため、古い分は先生に届きません（この端末の学習記録には残っています）。先生に知らせてください。');
+    return out;
+  }
+  /** 送れていない分が上限の8割を超えたら知らせる */
+  function queueWarn() {
+    var ks = 0, other = 0;
+    loadAborts().forEach(function (x) { if (x.action === 'kisoLog') ks++; else other++; });
+    if (ks >= KISO_QUEUE_MAX || other >= QUEUE_MAX) return '送れていない結果が上限に達し、古い分から先生に届かなくなっています。先生に知らせてください。';
+    if (ks >= KISO_QUEUE_MAX * 0.8 || other >= QUEUE_MAX * 0.8) return '送れていない結果がたまっています（上限に近づいています）。先生に知らせてください。';
+    return '';
+  }
   function queueSend(p, err) {
     if (!p || !p.submissionId) return false;
     /* だれの分か（送るときにその人の確認を付ける）。ログアウトの途中で知らされることもあるので、行の氏名から作る */
@@ -34808,7 +34892,7 @@ var KISO_KDIAG = [
     p._at = p._at || Date.now();
     if (err) { p._err = String(err.message || err); p._code = String(err.code || ''); p._tries = 1; }
     var q = loadAborts().filter(function (x) { return x.submissionId !== p.submissionId; });   // 同じ送信は1つだけ
-    saveAborts(q.concat([p]).slice(-QUEUE_MAX));
+    saveAborts(trimQueue(q.concat([p])));
     renderHealth();
     if (!err) flushAborts();
     return true;
@@ -34948,15 +35032,6 @@ var KISO_KDIAG = [
       return { no: +d.no || 0, id: String(d.id || '').slice(0, 40), type: String(d.step || ''), question: String(d.question || '').slice(0, 300),
                correct: String(d.correct || '').slice(0, 200), selected: String(d.selected || '').slice(0, 200), ok: !!d.ok };
     });
-    /* GAS の更新を待つ間に、ほかのアプリの未送信を押し出さないよう、待っている英語基礎は60件まで（古い順に捨てる） */
-    if (!gasAtLeast(KISO_GAS)) {
-      var all = loadAborts(), ks = all.filter(function (y) { return y.action === 'kisoLog'; });
-      if (ks.length >= 60) {
-        var drop = {};
-        ks.slice(0, ks.length - 59).forEach(function (y) { drop[y.submissionId] = 1; });
-        saveAborts(all.filter(function (y) { return !drop[y.submissionId]; }));
-      }
-    }
     queueSend({ action: 'kisoLog', submissionId: 'ks-' + makeId(), appVersion: APP_VERSION, app: '英語基礎', needGas: KISO_GAS,
                 kind: String(x.type || '').slice(0, 20), unit: String(x.unit || '').slice(0, 20), content: String(x.content || '').slice(0, 80),
                 className: cfg.className || '', number: String(cfg.number || ''), name: String(cfg.name || ''), password: '',
