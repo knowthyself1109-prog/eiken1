@@ -735,7 +735,7 @@ body { padding-top: 70px; }
   position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px);
   max-width: calc(100% - 32px); background: #263238; color: #fff;
   padding: 11px 18px; border-radius: 10px; font-size: 14px; line-height: 1.5;
-  box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 100;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 2200;   /* 目次（1500）・設定（2100）より上（2026-12-23） */
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -31243,7 +31243,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.0';
-  var EM_BUILD = '2026-12-22 18:46';
+  var EM_BUILD = '2026-12-23 08:27';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -33492,8 +33492,35 @@ var KISO_KDIAG = [
     $('setup-error').classList.add('hidden');
     resetNewUserField();
   }
-  function stashUser(id) { USER_DATA_KEYS.forEach(function (k) { lsSet(slotKey(id, k), lsGet(k)); }); }
-  function unstashUser(id) { USER_DATA_KEYS.forEach(function (k) { lsSet(k, lsGet(slotKey(id, k))); }); }
+  /** 記録を [元, 先] の組ごとに写す（2026-12-23）。空きが足りず写せないときは、元を消してから先へ入れる（2人分の空きが要らない）。
+      それでも入らなければ全部もとに戻して false を返す。呼ぶ側は false なら何も消さずに止める */
+  var NO_SPACE_MSG = '端末の空きが足りないため、記録を出せませんでした。記録は消えていません。端末の空きを増やして、もう一度押してください。';
+  function carryKeys(pairs) {
+    function put(k, v) {
+      try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* 下で確かめる */ }
+      return lsGet(k) === v;
+    }
+    function undo(d) { put(d.to, null); put(d.from, d.v); put(d.to, d.old); }
+    var done = [];
+    for (var i = 0; i < pairs.length; i++) {
+      var d = { from: pairs[i][0], to: pairs[i][1] };
+      d.v = lsGet(d.from);
+      d.old = lsGet(d.to);
+      done.push(d);
+      if (put(d.to, d.v)) continue;
+      put(d.to, null);
+      put(d.from, null);
+      if (put(d.to, d.v)) continue;
+      while (done.length) undo(done.pop());
+      return false;
+    }
+    return true;
+  }
+  /** しまう：今の記録が無いものは、しまってある方を消さずに残す（記録を消す操作は空の記録を保存するので、無い＝読めなかった） */
+  function stashUser(id) {
+    return carryKeys(USER_DATA_KEYS.filter(function (k) { return lsGet(k) !== null; }).map(function (k) { return [k, slotKey(id, k)]; }));
+  }
+  function unstashUser(id) { return carryKeys(USER_DATA_KEYS.map(function (k) { return [slotKey(id, k), k]; })); }
 
   /* ---------------------------------------------------------
      学年・組（2026-11-25）：選ぶ形にして「2年3組」の形で保存する
@@ -33539,16 +33566,21 @@ var KISO_KDIAG = [
     var accs = loadAccounts(), a = accs[oldId];
     if (!a || oldId === newId) return Promise.resolve(false);
     return Promise.all([syncKeys(oldId, pw), syncKeys(newId, pw)]).then(function (k) {
+      /* 記録を先に移し、移せたときだけ登録を書き換える（空き不足で記録が消えないように。2026-12-23） */
+      var moves = USER_DATA_KEYS.concat(['syncbase']).filter(function (s) { return lsGet(slotKey(oldId, s)) !== null; });
+      if (!carryKeys(moves.map(function (s) { return [slotKey(oldId, s), slotKey(newId, s)]; }))) throw new Error('空き不足');
+      moves.forEach(function (s) { lsSet(slotKey(oldId, s), null); });
       a.className = klass;
       a.number = no;
       a.nendo = nendo();
       accs[newId] = a;
       delete accs[oldId];
       saveAccounts(accs);
-      USER_DATA_KEYS.concat(['syncbase']).forEach(function (s) {
-        var v = lsGet(slotKey(oldId, s));
-        if (v !== null) { lsSet(slotKey(newId, s), v); lsSet(slotKey(oldId, s), null); }
-      });
+      if (!loadAccounts()[newId]) {
+        carryKeys(moves.map(function (s) { return [slotKey(newId, s), slotKey(oldId, s)]; }));
+        moves.forEach(function (s) { if (lsGet(slotKey(oldId, s)) !== null) lsSet(slotKey(newId, s), null); });
+        throw new Error('空き不足');
+      }
       var sb = loadSyncBase(newId);
       delete sb.rateSent;                         // 新しい学年・組で順位の保管をやり直す
       sb.pendingMove = { fromKey: k[0].key, fromAuth: k[0].auth, toKey: k[1].key };
@@ -33699,8 +33731,14 @@ var KISO_KDIAG = [
     var legacy = (first && cfg && cfg.pwHash) ? cfg : null; // ログインの仕組みの前に決めたパスワード
 
     function finish(a, inherit) {
-      if (!inherit) unstashUser(id);          // その人の記録を出す（初めての人は空から）
+      /* その人の記録を出す（初めての人は空から）。出せないまま入ると空の記録で上書きしてしまうので、入らずに止める */
       lsSet(CUR_KEY, id);
+      if (currentUser() !== id || (!inherit && !unstashUser(id))) {
+        lsSet(CUR_KEY, null);
+        if (inherit) { delete accs[id]; saveAccounts(accs); }   // 次も「最初のログイン」として今までの記録を引き継ぐ
+        setupError(NO_SPACE_MSG);
+        return;
+      }
       saveCfg({
         version: APP_VERSION, salt: a.salt, pwHash: a.pwHash,
         gasUrl: $('setup-url').value.trim() || DEFAULT_GAS_URL,
@@ -33775,6 +33813,9 @@ var KISO_KDIAG = [
                 $('btn-setup-move').disabled = false;
                 $('setup-move').classList.add('hidden');
                 finish(loadAccounts()[id], false);
+              }, function () {
+                $('btn-setup-move').disabled = false;
+                setupError(NO_SPACE_MSG);
               });
             };
           });
@@ -34429,7 +34470,11 @@ var KISO_KDIAG = [
 
   function logoutNow() {
     var id = currentUser();
-    if (id) stashUser(id);                    // その人の記録をしまう
+    if (id && !stashUser(id)) {               // その人の記録をしまう。しまえなければ、消さずにログインしたままにする
+      toastMsg('⚠ 端末の空きが足りないため、ログアウトしませんでした。記録は消えていません。端末の空きを増やして、もう一度押してください。');
+      if (syncDirty) scheduleSync(1000);
+      return;
+    }
     USER_DATA_KEYS.forEach(function (k) { lsSet(k, null); });
     lsSet(STORAGE_KEY, null);
     lsSet('g4q_setup_v1', null);
