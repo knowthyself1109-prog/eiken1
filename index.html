@@ -932,6 +932,9 @@ body { padding-top: 70px; }
 .gp-notice.hidden { display: none; }
 .gp-notice p { margin: 0 0 8px; }
 .gp-days u { display: block; text-decoration: none; font-size: 11px; line-height: 1.1; }
+.gp-why { background: #F3F1FB; border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.gp-why ul { margin: 6px 0; padding-left: 1.3em; line-height: 1.65; }
+.gp-late .gp-btns { margin-top: 6px; }
 
 </style>
 <style>
@@ -1834,7 +1837,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
     </button>
     <!-- 2026-12-16 先生の指示：診断は親アプリの下に少し右にずらして並べる（どのグループか分かるように） -->
     <button class="menu-card sub" data-app="eiken" data-go="ekdiag" style="--mc:#534AB7">
-      <span class="mc-name">🔍 英検レベル診断</span><span class="mc-desc">4択12問・時間制限なし。結果から英検の学習計画を作れる</span>
+      <span class="mc-name">🔍 英検レベル診断</span><span class="mc-desc">4択12問・時間制限なし。結果に合わせて試験までの計画を作れる</span>
     </button>
     <button class="menu-card" data-app="bunpo" style="--mc:#0F6E56">
       <span class="mc-name">英文法対策</span><span class="mc-desc">16の文法項目のテスト・練習・大学入試</span>
@@ -5739,8 +5742,17 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     if (!cfg || !cfg.pwHash) return;
     /* 基礎トレーニング（2026-12-16）：目次の「英語基礎トレーニング」「英検レベル診断」から */
     if (m.to === 'kiso' || m.to === 'kisodiag') { if (window.KisoUI) window.KisoUI.go(m.v || m.to, m.arg); return; }   // v/arg：英検対策の診断・計画から単元へ（2026-12-16）
-    if (m.to !== 'shindan') return;
+    if (m.to !== 'shindan' && m.to !== 'unit' && m.to !== 'weak') return;
     if (state && !$('screen-quiz').classList.contains('hidden')) return;
+    /* 目次の「試験までの計画」から：弱い項目の練習・苦手の練習（2026-12-23） */
+    if (m.to === 'weak') { startQuiz({ mode: 'practice', kind: 'weak', count: +m.n || 10, units: [] }); return; }
+    if (m.to === 'unit') {
+      var pu = String(m.u || ''), ps = record.units[pu], basic = !ps || !ps.total || ps.correct / ps.total < 0.7;
+      if (UNIT_ORDER.indexOf(pu) < 0) return;
+      startQuiz({ mode: 'practice', kind: 'practice', unit: pu, count: +m.n || 10, diff: basic ? 1 : 0,
+                  label: pu + (basic ? '（基本）' : '') + '　' + (+m.n || 10) + '問', units: [pu] });
+      return;
+    }
     startQuiz({ mode: 'shindan', kind: 'shindan', label: '苦手診断', units: UNIT_ORDER.slice() });
   });
   function emAbort() {
@@ -9450,7 +9462,7 @@ var KISO_KDIAG = [
   function hideAnswers(uid) { var a = assignOf(uid); return !!(a && (!R.units[uid] || R.units[uid].asgDone !== a.key)); }
 
   /* ---------- ノルマ ---------- */
-  function dailyMin() { return (R.plan && +R.plan.mins) || (R.quota && +R.quota.mins) || 20; }
+  function dailyMin() { return inParent() ? (R.quota && +R.quota.mins) || (R.plan && +R.plan.mins) || 20 : (R.plan && +R.plan.mins) || (R.quota && +R.quota.mins) || 20; }
   function goalToday() {
     var d = D();
     if (d.goal) return d.goal;
@@ -9586,9 +9598,12 @@ var KISO_KDIAG = [
     KISO_UNITS.forEach(function (u) { if (ready(u.id) && !isDone(u.id) && list.indexOf(u.id) < 0) list.push(u.id); });
     return list.length ? list : KISO_UNITS.filter(function (u) { return ready(u.id); }).map(function (u) { return u.id; });
   }
-  function planTasks(k) {
+  function planTasks(k, old) {
     var p = R.plan;
     if (!p || !p.exam || k > p.exam || k < p.created || isOff(k)) return [];
+    /* 英語マスターの中では、前の学習計画は新しいタスクを出さない（目次の「試験までの計画」に一本化、2026-12-23）。
+       前の日の分と今日もう済ませた分は、これまでの達成・連続日数が変わらないように今までどおり数える */
+    if (inParent() && !old && k >= today()) return k > today() ? [] : planTasks(k, 1).filter(function (x) { return R.tasks[x.id]; });
     var ph = phaseOf(k);
     if (!ph) return [];
     var M = +p.mins || 20, i = planDayIndex(k), g = p.grade, out = [];
@@ -9616,6 +9631,7 @@ var KISO_KDIAG = [
   }
   /** 今日やる計画タスク（前の日にできなかった分を足す。1日の上限＝計画の時間の1.5倍。あふれた分は数だけ出す） */
   function todayTasks() {
+    if (inParent()) return { list: [], over: 0 };
     var t = today(), list = planTasks(t), cap = (R.plan ? +R.plan.mins : 20) * 1.5, used = 0, over = 0;
     list.forEach(function (x) { used += x.min; });
     for (var b = 1; b <= 3; b++) {
@@ -9628,7 +9644,7 @@ var KISO_KDIAG = [
     return { list: list, over: over };
   }
   function planProg() {
-    if (!R.plan) return null;
+    if (!R.plan || inParent()) return null;
     var t = today(), k = R.plan.created, all = 0, done = 0;
     for (var i = 0; i < 400 && k < t; i++) {
       planTasks(k).forEach(function (x) { all++; if (R.tasks[x.id]) done++; });
@@ -9639,13 +9655,27 @@ var KISO_KDIAG = [
     if (all && done >= all && tt.length && td === tt.length) st = '先行';
     return { all: all, done: done, st: st };
   }
-  function planProgText() { var p = planProg(); return p ? p.st + '（' + p.done + '/' + p.all + '）' : ''; }
+  /** 英語マスターの中では、目次の「試験までの計画」の様子を先生のシートに出す（2026-12-23） */
+  function newPlanText() {
+    try {
+      var g = (JSON.parse(localStorage.getItem('e1q_record_v1') || 'null') || {}).gp || {}, out = [];
+      [['eiken', '英検'], ['kyotsu', '共テ']].forEach(function (x) {
+        var p = g[x[0]], l = (g.log || {})[x[0]] || {}, n = 0;
+        if (!p || p.dead || !p.exam || p.exam < today()) return;
+        for (var k in l) if (l.hasOwnProperty(k) && k >= p.from && +l[k].r >= 1) n++;
+        out.push(x[1] + p.goal + ' あと' + K.diffDays(today(), p.exam) + '日・達成' + n + '日');
+      });
+      return out.join('／').slice(0, 40);
+    } catch (e) { return ''; }
+  }
+  function planProgText() { if (inParent()) return newPlanText(); var p = planProg(); return p ? p.st + '（' + p.done + '/' + p.all + '）' : ''; }
 
   /* =========================================================
      画面
      ========================================================= */
   function root() { return $('kiso-root') || $('ek-root'); }
   function show(name, arg) {
+    if (EK && name === 'plan') { tell({ em: 'planGo' }); return; }      // 計画は目次の「試験までの計画」で（2026-12-23）
     /* 英検モード（親）は 診断・計画・そのトップだけ。単元などは英文法対策の基礎へ渡す */
     if (EK && !EK_VIEWS[name]) { tell({ em: 'kisoGo', v: name, arg: arg }); return; }
     /* 基礎（英文法の中）では、英検レベル診断・学習計画は英検対策のタブ「診断」へ。単体で開いたときだけここで出す */
@@ -9725,7 +9755,7 @@ var KISO_KDIAG = [
          '<span>' + q.doneMin + ' / ' + q.g.mins + '分（目安）</span><span>🔥 連続' + st + '日</span></div></div>' +
          '<p class="ks-cheer">' + esc(cheer(q, st)) + '</p>';
     var rows = [['まなぶ', q.d.learn || 0, q.g.learn, '単元'], ['ためす', q.d.n || 0, q.g.q, '問'], ['つくる', q.d.make || 0, q.g.make, '問'], ['復習', q.d.rev || 0, q.g.rev, '件']];
-    if (q.g.plan) rows.push(['計画タスク', q.planDone, q.g.plan, '件']);
+    if (q.g.plan && !inParent()) rows.push(['計画タスク', q.planDone, q.g.plan, '件']);
     h += '<div class="ks-qrows">' + rows.map(function (x) {
       var ok = x[2] && x[1] >= x[2];
       return '<div class="ks-qrow' + (ok ? ' ok' : '') + '"><span>' + x[0] + '</span><span>' + (x[2] ? x[1] + ' / ' + x[2] : x[1]) + x[3] + (ok ? ' ✓' : '') + '</span></div>';
@@ -9751,7 +9781,7 @@ var KISO_KDIAG = [
     h += '<div class="ks-menu">' +
          '<button class="menu-card-s" data-go="units">📚 単元一覧<small>第1〜34回＋復習A〜D</small></button>' +
          '<button class="menu-card-s" data-go="map">🗺 復習マップ</button>' +
-         '<button class="menu-card-s" data-go="plan">📅 英検 学習計画（英検対策で）' + (R.plan ? '<small>' + esc(R.plan.grade) + '・あと' + Math.max(0, K.diffDays(today(), R.plan.exam)) + '日</small>' : '') + '</button>' +
+         '<button class="menu-card-s" data-go="plan">' + (inParent() ? '📅 試験までの計画（目次で）' : '📅 英検 学習計画（英検対策で）') + (R.plan && !inParent() ? '<small>' + esc(R.plan.grade) + '・あと' + Math.max(0, K.diffDays(today(), R.plan.exam)) + '日</small>' : '') + '</button>' +
          '<button class="menu-card-s" data-go="prog">📈 進み具合・バッジ</button></div>';
     if (allDone) h += '<div class="ks-assign done">🎓 準備できている基礎の回はすべて完了しました。<button class="set-btn" data-go="nyushi">入試英文法（16項目）へ</button></div>';
     r.innerHTML = h;
@@ -10417,13 +10447,8 @@ var KISO_KDIAG = [
       ? '<div><strong>英検レベル診断：' + esc(dg.label) + '</strong><small>' + md(dg.day) + 'に受けた結果（語彙・文法の目安）</small></div><button class="ghost-btn small" data-go="diag">もう一度診断</button>'
       : '<div><strong>🔍 英検レベル診断（12問・時間制限なし）</strong><small>受けると、学習計画と、復習すべき基礎の回が分かります</small></div><button class="primary-btn" data-go="diag">診断を受ける</button>') + '</div>';
     if (R.diag.length > 1) h += '<div class="card">' + diagGraph() + '</div>';
-    h += '<div class="card"><h3 class="ks-h3">📅 英検 学習計画</h3>';
-    if (p && p.exam >= today()) {
-      var pr = planProg();
-      h += '<p>' + esc(p.grade) + 'まで あと<strong>' + K.diffDays(today(), p.exam) + '</strong>日（試験日 ' + esc(p.exam) + '）' + (pr ? '　進み具合：<strong>' + pr.st + '</strong>' : '') + '</p>' +
-           '<h3 class="ks-h3">今日のタスク</h3>' + taskList(todayTasks().list) + '<button class="ghost-btn wide" data-go="plan">計画を全部見る・作り直す</button>';
-    } else if (dg) h += '<p class="hint">診断の結果と試験日から、毎日の計画を作ります。</p><button class="primary-btn wide" data-go="plan">学習計画を作る</button>';
-    else h += '<p class="hint">計画は、英検レベル診断の結果をもとに作ります。先に診断を受けよう。</p>';
+    h += '<div class="card"><h3 class="ks-h3">📅 試験までの計画</h3><p class="hint">診断の結果と解いた記録に合わせて、試験日までの1日ごとのノルマを作ります。計画は目次のいちばん上で見られます。' +
+         (p ? '前の「英検 学習計画」はこちらにまとめました（これまでの記録は残っています）。' : '') + '</p><button class="primary-btn wide" data-go="plan">試験までの計画を開く</button>';
     h += '</div><p class="hint">基礎の回（第1〜34回）の学習・基礎診断は、英文法対策の「英語基礎トレーニング」で。</p>' +
          '<button class="ghost-btn wide" data-go="units">英語基礎トレーニングを開く</button>';
     r.innerHTML = h; wire(r); bindPlanTasks(r);
@@ -10559,9 +10584,9 @@ var KISO_KDIAG = [
   }
   function vQuota(r) {
     var q = R.quota || {}, g = goalToday();
-    r.innerHTML = head('ノルマの設定') + '<div class="card"><p class="hint">' + (R.plan ? '学習計画の1日の時間（' + R.plan.mins + '分）から自動で決めています。' : '1日の時間から自動で決めています。') +
+    r.innerHTML = head('ノルマの設定') + '<div class="card"><p class="hint">' + (R.plan && !inParent() ? '学習計画の1日の時間（' + R.plan.mins + '分）から自動で決めています。' : '1日の時間から自動で決めています。') +
       '変えた内容は<strong>明日から</strong>使います（今日の目標は今日のまま）。</p>' +
-      (R.plan ? '' : '<label class="field"><span>1日の時間</span><select id="ks-qm">' + [10, 20, 30, 45, 60].map(function (m) { return '<option' + (dailyMin() === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>') +
+      (R.plan && !inParent() ? '' : '<label class="field"><span>1日の時間</span><select id="ks-qm">' + [10, 20, 30, 45, 60].map(function (m) { return '<option' + (dailyMin() === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>') +
       '<label class="field"><span>まなぶ（単元）</span><input type="number" id="ks-ql" min="0" max="5" value="' + (q.learn != null ? q.learn : '') + '" placeholder="自動（' + g.learn + '）"></label>' +
       '<label class="field"><span>ためす（問）</span><input type="number" id="ks-qq" min="0" max="200" value="' + (q.q != null ? q.q : '') + '" placeholder="自動（' + g.q + '）"></label>' +
       '<label class="field"><span>つくる（問）</span><input type="number" id="ks-qk" min="0" max="30" value="' + (q.make != null ? q.make : '') + '" placeholder="自動（' + g.make + '）"></label>' +
@@ -14811,6 +14836,15 @@ var IIKAE = (function () {
   function emTell(m) {
     try { if (window.parent && window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) { /* 単体のときは何もしない */ }
   }
+  /* 英語マスターの目次の「試験までの計画」から：そのレベルの練習・苦手の練習を始める（2026-12-23）。解いている途中・ログイン前は何もしない */
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (e.source !== window.parent || window.parent === window || !m || m.em !== 'go' || !cfg || !cfg.pwHash) return;
+    if (state && !$('screen-quiz').classList.contains('hidden')) return;
+    var n = +m.n || 10;
+    if (m.to === 'weak') startQuiz({ mode: 'practice', kind: 'weak', style: 'choice', dir: 'e2j', count: n, units: [] });
+    else if (m.to === 'unit' && UNIT_ORDER.indexOf(m.u) >= 0) startQuiz({ mode: 'practice', kind: 'practice', style: 'choice', dir: 'e2j', unit: m.u, count: n, label: m.u + '　' + n + '問（英語→意味・4択）', units: [m.u] });
+  });
   function emAbort() {
     if (!state || state.spec.mode !== 'test') return;   // 中断の記録はテストだけ（ほかの画面に移れないのはテストだけなので）
     var mi = MODE_INFO[state.spec.mode];
@@ -29284,9 +29318,11 @@ var MENSETSU = {
   var KIND = { eiken: { name: '英検', c: '#534AB7' }, kyotsu: { name: '共通テスト', c: '#993C1D' } };
   var ITEM = {
     q1: { n: '第1問', u: '問' }, word: { n: '単語・熟語', u: '問' }, weak: { n: '苦手の解き直し', u: '問' },
+    low: { n: '土台の単語', u: '問' }, kiso: { n: '英語基礎', u: '問' },     // レベルに合わせた計画だけに出る（2026-12-23）
     mock: { n: '本番形式', u: '回' }, tango: { n: '共通テスト単語', u: '問' }, bunpo: { n: '英文法', u: '問' }
   };
   var PHASE = {
+    f: { eiken: '⓪ 土台づくり', kyotsu: '⓪ 土台づくり' },
     a: { eiken: '① ひと通り解く', kyotsu: '① ひと通り解く' },
     b: { eiken: '② 苦手をつぶす', kyotsu: '② 苦手をつぶす（各アプリの「苦手」から解こう）' },
     c: { eiken: '③ 直前の仕上げ', kyotsu: '③ 直前の仕上げ（各アプリの「苦手」から解こう）' }
@@ -29309,7 +29345,7 @@ var MENSETSU = {
   /* ---------- 計画の中身（日ごとのノルマは保存せず、計画の条件から毎回同じものを計算する） ---------- */
   var memo = {};
   function layout(kind, p) {
-    var sig = kind + JSON.stringify([p.start, p.end, p.exam, p.off, p.cap, p.pool]);
+    var sig = kind + JSON.stringify([p.start, p.end, p.exam, p.off, p.cap, p.pool, p.lv]);
     if (memo[kind] && memo[kind].sig === sig) return memo[kind];
     var span = diff(p.start, p.exam), lastC = add(p.exam, -(span >= 21 ? 7 : span >= 7 ? 2 : 0));
     var main = [], fin = [], i, k;
@@ -29318,33 +29354,57 @@ var MENSETSU = {
       if (p.off.indexOf(toDate(k).getDay()) >= 0) continue;
       if (k > p.end || k >= lastC) fin.push(k); else main.push(k);
     }
-    var nA = Math.max(1, Math.round(main.length * 0.75)), items = Object.keys(p.pool), T = 0;
+    /* lv＝その生徒のレベル（app.js の planProfile が作り、計画に残す）。無ければ全員同じ割り振り */
+    var L = p.lv || {}, ready = L.tier === 'ready', items = Object.keys(p.pool), T = 0;
+    var nA = Math.max(1, Math.round(main.length * (ready ? 0.65 : 0.75)));
+    var nF = kind === 'eiken' && (L.low || (L.kiso || []).length) ? Math.min(nA - 1, Math.round(nA * (+L.base || 0)), L.low ? 999 : L.kiso.length * 2) : 0;   // はじめの土台づくりの日数
     items.forEach(function (x) { T += +p.pool[x] || 0; });
     var most = Math.max(10, p.cap - 10);                       // 上限のうち10問は苦手の分に空けておく
-    var per = Math.min(most, Math.max(10, T / nA)), share = T ? (+p.pool[items[0]] || 0) / T : 0.5;
-    var days = {}, c0 = 0, s0 = 0;
+    var nN = ready ? nA - Math.floor(nA / 4) : nA - nF, m = -1;      // 届いている人は4日に1日が本番形式
+    var per = Math.min(most, Math.max(10, T / nN)), share = T ? (+p.pool[items[0]] || 0) / T : 0.5;
+    share = Math.max(0.1, Math.min(0.9, share + (+L.tilt || 0)));
+    var days = {}, c0 = 0, s0 = 0, fw = 0;
+    /* その日の中身：単語のレベル・文法の項目を、弱いものから順に回す */
+    function topics(i) {
+      var t = {};
+      if (kind !== 'kyotsu') return t;
+      if (L.tan && L.tan.length) t.tango = L.tan[i % L.tan.length];
+      if (L.bun && L.bun.length) t.bunpo = L.bun[i % L.bun.length];
+      return t;
+    }
     main.forEach(function (k, i) {
-      var g = {}, c1, s1, tot;
-      if (i < nA) {
-        c1 = r10(per * (i + 1)); s1 = r10(share * c1); tot = c1 - c0;
+      var g = {}, c1, s1, tot, half;
+      if (i < nF) {
+        tot = Math.max(10, r10(per * (i + 1)) - r10(per * i)); half = Math.floor(tot / 20) * 10;
+        var ki = L.kiso && L.kiso.length && (!L.low || i % 2) ? L.kiso[(L.low ? i >> 1 : i) % L.kiso.length] : '', bt = ki ? 'kiso' : 'low', t0 = {};
+        t0[bt] = ki || L.low;
+        if (half) { g[bt] = half; g.word = tot - half; } else if (i % 3 === 2) { g.word = 10; t0 = {}; } else g[bt] = 10;
+        fw += g.word || 0;
+        if (g.word) t0.word = p.goal;                          // 土台の単語と見分けがつくように級を出す
+        days[k] = { ph: 'f', g: g, t: t0 };
+      } else if (i < nA) {
+        if (kind === 'eiken' && ready && i % 4 === 3) { days[k] = { ph: 'a', g: { mock: 1 }, t: {} }; return; }     // 届いている人は本番形式を早めに
+        m++;
+        c1 = r10(per * (m + 1)); s1 = r10(share * c1); tot = c1 - c0;
         if (s1 > s0) g[items[0]] = s1 - s0;
         if (tot - (s1 - s0) > 0) g[items[1]] = tot - (s1 - s0);
         c0 = c1; s0 = s1;
-        if (kind === 'eiken' && i % 3 === 2) g.weak = 10;
-        days[k] = { ph: 'a', g: g };
+        if (kind === 'eiken' && m % 3 === 2) g.weak = 10;
+        days[k] = { ph: 'a', g: g, t: topics(m) };
       } else {
         tot = Math.max(20, Math.min(p.cap, r10(per) + 10));
-        var half = Math.max(10, Math.floor(tot / 20) * 10);
+        half = Math.max(10, Math.floor(tot / 20) * 10);
         if (kind === 'eiken') { g[i % 2 ? 'q1' : 'word'] = tot - half; g.weak = half; }
         else { g.tango = tot - half; g.bunpo = half; }
-        days[k] = { ph: 'b', g: g, past: i % 6 === 5 };
+        if (kind === 'eiken' && ready && i % 3 === 2) g = { mock: 1 };
+        days[k] = { ph: 'b', g: g, t: kind === 'kyotsu' ? { tango: '苦手', bunpo: '苦手' } : {}, past: i % 6 === 5 };
       }
     });
     fin.forEach(function (k, i) {
       var g = kind === 'kyotsu' ? { tango: 10, bunpo: 10 } : (i % 2 ? { mock: 1 } : { word: 10, weak: 10 });
-      days[k] = { ph: 'c', g: g, past: i % 3 === 1 };
+      days[k] = { ph: 'c', g: g, t: kind === 'kyotsu' ? { tango: '苦手', bunpo: '苦手' } : {}, past: i % 3 === 1 };
     });
-    memo[kind] = { sig: sig, days: days, cover: T ? Math.min(100, Math.round(c0 / T * 100)) : 100, per: Math.round(per), nA: Math.min(nA, main.length), n: main.length + fin.length };
+    memo[kind] = { sig: sig, days: days, cover: T ? Math.min(100, Math.round((c0 + fw) / T * 100)) : 100, per: Math.round(per), nA: Math.min(nA, main.length), n: main.length + fin.length, nF: nF };
     return memo[kind];
   }
 
@@ -29400,7 +29460,7 @@ var MENSETSU = {
   function refresh(kind) {
     var p = plan(kind), changed = false;
     if (!p) return null;
-    var lay = layout(kind, p), done = H.done(kind, p.goal), log = logOf(kind), t = today();
+    var lay = layout(kind, p), done = H.done(kind, p.goal, p.lv), log = logOf(kind), t = today();
     for (var k in done) {
       if (!done.hasOwnProperty(k) || k < p.from || k > t) continue;
       var c = log[k], d = {}, up = !c;
@@ -29428,9 +29488,18 @@ var MENSETSU = {
     var day = s.lay.days[k], l = s.log[k] || {}, d = l.d || {};
     if (!day) return null;
     var g = goalOf(kind, k, day, d), r = rateOf(g, d);
-    return { ph: day.ph, past: day.past, g: g, d: d, r: Math.max(r, k < today() ? +l.r || 0 : 0), m: !!l.m };
+    return { ph: day.ph, past: day.past, g: g, t: day.t || {}, d: d, r: Math.max(r, k < today() ? +l.r || 0 : 0), m: !!l.m };
   }
-  function goalText(g) { return Object.keys(g).map(function (i) { return ITEM[i].n + ' ' + g[i] + ITEM[i].u; }).join('、'); }
+  function itemName(i, t) {
+    var x = t && t[i];
+    if (!x) return ITEM[i].n;
+    if (i === 'low') return x === '中学' ? '中学必修単語' : x + 'の単語・熟語';
+    if (i === 'word') return x + 'の単語・熟語';
+    if (i === 'kiso') return '英語基礎 ' + H.unitName(x);
+    if (i === 'bunpo' && /^k:/.test(x)) return '英語基礎 ' + H.unitName(x.slice(2));
+    return ITEM[i].n + '（' + (x === '苦手' ? '苦手から' : x) + '）';
+  }
+  function goalText(g, t) { return Object.keys(g).map(function (i) { return itemName(i, t) + ' ' + g[i] + ITEM[i].u; }).join('、'); }
   function streak(kind, s) {
     var n = 0, k = today(), i = dayInfo(kind, s, k);
     if (i && i.r >= 1) n++;
@@ -29476,24 +29545,51 @@ var MENSETSU = {
     return any ? '' : '試験日までが全部休みの日になっています。休みの曜日を減らしてください。';
   }
   function draft(kind, f) {
-    var t = today(), left = diff(t, f.exam), n = f.days === 'all' ? left : Math.min(+f.days, left);
-    return { v: 1, setAt: 0, from: t, start: t, end: add(t, n - 1), exam: f.exam, goal: f.goal, off: f.off, cap: f.cap, pool: H.pool(kind, f.goal) };
+    var t = today(), left = diff(t, f.exam), lv = H.profile(kind, f.goal), n = f.days === 'all' ? left : Math.min(+f.days, left);
+    return { v: 1, setAt: 0, from: t, start: t, end: add(t, n - 1), exam: f.exam, goal: f.goal, off: f.off, cap: f.cap, pool: H.pool(kind, f.goal, lv), lv: lv };
   }
-  function replan(kind) {
+  function replan(kind, cap) {
     var s = refresh(kind);
     if (!s) return;
     var b = behind(kind, s), t = today(), p = {}, sum = 0;
     for (var f in s.p) if (s.p.hasOwnProperty(f)) p[f] = s.p[f];
+    p.lv = H.profile(kind, p.goal);                          // 今の診断・記録でレベルも合わせ直す
+    if (cap) p.cap = cap;
     p.pool = {};
     for (var i in s.p.pool) { p.pool[i] = Math.max(0, s.p.pool[i] - b.by[i]); sum += p.pool[i]; }
-    if (!sum) p.pool = H.pool(kind, p.goal);                 // もう1周分終わっていたら2周目
+    if (!sum) p.pool = H.pool(kind, p.goal, p.lv);           // もう1周分終わっていたら2周目
     p.start = t;
     if (p.end < t) p.end = add(p.exam, -1);
     p.setAt = Math.max(Date.now(), (+s.p.setAt || 0) + 1);
     gp()[kind] = p;
     H.save();
     render();
-    H.toast('残りの日で組み直しました。今日のノルマ：' + ((layout(kind, p).days[t] && goalText(layout(kind, p).days[t].g)) || '休みの日'));
+    var td = layout(kind, p).days[t];
+    H.toast('今のレベルと残りの日に合わせて組み直しました。今日のノルマ：' + (td ? goalText(td.g, td.t) : '休みの日'));
+  }
+  /** 見直しの声かけ：新しい診断を受けた／レベルに合わせていない／前の見直しから7日たった。無ければ null */
+  var CAPS = [20, 30, 50, 80];
+  function review(kind, s) {
+    var p = s.p, L = p.lv, t = today(), at = CAPS.indexOf(p.cap);
+    if (diff(t, p.exam) <= 3) return null;
+    if (L && H.diagAt(kind) > (+L.t || 0)) return { msg: '新しい診断の結果があります。計画を今のレベルに合わせますか？' };
+    if (!L) return H.profile(kind, p.goal).tier === 'none' ? null : { msg: '診断や解いた記録から、計画をあなたのレベルに合わせられます。' };
+    if (diff(L.rev || p.start, t) < 7) return null;
+    var sum = 0, n = 0;
+    for (var i = 1; i <= 7; i++) { var x = dayInfo(kind, s, add(t, -i)); if (x) { sum += Math.min(1, x.r); n++; } }
+    if (!n) return null;
+    var r = sum / n, m = 'この1週間の達成率は' + Math.round(r * 100) + '%でした。';
+    if (r < 0.5 && at > 0) return { msg: m + '続けられる量に減らして、今のレベルに合わせませんか？', cap: CAPS[at - 1], label: '1日' + CAPS[at - 1] + '問までに減らす' };
+    if (r >= 0.95 && at >= 0 && at < 3) return { msg: m + 'よく続いています。今のレベルに合わせて組み直しませんか？', up: CAPS[at + 1] };
+    return { msg: m + 'この1週間の結果に合わせて組み直しませんか？' };
+  }
+  function keep(kind) {
+    var p = plan(kind);
+    if (!p) return;
+    if (!p.lv) p.lv = { tier: 'none' };
+    p.lv.rev = today(); p.lv.t = Date.now();
+    p.setAt = Math.max(Date.now(), (+p.setAt || 0) + 1);
+    H.save(); render();
   }
   function drop(kind) {
     var old = plan(kind);
@@ -29539,15 +29635,18 @@ var MENSETSU = {
         '<div class="gp-bar"><i style="width:' + pct + '%"></i></div><ul class="gp-items">');
       Object.keys(x.g).forEach(function (i) {
         var d = +x.d[i] || 0, g = x.g[i], ok = d >= g;
-        h.push('<li class="' + (ok ? 'ok' : '') + '"><span>' + (ok ? '✅ ' : '') + ITEM[i].n + '</span><em>' + d + ' / ' + g + ITEM[i].u + '</em>' +
-          (ok ? '' : '<button data-gp="go" data-k="' + kind + '" data-i="' + i + '" data-n="' + (g - d) + '">始める</button>') + '</li>');
+        h.push('<li class="' + (ok ? 'ok' : '') + '"><span>' + (ok ? '✅ ' : '') + esc(itemName(i, x.t)) + '</span><em>' + d + ' / ' + g + ITEM[i].u + '</em>' +
+          (ok ? '' : '<button data-gp="go" data-k="' + kind + '" data-i="' + i + '" data-t="' + esc(x.t[i] || '') + '" data-n="' + (g - d) + '">始める</button>') + '</li>');
       });
       h.push('</ul>');
       if (pct >= 100) h.push('<p class="gp-note">プラスアルファ（やらなくてもOK）：' + plusBtns(kind) + '</p>');
       if (x.past) h.push('<label class="gp-past"><input type="checkbox" data-gp="past" data-k="' + kind + '"' + (x.m ? ' checked' : '') + '> 余裕があれば：過去問1回分（長文・リスニングもふくめて、紙などで）</label>');
     }
-    var b = behind(kind, s);
-    if (b.late >= 30) h.push('<p class="gp-late">これまでの分が' + b.late + '問おくれています。<button class="gp-sub" data-gp="replan" data-k="' + kind + '">残りの日で組み直す</button></p>');
+    var rv = review(kind, s), b = behind(kind, s);
+    if (rv) h.push('<div class="gp-late">🔁 ' + rv.msg + '<div class="gp-btns"><button class="gp-sub" data-gp="replan" data-k="' + kind + '" data-c="' + (rv.cap || '') + '">' + (rv.label || 'レベルに合わせる') + '</button>' +
+      (rv.up ? '<button class="gp-sub" data-gp="replan" data-k="' + kind + '" data-c="' + rv.up + '">1日' + rv.up + '問までに増やす</button>' : '') +
+      '<button class="gp-link" data-gp="keep" data-k="' + kind + '">今のまま</button></div></div>');
+    else if (b.late >= 30) h.push('<p class="gp-late">これまでの分が' + b.late + '問おくれています。<button class="gp-sub" data-gp="replan" data-k="' + kind + '">残りの日で組み直す</button></p>');
     h.push('<div class="gp-foot"><span>🔥 連続達成 <b>' + streak(kind, s) + '</b>日</span><button class="gp-link" data-gp="open" data-k="' + kind + '" aria-expanded="' + !!open[kind] + '">' +
       (open[kind] ? '閉じる ▲' : 'カレンダー・通知・変更 ▼') + '</button></div>');
     if (open[kind]) h.push(detailHtml(kind, s, x));
@@ -29568,7 +29667,7 @@ var MENSETSU = {
     for (k in s.log) if (s.log.hasOwnProperty(k) && k >= p.from && s.log[k].r >= 1) okDays++;
     var N = diff(p.from, p.end) + 1, n = diff(p.from, t) + 1;
     h.push('<p class="gp-note"><b>' + N + '日計画の' + (n <= N ? n + '日目' : '期間は終わり、仕上げ中') + '</b>（' + md(p.from) + '〜' + md(p.end) + '、試験日 ' + md(p.exam) + '）<br>' +
-      (x ? 'いまは「' + PHASE[x.ph][kind] + '」　' : '') + '達成した日：' + okDays + '日</p>');
+      (x ? 'いまは「' + PHASE[x.ph][kind] + '」　' : '') + '達成した日：' + okDays + '日</p>' + whyHtml(kind, p.lv));
     var c = sel[kind] || t;
     h.push('<div class="gp-cal"><div class="gp-wd">' + WD.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="gp-days">');
     for (i = 0; i < toDate(p.from).getDay(); i++) h.push('<span></span>');
@@ -29583,7 +29682,7 @@ var MENSETSU = {
     }
     h.push('</div></div>');
     var z = dayInfo(kind, s, c), zl = s.log[c];
-    h.push('<p class="gp-note gp-sel"><b>' + md(c) + '</b>：' + (c === p.exam ? '試験日' : z ? goalText(z.g) + (c <= t ? '（やった分：' + (goalText(only(zl && zl.d)) || 'なし') + '）' : '')
+    h.push('<p class="gp-note gp-sel"><b>' + md(c) + '</b>：' + (c === p.exam ? '試験日' : z ? esc(goalText(z.g, z.t)) + (c <= t ? '（やった分：' + (goalText(only(zl && zl.d)) || 'なし') + '）' : '')
       : (c < p.start && p.off.indexOf(toDate(c).getDay()) < 0 ? '組み直す前の日' : '休みの日') + (zl ? '（やった分：' + (goalText(only(zl.d)) || 'なし') + '）' : '')) + '</p>');
     h.push(notifyHtml(p));
     h.push('<div class="gp-btns"><button class="gp-sub" data-gp="replan" data-k="' + kind + '">残りの日で組み直す</button><button class="gp-sub" data-gp="form" data-k="' + kind + '">試験日・日数を変える</button>' + dropBtn(kind) + '</div>');
@@ -29591,6 +29690,14 @@ var MENSETSU = {
       (kind === 'eiken' ? '「単語・熟語」には単語帳でめくった枚数も入ります。長文・英作文・リスニング・面接は、この計画に入っていません。'
         : '「英文法」には英語基礎トレーニングの問題も入ります。長文・リスニングは、この計画に入っていません。') + '</p></div>');
     return h.join('');
+  }
+  /** なぜこの割り振りか（レベルの見立て）。診断がまだなら受ける入口 */
+  function whyHtml(kind, L) {
+    var none = !L || !L.why || !L.why.length;
+    return '<div class="gp-why"><b>🎯 あなたのレベルに合わせた点</b>' +
+      (none ? '<p class="gp-note">まだ記録が少ないため、仮の計画です。診断を受けるか、問題を解いていくと、レベルに合わせられます。</p>'
+        : '<ul>' + L.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>') +
+      (H.diagAt(kind) ? '' : '<button class="gp-sub" data-gp="diag" data-k="' + kind + '">' + (kind === 'eiken' ? '英検レベル診断を受ける（12〜16問）' : '苦手文法診断を受ける（48〜96問）') + '</button>') + '</div>';
   }
   function only(d) { var o = {}; for (var i in (d || {})) if (ITEM[i] && +d[i] > 0) o[i] = d[i]; return o; }
 
@@ -29627,9 +29734,10 @@ var MENSETSU = {
     else if (n < left) h.push('計画が終わってから試験日までは、軽い仕上げのノルマを出します。');
     h.push(lay.cover >= 100 ? '収録している問題の1周分をこなせる量です。' : '収録している問題の約' + lay.cover + '%分です。全部やるより続けることを大事にして、上限までにしています。');
     var first = Object.keys(lay.days).sort()[0];
-    if (first) h.push((first === today() ? '今日' : md(first)) + 'のノルマ：' + goalText(lay.days[first].g));
+    if (first) h.push((first === today() ? '今日' : md(first)) + 'のノルマ：' + esc(goalText(lay.days[first].g, lay.days[first].t)));
+    if (lay.nF) h.push('はじめの' + lay.nF + '日は、土台づくりをします。');
     box.className = 'gp-pre ok';
-    box.innerHTML = h.join('<br>');
+    box.innerHTML = h.join('<br>') + whyHtml(form, p.lv);
   }
 
   /* ---------- 通知 ---------- */
@@ -29701,7 +29809,7 @@ var MENSETSU = {
       if (!x || x.r >= 1) return;
       var g = {};
       for (var i in x.g) if (x.g[i] > (+x.d[i] || 0)) g[i] = x.g[i] - (+x.d[i] || 0);
-      out.push(KIND[kind].name + '：あと ' + goalText(g));
+      out.push(KIND[kind].name + '：あと ' + goalText(g, x.t));
     });
     return out.join('／');
   }
@@ -29751,13 +29859,15 @@ var MENSETSU = {
     }
     else if (a === 'open') { open[k] = !open[k]; render(); }
     else if (a === 'day') { sel[k] = b.getAttribute('data-d'); render(); }
-    else if (a === 'replan') replan(k);
+    else if (a === 'replan') replan(k, +b.getAttribute('data-c') || 0);
+    else if (a === 'keep') keep(k);
+    else if (a === 'diag') { form = ''; H.diag(k); }
     else if (a === 'drop') {
       if (armed === k) { armed = ''; drop(k); return; }       // confirm は枠の中で効かないことがあるので2回押させる
       armed = k; render();
       setTimeout(function () { if (armed === k) { armed = ''; if (!form) render(); } }, 6000);
     }
-    else if (a === 'go') { var p = plan(k); if (p) H.go(b.getAttribute('data-i'), +b.getAttribute('data-n') || 10, p.goal); }
+    else if (a === 'go') { var p = plan(k); if (p) H.go(b.getAttribute('data-i'), +b.getAttribute('data-n') || 10, p.goal, b.getAttribute('data-t') || '', p.lv); }
     else if (a === 'ics') { saveIcs({ exam: b.getAttribute('data-e'), off: b.getAttribute('data-o').split('').map(Number) }); }
     else if (a === 'nt-test') {
       var show = function () { fire('通知のテストです。' + (remainText() || '今日のノルマは残っていません。'), false); var st = $('gp-nt-state'); if (st) st.textContent = notifyState(); };
@@ -29789,10 +29899,12 @@ var MENSETSU = {
     },
     /** 目次を開いたとき・同期で記録が変わったとき（入力の途中なら描き直さない） */
     render: function () { if (H && !form) { drawnDay = today(); render(); } },
+    /** 英検対策の「診断」タブなどから：計画があればくわしく開き、無ければ作る画面を出す */
+    open: function (kind) { if (plan(kind)) { form = ''; open[kind] = true; } else form = kind; render(); var el = host(); if (el) el.scrollIntoView({ block: 'start' }); },
     /** ログアウト・別の人のログイン：前の人の入力や開き方を残さない */
     reset: function () { form = ''; open = {}; sel = {}; armed = ''; var b = $('gp-notice'); if (b) b.classList.add('hidden'); if (H) render(); },
     tick: tick,
-    _t: { layout: layout, draft: draft, check: check, icsText: icsText, gcal: gcal, refresh: refresh, dayInfo: dayInfo, behind: behind, streak: streak }
+    _t: { layout: layout, draft: draft, check: check, icsText: icsText, gcal: gcal, refresh: refresh, dayInfo: dayInfo, behind: behind, streak: streak, review: review }
   };
 })();
 
@@ -31471,7 +31583,7 @@ var KISO_KDIAG = [
   function hideAnswers(uid) { var a = assignOf(uid); return !!(a && (!R.units[uid] || R.units[uid].asgDone !== a.key)); }
 
   /* ---------- ノルマ ---------- */
-  function dailyMin() { return (R.plan && +R.plan.mins) || (R.quota && +R.quota.mins) || 20; }
+  function dailyMin() { return inParent() ? (R.quota && +R.quota.mins) || (R.plan && +R.plan.mins) || 20 : (R.plan && +R.plan.mins) || (R.quota && +R.quota.mins) || 20; }
   function goalToday() {
     var d = D();
     if (d.goal) return d.goal;
@@ -31607,9 +31719,12 @@ var KISO_KDIAG = [
     KISO_UNITS.forEach(function (u) { if (ready(u.id) && !isDone(u.id) && list.indexOf(u.id) < 0) list.push(u.id); });
     return list.length ? list : KISO_UNITS.filter(function (u) { return ready(u.id); }).map(function (u) { return u.id; });
   }
-  function planTasks(k) {
+  function planTasks(k, old) {
     var p = R.plan;
     if (!p || !p.exam || k > p.exam || k < p.created || isOff(k)) return [];
+    /* 英語マスターの中では、前の学習計画は新しいタスクを出さない（目次の「試験までの計画」に一本化、2026-12-23）。
+       前の日の分と今日もう済ませた分は、これまでの達成・連続日数が変わらないように今までどおり数える */
+    if (inParent() && !old && k >= today()) return k > today() ? [] : planTasks(k, 1).filter(function (x) { return R.tasks[x.id]; });
     var ph = phaseOf(k);
     if (!ph) return [];
     var M = +p.mins || 20, i = planDayIndex(k), g = p.grade, out = [];
@@ -31637,6 +31752,7 @@ var KISO_KDIAG = [
   }
   /** 今日やる計画タスク（前の日にできなかった分を足す。1日の上限＝計画の時間の1.5倍。あふれた分は数だけ出す） */
   function todayTasks() {
+    if (inParent()) return { list: [], over: 0 };
     var t = today(), list = planTasks(t), cap = (R.plan ? +R.plan.mins : 20) * 1.5, used = 0, over = 0;
     list.forEach(function (x) { used += x.min; });
     for (var b = 1; b <= 3; b++) {
@@ -31649,7 +31765,7 @@ var KISO_KDIAG = [
     return { list: list, over: over };
   }
   function planProg() {
-    if (!R.plan) return null;
+    if (!R.plan || inParent()) return null;
     var t = today(), k = R.plan.created, all = 0, done = 0;
     for (var i = 0; i < 400 && k < t; i++) {
       planTasks(k).forEach(function (x) { all++; if (R.tasks[x.id]) done++; });
@@ -31660,13 +31776,27 @@ var KISO_KDIAG = [
     if (all && done >= all && tt.length && td === tt.length) st = '先行';
     return { all: all, done: done, st: st };
   }
-  function planProgText() { var p = planProg(); return p ? p.st + '（' + p.done + '/' + p.all + '）' : ''; }
+  /** 英語マスターの中では、目次の「試験までの計画」の様子を先生のシートに出す（2026-12-23） */
+  function newPlanText() {
+    try {
+      var g = (JSON.parse(localStorage.getItem('e1q_record_v1') || 'null') || {}).gp || {}, out = [];
+      [['eiken', '英検'], ['kyotsu', '共テ']].forEach(function (x) {
+        var p = g[x[0]], l = (g.log || {})[x[0]] || {}, n = 0;
+        if (!p || p.dead || !p.exam || p.exam < today()) return;
+        for (var k in l) if (l.hasOwnProperty(k) && k >= p.from && +l[k].r >= 1) n++;
+        out.push(x[1] + p.goal + ' あと' + K.diffDays(today(), p.exam) + '日・達成' + n + '日');
+      });
+      return out.join('／').slice(0, 40);
+    } catch (e) { return ''; }
+  }
+  function planProgText() { if (inParent()) return newPlanText(); var p = planProg(); return p ? p.st + '（' + p.done + '/' + p.all + '）' : ''; }
 
   /* =========================================================
      画面
      ========================================================= */
   function root() { return $('kiso-root') || $('ek-root'); }
   function show(name, arg) {
+    if (EK && name === 'plan') { tell({ em: 'planGo' }); return; }      // 計画は目次の「試験までの計画」で（2026-12-23）
     /* 英検モード（親）は 診断・計画・そのトップだけ。単元などは英文法対策の基礎へ渡す */
     if (EK && !EK_VIEWS[name]) { tell({ em: 'kisoGo', v: name, arg: arg }); return; }
     /* 基礎（英文法の中）では、英検レベル診断・学習計画は英検対策のタブ「診断」へ。単体で開いたときだけここで出す */
@@ -31746,7 +31876,7 @@ var KISO_KDIAG = [
          '<span>' + q.doneMin + ' / ' + q.g.mins + '分（目安）</span><span>🔥 連続' + st + '日</span></div></div>' +
          '<p class="ks-cheer">' + esc(cheer(q, st)) + '</p>';
     var rows = [['まなぶ', q.d.learn || 0, q.g.learn, '単元'], ['ためす', q.d.n || 0, q.g.q, '問'], ['つくる', q.d.make || 0, q.g.make, '問'], ['復習', q.d.rev || 0, q.g.rev, '件']];
-    if (q.g.plan) rows.push(['計画タスク', q.planDone, q.g.plan, '件']);
+    if (q.g.plan && !inParent()) rows.push(['計画タスク', q.planDone, q.g.plan, '件']);
     h += '<div class="ks-qrows">' + rows.map(function (x) {
       var ok = x[2] && x[1] >= x[2];
       return '<div class="ks-qrow' + (ok ? ' ok' : '') + '"><span>' + x[0] + '</span><span>' + (x[2] ? x[1] + ' / ' + x[2] : x[1]) + x[3] + (ok ? ' ✓' : '') + '</span></div>';
@@ -31772,7 +31902,7 @@ var KISO_KDIAG = [
     h += '<div class="ks-menu">' +
          '<button class="menu-card-s" data-go="units">📚 単元一覧<small>第1〜34回＋復習A〜D</small></button>' +
          '<button class="menu-card-s" data-go="map">🗺 復習マップ</button>' +
-         '<button class="menu-card-s" data-go="plan">📅 英検 学習計画（英検対策で）' + (R.plan ? '<small>' + esc(R.plan.grade) + '・あと' + Math.max(0, K.diffDays(today(), R.plan.exam)) + '日</small>' : '') + '</button>' +
+         '<button class="menu-card-s" data-go="plan">' + (inParent() ? '📅 試験までの計画（目次で）' : '📅 英検 学習計画（英検対策で）') + (R.plan && !inParent() ? '<small>' + esc(R.plan.grade) + '・あと' + Math.max(0, K.diffDays(today(), R.plan.exam)) + '日</small>' : '') + '</button>' +
          '<button class="menu-card-s" data-go="prog">📈 進み具合・バッジ</button></div>';
     if (allDone) h += '<div class="ks-assign done">🎓 準備できている基礎の回はすべて完了しました。<button class="set-btn" data-go="nyushi">入試英文法（16項目）へ</button></div>';
     r.innerHTML = h;
@@ -32438,13 +32568,8 @@ var KISO_KDIAG = [
       ? '<div><strong>英検レベル診断：' + esc(dg.label) + '</strong><small>' + md(dg.day) + 'に受けた結果（語彙・文法の目安）</small></div><button class="ghost-btn small" data-go="diag">もう一度診断</button>'
       : '<div><strong>🔍 英検レベル診断（12問・時間制限なし）</strong><small>受けると、学習計画と、復習すべき基礎の回が分かります</small></div><button class="primary-btn" data-go="diag">診断を受ける</button>') + '</div>';
     if (R.diag.length > 1) h += '<div class="card">' + diagGraph() + '</div>';
-    h += '<div class="card"><h3 class="ks-h3">📅 英検 学習計画</h3>';
-    if (p && p.exam >= today()) {
-      var pr = planProg();
-      h += '<p>' + esc(p.grade) + 'まで あと<strong>' + K.diffDays(today(), p.exam) + '</strong>日（試験日 ' + esc(p.exam) + '）' + (pr ? '　進み具合：<strong>' + pr.st + '</strong>' : '') + '</p>' +
-           '<h3 class="ks-h3">今日のタスク</h3>' + taskList(todayTasks().list) + '<button class="ghost-btn wide" data-go="plan">計画を全部見る・作り直す</button>';
-    } else if (dg) h += '<p class="hint">診断の結果と試験日から、毎日の計画を作ります。</p><button class="primary-btn wide" data-go="plan">学習計画を作る</button>';
-    else h += '<p class="hint">計画は、英検レベル診断の結果をもとに作ります。先に診断を受けよう。</p>';
+    h += '<div class="card"><h3 class="ks-h3">📅 試験までの計画</h3><p class="hint">診断の結果と解いた記録に合わせて、試験日までの1日ごとのノルマを作ります。計画は目次のいちばん上で見られます。' +
+         (p ? '前の「英検 学習計画」はこちらにまとめました（これまでの記録は残っています）。' : '') + '</p><button class="primary-btn wide" data-go="plan">試験までの計画を開く</button>';
     h += '</div><p class="hint">基礎の回（第1〜34回）の学習・基礎診断は、英文法対策の「英語基礎トレーニング」で。</p>' +
          '<button class="ghost-btn wide" data-go="units">英語基礎トレーニングを開く</button>';
     r.innerHTML = h; wire(r); bindPlanTasks(r);
@@ -32580,9 +32705,9 @@ var KISO_KDIAG = [
   }
   function vQuota(r) {
     var q = R.quota || {}, g = goalToday();
-    r.innerHTML = head('ノルマの設定') + '<div class="card"><p class="hint">' + (R.plan ? '学習計画の1日の時間（' + R.plan.mins + '分）から自動で決めています。' : '1日の時間から自動で決めています。') +
+    r.innerHTML = head('ノルマの設定') + '<div class="card"><p class="hint">' + (R.plan && !inParent() ? '学習計画の1日の時間（' + R.plan.mins + '分）から自動で決めています。' : '1日の時間から自動で決めています。') +
       '変えた内容は<strong>明日から</strong>使います（今日の目標は今日のまま）。</p>' +
-      (R.plan ? '' : '<label class="field"><span>1日の時間</span><select id="ks-qm">' + [10, 20, 30, 45, 60].map(function (m) { return '<option' + (dailyMin() === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>') +
+      (R.plan && !inParent() ? '' : '<label class="field"><span>1日の時間</span><select id="ks-qm">' + [10, 20, 30, 45, 60].map(function (m) { return '<option' + (dailyMin() === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>') +
       '<label class="field"><span>まなぶ（単元）</span><input type="number" id="ks-ql" min="0" max="5" value="' + (q.learn != null ? q.learn : '') + '" placeholder="自動（' + g.learn + '）"></label>' +
       '<label class="field"><span>ためす（問）</span><input type="number" id="ks-qq" min="0" max="200" value="' + (q.q != null ? q.q : '') + '" placeholder="自動（' + g.q + '）"></label>' +
       '<label class="field"><span>つくる（問）</span><input type="number" id="ks-qk" min="0" max="30" value="' + (q.make != null ? q.make : '') + '" placeholder="自動（' + g.make + '）"></label>' +
@@ -32692,7 +32817,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.1';
-  var EM_BUILD = '2026-12-23 15:37';
+  var EM_BUILD = '2026-12-23 15:58';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -36549,10 +36674,11 @@ var KISO_KDIAG = [
     if (m.tab === 'shindan' && (m.v === 'diag' || m.v === 'plan') && window.KisoUI) KisoUI.go(m.v);
   }
   /** 英語基礎の単元などを、英文法対策の中で開く（目次のカードと同じ知らせ方） */
-  function openBunpoGo(msg) {
-    showApp('bunpo');
-    var fr = $('bunpo-frame');
-    if (!fr || !fr.getAttribute('data-loaded') || $('app-bunpo').classList.contains('hidden')) return;
+  function openBunpoGo(msg) { openSubGo('bunpo', msg); }
+  function openSubGo(app, msg) {
+    showApp(app);
+    var fr = $(app + '-frame');
+    if (!fr || !fr.getAttribute('data-loaded') || $('app-' + app).classList.contains('hidden')) return;
     var send = function () { try { fr.contentWindow.postMessage(msg, '*'); } catch (e) { /* 何もしない */ } };
     var ok = false;
     try { var d = fr.contentDocument; ok = !!d && d.URL === 'about:srcdoc' && d.readyState === 'complete'; } catch (e) { ok = false; }
@@ -36566,6 +36692,7 @@ var KISO_KDIAG = [
     else if (m.em === 'kisoNav' && m.to === 'eiken') kisoNav(m);
     else if (m.em === 'kisoGo') openBunpoGo({ em: 'go', to: 'kiso', v: String(m.v || 'home'), arg: m.arg && m.arg.uid ? { uid: String(m.arg.uid), tab: String(m.arg.tab || 'learn') } : null });
     else if (m.em === 'saved') scheduleSync(4000);
+    else if (m.em === 'planGo' && window.EMPlan) { showApp('menu'); EMPlan.open('eiken'); }     // 学習計画は目次の「試験までの計画」にまとめた（2026-12-23）
   };
   /** 英語基礎の結果（ためす・つくる・診断・計画）を「基礎_回答記録」へ（2026-12-16）。
       チェック1回ごとではなく、まとまり（1回分）ごとに1行。GAS が対応版になるまで送り直しの列で待つ */
@@ -36586,12 +36713,111 @@ var KISO_KDIAG = [
   /* ---- 試験までの計画（2026-12-23。画面と計算は keikaku.js、記録は record.gp）：ここは各アプリの記録を渡すだけ ---- */
   var PLAN_RANGE = { '基礎': 297, '基礎＋標準': 648, '基礎〜ハイレベル': 815 };   // 共通テスト単語の範囲と収録語数（単語データは iframe の中にだけあるので数で持つ。語を足したらここも直す）
   var PLAN_BUNPO = 480;                                                   // 英文法の1周の目安（16項目×30問）
-  function planPool(kind, goal) {
+  var PLAN_LV = { '基礎': 297, '標準': 351, 'ハイレベル': 167 };
+  var PLAN_GRAM = ['時制', '助動詞', '受動態', '不定詞', '動名詞', '分詞', '関係詞', '比較', '仮定法', '接続詞', '名詞節', '副詞節', '動詞の語法', '前置詞', '代名詞', '特殊構文'];
+  function planRec(kind) { try { return JSON.parse(lsGet(kind + '_record_v1') || 'null') || {}; } catch (e) { return {}; } }
+  function planUnit(id) { var u = (window.KISO_UNITS || []).filter(function (x) { return x.id === id; })[0]; return u ? (typeof u.no === 'number' ? '第' + u.no + '回' : '復習' + u.no) + ' ' + u.title : ''; }
+  /** 最後に診断を受けた時刻（英検＝英検レベル診断、共通テスト＝苦手文法診断）。受けていなければ 0 */
+  function planDiagAt(kind) {
+    if (kind === 'eiken') { var d = (planRec('ks1').diag || [])[0]; return d ? +d.at || 0 : 0; }
+    var h = (planRec('g4q').history || []).filter(function (x) { return x && x.mode === 'shindan'; })[0];
+    return h ? +h.at || 0 : 0;
+  }
+  /** 新しい方から100問くらいの正答率 { n, r }（古い成績に引っぱられないように） */
+  function planAcc(ok) {
+    var n = 0, c = 0;
+    record.history.forEach(function (h) { if (n < 100 && h && ok(h) && +h.total > 0) { n += +h.total; c += +h.correct || 0; } });
+    return { n: n, r: n ? c / n : 0 };
+  }
+  function planPct(r) { return Math.round(r * 100) + '%'; }
+  /** その生徒のレベル：診断と解いた記録から、計画の割り振り方を決める（2026-12-23 先生「作って」）。
+      tier＝none（まだ分からない）/ far / under / near / ready、base＝土台づくりに使う割合、low＝土台の単語の級、kiso＝英語基礎の回、
+      tilt＝第1問と単語の割合のずらし、idiom＝熟語を多めに、tan・bun＝単語のレベル・文法項目を回す順、why＝生徒に見せる理由 */
+  function planProfile(kind, goal) {
+    var L = { t: Date.now(), rev: todayKey(), tier: 'none', why: [] }, ks = planRec('ks1'), dg = (ks.diag || [])[0];
+    if (dg && Date.now() - (+dg.at || 0) > 180 * 86400000) dg = null;         // 半年より前の診断は使わない
+    var est = dg ? +dg.est || 0 : null, units = ks.units || {}, ku = [];
+    /* 英語基礎で弱い回：英検レベル診断と基礎診断で間違えた回のうち、まだ終えていないもの */
+    (dg && dg.weakUnits || []).forEach(function (u) { ku.push(u); });
+    var seenPart = {};
+    (ks.kdiag || []).forEach(function (d) {
+      if (!d || seenPart[d.part]) return;
+      seenPart[d.part] = 1;
+      (d.ans || []).forEach(function (a) { if (!a.ok && a.uid) ku.push(a.uid); });
+    });
+    ku = ku.filter(function (u, i) { return ku.indexOf(u) === i && planUnit(u) && !(units[u] && units[u].done); }).slice(0, 6);
+
+    if (kind === 'eiken') {
+      var gi = GRADES.indexOf(goal) + 1, LOW = ['中学', '準2級', '2級', '準1級'];     // est と同じ物差し：0＝3級、1＝準2級、2＝2級、3＝準1級、4＝1級
+      var q1 = planAcc(function (h) { return h.grade === goal && (h.kind === 'practice' || h.kind === 'mock'); });
+      var wd = planAcc(function (h) { return h.grade === goal && h.kind === 'word'; });
+      var n = q1.n + wd.n, r = n ? (q1.r * q1.n + wd.r * wd.n) / n : 0, over = est !== null && est >= 2.5 && gi >= 3;
+      if (n >= 60 || (n >= 30 && (est === null || over))) {
+        L.tier = r >= 0.8 ? 'ready' : r >= 0.55 ? 'near' : 'under';
+        L.why.push(goal + 'の問題の最近の正答率が' + planPct(r) + (L.tier === 'ready' ? 'と高いので、本番形式を早めに入れます' : L.tier === 'near' ? 'なので、' + goal + 'の問題を中心に進めます' : 'なので、はじめに土台を固めます'));
+      } else if (est !== null && !over) {
+        var gap = gi - est;
+        L.tier = gap <= 0 ? 'ready' : gap < 1 ? 'near' : gap < 2 ? 'under' : 'far';
+        L.why.push('診断の結果は「' + dg.label + '」。' + (L.tier === 'ready' ? '目標の級に届いているので、本番形式を早めに入れます' : L.tier === 'near' ? '目標まであと少しなので、' + goal + 'の問題を中心に進めます' : '目標の' + goal + 'まで差があるので、はじめに土台を固めます'));
+      } else if (over) L.why.push('この診断で測れるのは2級までです。' + goal + 'の問題を30問以上解くと、その正答率で合わせられます');
+
+      L.base = { far: 0.5, under: 0.3, near: 0.15 }[L.tier] || 0;
+      if (L.base) {
+        if (L.tier !== 'near') {
+          var li = est === null ? gi - 1 : Math.min(gi - 1, Math.max(Math.floor(est), gi - 2));
+          L.low = LOW[li];
+          L.why.push('土台づくりでは、' + (L.low === '中学' ? '中学必修単語' : L.low + 'の単語・熟語') + 'をおさらいします');
+        }
+        if (ku.length) { L.kiso = ku; L.why.push('文法は、診断で弱かった回（' + ku.slice(0, 3).map(planUnit).join('、') + (ku.length > 3 ? ' など' : '') + '）を入れます'); }
+      }
+      if (L.tier !== 'none') {
+        var kd = dg && dg.kinds || {}, low = function (k) { return kd[k] && kd[k].n >= 2 && kd[k].c / kd[k].n < 0.6; };
+        if (q1.n >= 30 && wd.n >= 30) L.tilt = q1.r < wd.r - 0.1 ? 0.15 : wd.r < q1.r - 0.1 ? -0.15 : 0;
+        else if (low('gap') !== (low('word') || low('idiom'))) L.tilt = low('gap') ? 0.15 : low('word') || low('idiom') ? -0.15 : 0;
+        if (L.tilt) L.why.push(L.tilt > 0 ? '第1問（文の空所）が弱めなので、多くしています' : '単語・熟語が弱めなので、多くしています');
+        var ph = (record.grades[goal + '（熟語）'] || {}), wo = (record.grades[goal + '（単語）'] || {});
+        if (low('idiom') || (ph.total >= 20 && wo.total >= 20 && ph.correct / ph.total < wo.correct / wo.total - 0.1)) { L.idiom = 1; L.why.push('熟語が弱めなので、熟語の回を増やします'); }
+      }
+      return L;
+    }
+
+    /* 共通テスト：単語はレベルごと、文法は項目ごとの正答率で */
+    var vu = planRec('v4q').units || {}, gu = planRec('g4q').units || {}, tan = [], fin = [];
+    var lv = Object.keys(PLAN_LV).slice(0, goal === '基礎' ? 1 : goal === '基礎＋標準' ? 2 : 3);
+    lv.forEach(function (x, i) {
+      var u = vu[x] || {}, t = +u.total || 0, r = t ? u.correct / t : 0;
+      if (t >= 60 && r >= 0.85) { fin.push(x); return; }
+      tan.push(x);
+      if (t >= 20 ? r < 0.7 : !i) tan.push(x);
+      if (t >= 20) { L.tier = 'rec'; if (r < 0.7) L.why.push('共通テスト単語「' + x + '」の正答率が' + planPct(r) + 'なので、多くしています'); }
+    });
+    if (fin.length) { L.tier = 'rec'; L.why.push('「' + fin.join('・') + '」の単語はよくできているので、' + (tan.length ? '減らして先へ進みます' : 'おさらいだけにします')); }
+    L.fin = tan.length ? fin : [];
+    L.tan = tan.length ? tan : [lv[lv.length - 1]];
+    var st = PLAN_GRAM.map(function (u) { var s = gu[u] || {}, t = +s.total || 0; return { u: u, t: t, r: t ? s.correct / t : 0 }; });
+    var weak = st.filter(function (x) { return x.t >= 3 && x.r < 0.7; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 6);
+    var tried = st.filter(function (x) { return x.t >= 3; });
+    if (tried.length) L.tier = 'rec';
+    if (weak.length) L.why.push('英文法は、正答率の低い ' + weak.slice(0, 4).map(function (x) { return x.u + '（' + planPct(x.r) + '）'; }).join('、') + ' から進めます');
+    var bun = weak.map(function (x) { return x.u; });
+    st.forEach(function (x) { if (bun.length < 4 && x.t < 3) bun.push(x.u); });
+    if (!bun.length) bun = tried.sort(function (a, b) { return a.r - b.r; }).slice(0, 4).map(function (x) { return x.u; });
+    if (ku.length && (est === null ? ku.length >= 3 : est < 1.5)) {
+      L.tier = 'rec';
+      ku.slice(0, 4).forEach(function (u, i) { bun.splice(i * 2, 0, 'k:' + u); });
+      L.why.push('文法の基礎で弱かった回（' + ku.slice(0, 3).map(planUnit).join('、') + '）も入れます');
+    }
+    L.bun = bun;
+    return L;
+  }
+  function planPool(kind, goal, lv) {
     if (kind === 'eiken') return { q1: BANK[goal].all.length, word: (WBANK[goal] || []).length + (PBANK[goal] || []).length };
-    return { tango: PLAN_RANGE[goal] || 815, bunpo: PLAN_BUNPO };
+    var n = PLAN_RANGE[goal] || 815;
+    (lv && lv.fin || []).forEach(function (x) { n -= PLAN_LV[x] || 0; });      // よくできているレベルは割り振らない
+    return { tango: Math.max(0, n), bunpo: PLAN_BUNPO };
   }
   /** 日ごとにやった数 { 日付: { 項目: 数 } }。英検は受ける級の分だけ（苦手・単語帳は級を分けて記録していないので全部） */
-  function planDone(kind, goal) {
+  function planDone(kind, goal, lv) {
     var out = {}, k;
     function put(day, item, n) { if (n > 0) { if (!out[day]) out[day] = {}; out[day][item] = (out[day][item] || 0) + n; } }
     if (kind === 'kyotsu') {
@@ -36605,9 +36831,15 @@ var KISO_KDIAG = [
       if (!h || !h.at) return;
       var day = dayKey(new Date(h.at)), n = +h.total || 0;
       if (h.kind === 'weak') put(day, 'weak', n);
+      else if (lv && lv.low && h.grade === lv.low && h.kind === 'word') put(day, 'low', n);
       else if (h.grade !== goal) return;
       else if (h.kind === 'word') put(day, 'word', n);
       else { put(day, 'q1', n); if (h.kind === 'mock') put(day, 'mock', 1); }
+    });
+    if (lv && (lv.kiso || lv.low === '中学')) [['ks1', 'kiso'], ['jh4', 'low']].forEach(function (a) {     // 土台づくりの分
+      if (a[0] === 'jh4' && lv.low !== '中学') return;
+      var o = recAllApp({ kind: a[0] }).day;
+      for (k in o) if (o.hasOwnProperty(k)) put(k, a[1], +o[k] || 0);
     });
     var ks = (record.rating && record.rating.kinds) || {};
     for (k in ks) if (ks.hasOwnProperty(k) && ks[k] && k.split('・')[1] === goal) (ks[k].hist instanceof Array ? ks[k].hist : []).forEach(function (x) {
@@ -36618,16 +36850,28 @@ var KISO_KDIAG = [
     });
     return out;
   }
-  function planGo(item, n, goal) {
-    if (item === 'tango') { showApp('kyotsu'); return; }
-    if (item === 'bunpo') { showApp('bunpo'); return; }
-    showApp('eiken');
+  function planGo(item, n, goal, t, lv) {
     n = Math.max(5, Math.min(50, n));
+    lv = lv || {};
+    if (item === 'kiso') { openBunpoGo({ em: 'go', to: 'kiso', v: 'unit', arg: { uid: t, tab: 'learn' } }); return; }
+    if (item === 'low' && t === '中学') { showApp('chugaku'); return; }
+    if (item === 'tango' || item === 'bunpo') {
+      var app = item === 'tango' ? 'kyotsu' : 'bunpo';
+      if (/^k:/.test(t)) { openBunpoGo({ em: 'go', to: 'kiso', v: 'unit', arg: { uid: t.slice(2), tab: 'learn' } }); return; }
+      if (t === '苦手') {
+        if (Object.keys(planRec(item === 'tango' ? 'v4q' : 'g4q').weak || {}).length >= 5) { openSubGo(app, { em: 'go', to: 'weak', n: n }); return; }
+        t = (((item === 'tango' ? lv.tan : lv.bun) || []).filter(function (x) { return !/^k:/.test(x); })[0]) || '';      // 苦手がまだ少なければ、弱い項目を
+      }
+      if (t) openSubGo(app, { em: 'go', to: 'unit', u: t, n: n }); else showApp(app);
+      return;
+    }
+    showApp('eiken');
+    if (item === 'low') { goal = t; item = 'word'; }
     if (item === 'mock') startQuiz({ kind: 'mock', grade: goal, count: MOCK_COUNT[goal] });
     else if (item === 'weak') startQuiz({ kind: 'weak', count: n });
     else if (item === 'word') {
       var w = (WBANK[goal] || []).length, p = (PBANK[goal] || []).length;     // 単語と熟語は収録数の割合で出す
-      startQuiz({ kind: 'word', grade: goal, count: n, set: Math.random() * (w + p) < p ? 'phrase' : 'word', dir: 'en2ja' });
+      startQuiz({ kind: 'word', grade: goal, count: n, set: Math.random() * (w + p) < p * (lv.idiom ? 2 : 1) ? 'phrase' : 'word', dir: 'en2ja' });
     } else startQuiz({ kind: 'practice', grade: goal, count: n });
   }
   /** 問題を解いている途中か（通知のお知らせを出さないため） */
@@ -36645,13 +36889,14 @@ var KISO_KDIAG = [
     EMPlan.init({
       record: function () { return record; },
       save: function () { saveRecord(); scheduleSync(); },
-      loggedIn: loggedIn, user: currentUser, toast: toastMsg, busy: planBusy, go: planGo, pool: planPool, done: planDone,
+      loggedIn: loggedIn, user: currentUser, toast: toastMsg, busy: planBusy, go: planGo, pool: planPool, done: planDone, profile: planProfile, unitName: planUnit, diagAt: planDiagAt,
+      diag: function (kind) { if (kind === 'eiken') kisoNav({ tab: 'shindan', v: 'diag' }); else openSubGo('bunpo', { em: 'go', to: 'shindan' }); },
       menuOpen: function () { return !$('app-menu').classList.contains('hidden'); },
       weakCount: function () { return weakList().length; },
       goals: function (kind) { return kind === 'eiken' ? GRADES : Object.keys(PLAN_RANGE); },
-      defGoal: function (kind) { return kind === 'kyotsu' ? '基礎＋標準' : (GRADES.indexOf(record.examGrade) >= 0 ? record.examGrade : '準2級'); },
+      defGoal: function (kind) { return kind === 'kyotsu' ? '基礎＋標準' : [record.examGrade, (planRec('ks1').plan || {}).grade, '準2級'].filter(function (g) { return GRADES.indexOf(g) >= 0; })[0]; },
       defExam: function (kind) {
-        var e = record.exam;
+        var e = record.exam || (planRec('ks1').plan || {}).exam;       // 前の「英検 学習計画」の試験日も使う
         if (kind === 'kyotsu') { try { e = (JSON.parse(lsGet('v4q_record_v1') || 'null') || {}).exam; } catch (x) { e = ''; } }
         return /^\d{4}-\d{2}-\d{2}$/.test(e || '') && e > todayKey() ? e : '';
       },
