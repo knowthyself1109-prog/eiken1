@@ -1439,7 +1439,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <!-- レーティング戦（2026-11-25）：英検の単語・第1問を級ごとに -->
     <div id="tab-rating" class="tab-panel hidden">
       <p class="lead">
-        <strong>レーティング戦</strong>：1回20問・1問10秒。結果で<strong>レート</strong>が上下し、称号と順位が決まります。<br>
+        <strong>レーティング戦</strong>：1回20問・1問10秒。結果で<strong>レート</strong>が上下し、ランクと順位が決まります。最高ランクで<strong>王冠</strong>、1位で<strong>トロフィー</strong>や<strong>金メダル</strong>がもらえます。<br>
         <strong>英検の単語</strong>（意味を選ぶ4択）と<strong>第1問</strong>を、級ごとに別々のレートで競います。区分を押すと、その区分のレート・順位・伸びのグラフが見られます。
       </p>
       <p id="rating-note" class="hint hidden"></p>
@@ -2824,7 +2824,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <\!-- レーティング戦（英語マスターの中でだけ出す。単体版ではタブごと隠れたまま） -->
     <div id="tab-rating" class="tab-panel hidden">
       <p class="lead">
-        <strong>レーティング戦</strong>：1回20問・1問10秒。結果で<strong>レート</strong>が上下し、称号と順位が決まります。<br>
+        <strong>レーティング戦</strong>：1回20問・1問10秒。結果で<strong>レート</strong>が上下し、ランクと順位が決まります。最高ランクで<strong>王冠</strong>、1位で<strong>トロフィー</strong>や<strong>金メダル</strong>がもらえます。<br>
         区分を押すと、その区分のレート・順位・伸びのグラフが見られます。
       </p>
       <div id="rating-body"></div>
@@ -4753,7 +4753,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
    ・計算（イロ型）・称号・1日の回数・出題の選び方・記録への保存・記録同期のマージ
    ・画面は持たない（各アプリが作る）。記録は各アプリの record の中の rating 欄：
        rating = { v:1,
-                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms),
+                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms), crown:最高ランクに初めて着いた時刻（王冠。無ければまだ）,
+                                      top:{ all:{at}, klass:{at,k:クラス}, now:{all,klass,t} }（1位の特典。now＝最後に順位を見たとき1位だったか）,
                                      hist:[{ id, at, day, r0, r, c:正解数, q:問題数, to:時間切れ数 }] } },
                   seen:  { 問題の短いハッシュ: 最後に出した時刻(分) },   区分をまたいで共通
                   cur:   解いている途中の回（この端末だけ。マージでは保管先の cur は使わない） }
@@ -4774,16 +4775,26 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     WIDTH: 200,        /* 出題：今のレートから ±200 くらいの問題を中心に選ぶ */
     HIST_MAX: 150,
     MIN_R: 100,
-    /* 称号（区切りは問題の値の分布から。ゴールド1150＝基本問題を7割正解できる力＝合格ライン） */
-    TITLES: [
-      { name: 'ブロンズ', min: -1e9, cls: 'bronze' },
-      { name: 'シルバー', min: 1000, cls: 'silver' },
-      { name: 'ゴールド', min: 1150, cls: 'gold' },
-      { name: 'プラチナ', min: 1300, cls: 'platinum' },
-      { name: 'ダイヤ',   min: 1400, cls: 'diamond' },
-      { name: 'マスター', min: 1500, cls: 'master' }
-    ]
+    /* ランク（2026-12-23 先生の依頼で細分化）。大きな区切りは前のまま（シルバー1000・ゴールド1150＝基本問題を7割正解できる力…）で、
+       それぞれを Ⅲ→Ⅱ→Ⅰ の3段に分け、マスターの上に最高ランク「レジェンド」1600 を足した。区切りを変えるときは GASコード.gs の RATE_TITLES_ も同じにする */
+    TIERS: [
+      { name: 'ブロンズ',   mins: [-1e9, 900, 950],    cls: 'bronze' },
+      { name: 'シルバー',   mins: [1000, 1050, 1100],  cls: 'silver' },
+      { name: 'ゴールド',   mins: [1150, 1200, 1250],  cls: 'gold' },
+      { name: 'プラチナ',   mins: [1300, 1335, 1370],  cls: 'platinum' },
+      { name: 'ダイヤ',     mins: [1400, 1435, 1470],  cls: 'diamond' },
+      { name: 'マスター',   mins: [1500, 1535, 1570],  cls: 'master' },
+      { name: 'レジェンド', mins: [1600],              cls: 'legend' }
+    ],
+    TOP_MIN: { all: 10, klass: 5 },   /* 1位の特典は、この人数以上が参加しているときだけ（1人だけの1位で授けないため）。GASコード.gs の TOP_MIN_ も同じにする */
+    TITLES: []         /* 上の TIERS から作る { name, min, cls, tier, div } の一覧（低い順） */
   };
+  R.TIERS.forEach(function (t, ti) {
+    t.mins.forEach(function (m, i) {
+      var div = t.mins.length > 1 ? ['Ⅲ', 'Ⅱ', 'Ⅰ'][i] : '';
+      R.TITLES.push({ name: t.name + (div ? ' ' + div : ''), min: m, cls: t.cls, tier: ti, div: div });
+    });
+  });
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(d) {
@@ -4800,7 +4811,9 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     var t = R.TITLES[0], i;
     for (i = 0; i < R.TITLES.length; i++) if (r >= R.TITLES[i].min) t = R.TITLES[i];
     var idx = R.TITLES.indexOf(t), nx = R.TITLES[idx + 1] || null;
-    return { name: t.name, cls: t.cls, idx: idx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0 };
+    var from = Math.max(t.min, 850);                  // いちばん下の段は下限が無いので、帯は850から数える
+    return { name: t.name, cls: t.cls, idx: idx, tier: t.tier, top: !nx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0,
+             pct: nx ? Math.max(0, Math.min(100, Math.round((r - from) / (nx.min - from) * 100))) : 100 };
   };
 
   /** 問題を短い文字に（seen を小さく保つため。FNV-1a 32bit） */
@@ -4937,7 +4950,70 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     c.hist.push(h);
     if (c.hist.length > R.HIST_MAX) c.hist = c.hist.slice(-R.HIST_MAX);
     delete g.cur;
-    return { cat: cur.cat, h: h, before: before, after: R.title(c.r), delta: Math.round(res.r - cur.r0) };
+    var after = R.title(c.r), first = after.top && !c.crown;
+    if (first) c.crown = h.at;                        // 王冠：最高ランクに初めて着いた時刻。レートが下がっても消えない
+    return { cat: cur.cat, h: h, before: before, after: after, delta: Math.round(res.r - cur.r0),
+             reached: first || (after.top && !before.top), crowned: first };
+  };
+
+  /* ---- 1位の特典（2026-12-23 先生の依頼）：全体1位＝トロフィー、クラス1位＝金メダル ---- */
+  function mergeTop(a, b) {
+    a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+    var out = {};
+    if (isObj(a.all) || isObj(b.all)) out.all = !isObj(a.all) ? b.all : !isObj(b.all) ? a.all : (+b.all.at < +a.all.at ? b.all : a.all);
+    if (isObj(a.klass) || isObj(b.klass)) {
+      var x = a.klass, y = b.klass;
+      /* 同じクラスなら早い日、クラスが変わっていれば新しいクラスの方 */
+      out.klass = !isObj(x) ? y : !isObj(y) ? x : (x.k === y.k ? (+y.at < +x.at) : (+y.at > +x.at)) ? y : x;
+    }
+    var na = isObj(a.now) ? a.now : null, nb = isObj(b.now) ? b.now : null;
+    if (na || nb) out.now = !na ? nb : !nb ? na : (+nb.t > +na.t ? nb : na);
+    return out.now ? out : null;
+  }
+
+  /**
+   * 読んだ順位 x（保管先の cats[区分]）で、1位の特典を記録に付ける。
+   * 返り値 { changed:記録が変わったか, news:[{ kind:'klass'|'all', first:初めてか }] }。
+   * もらった記録（日付）は残る。クラスが変わったら、新しいクラスの1位でもう一度もらえる。
+   * cats（一緒に読めた全区分の順位）を渡すと、見ていない区分も「もう1位でない」分だけ印を外す（授けるのは、その区分を見たとき）。
+   */
+  R.checkTop = function (record, cat, x, klass, cats) {
+    var c = R.get(record, cat), out = { changed: false, news: [] }, off = false;
+    Object.keys(cats || {}).forEach(function (o) {
+      var w = o !== cat && R.get(record, o).top, n = w && w.now;
+      if (!n) return;
+      ['all', 'klass'].forEach(function (k) {
+        if (n[k] && !(cats[o][k] && cats[o][k].rank === 1 && cats[o][k].of >= R.TOP_MIN[k])) { n[k] = 0; n.t = Date.now(); off = true; }
+      });
+    });
+    out.changed = off;
+    if (!c.n || !x) return out;
+    var t = isObj(c.top) ? c.top : {}, was = isObj(t.now) ? t.now : {}, now = { all: 0, klass: 0, t: Date.now() };
+    ['klass', 'all'].forEach(function (k) {
+      if (!x[k] || x[k].rank !== 1 || !(x[k].of >= R.TOP_MIN[k])) return;
+      now[k] = 1;
+      var had = isObj(t[k]) && (k === 'all' || t[k].k === klass);
+      if (!had) { t[k] = k === 'all' ? { at: now.t } : { at: now.t, k: String(klass || '') }; out.news.push({ kind: k, first: true }); }
+      else if (!was[k]) out.news.push({ kind: k, first: false });
+    });
+    if (out.news.length || (+was.all || 0) !== now.all || (+was.klass || 0) !== now.klass) { t.now = now; c.top = t; out.changed = true; }
+    return out;
+  };
+
+  /** 名前の横に付ける印：王冠はずっと、トロフィー・金メダルは今1位の間だけ。記録（いくつでも）のどれかの区分で取っていれば付く */
+  R.marks = function (records) {
+    var crown = false, all = false, klass = false;
+    records.forEach(function (rec) {
+      var ks = rec && rec.rating && rec.rating.kinds;
+      if (!isObj(ks)) return;
+      Object.keys(ks).forEach(function (k) {
+        var c = ks[k] || {}, n = (c.top && c.top.now) || {};
+        if (c.crown) crown = true;
+        if (n.all) all = true;
+        if (n.klass) klass = true;
+      });
+    });
+    return (crown ? '👑' : '') + (all ? '🏆' : klass ? '🥇' : '');
   };
 
   /** 送信用のまとめ（区分ごとの最新レート）。保管先の順位づけに使う */
@@ -4980,6 +5056,10 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
       hist.sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
       if (hist.length > R.HIST_MAX) hist = hist.slice(-R.HIST_MAX);
       out.kinds[k] = { r: +win.r || R.INIT, n: +win.n || 0, at: +win.at || 0, hist: hist };
+      var crowns = [a && +a.crown, b && +b.crown].filter(function (x) { return x > 0; });
+      if (crowns.length) out.kinds[k].crown = Math.min.apply(null, crowns);   // どちらかの端末で取っていれば残す（早い方の日）
+      var tp = mergeTop(a && a.top, b && b.top);
+      if (tp) out.kinds[k].top = tp;
     });
     [L.seen, S.seen].forEach(function (s) {
       if (!isObj(s)) return;
@@ -5002,7 +5082,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     function Y(v) { return padT + (hi - v) * (h - padT - padB) / (hi - lo || 1); }
     var s = '<svg class="rt-graph" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="レートの伸び（' +
             vals.length + '点）：' + Math.round(vals[0]) + 'から' + Math.round(vals[vals.length - 1]) + '">';
-    R.TITLES.forEach(function (t) {
+    R.TIERS.forEach(function (tier) {                 // 線は大きな区切りだけ（段ごとに引くと読めない）
+      var t = { name: tier.name, min: tier.mins[0], cls: tier.cls };
       if (t.min > lo && t.min < hi) {
         s += '<line x1="' + padL + '" x2="' + (w - padR) + '" y1="' + Y(t.min) + '" y2="' + Y(t.min) +
              '" class="rt-gl rt-' + t.cls + '"/><text x="' + (w - padR) + '" y="' + (Y(t.min) - 2) +
@@ -5022,7 +5103,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
 
   /* ============================================================
      画面の共通部品（2026-11-25 その2。共通テスト単語・英検の単語／第1問が使う。
-     英文法は自分の app.js に同じものを持っている＝そちらは変えていない）
+     英文法も 2026-12-23 からここの部品を使う）
      ============================================================ */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -5054,19 +5135,71 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
   };
 
   /** レートのカード（区分の名前・レート・称号・次まで・順位の入れ物・伸びのグラフ） */
+  function awards(c) {
+    var t = c.top || {}, n = t.now || {}, h = '';
+    function row(kind, svg, name, sub) {
+      h += '<div class="rt-crown-row">' + svg + '<div>' + name + '<br><small>' + sub + '</small></div>' +
+           '<button type="button" class="rt-see" data-award="' + kind + '" aria-label="' + name + 'の演出を見る">演出を見る</button></div>';
+    }
+    if (c.crown) row('legend', R.crownSvg(64), '最高ランク到達の王冠', ymd(c.crown) + ' に獲得');
+    if (t.all) row('all', R.trophySvg(56), '全体1位のトロフィー', ymd(t.all.at) + ' に獲得' + (n.all ? '・<b class="rt-now1">いま1位</b>' : ''));
+    if (t.klass) row('klass', R.medalSvg(50), esc(t.klass.k) + ' 1位の金メダル', ymd(t.klass.at) + ' に獲得' + (n.klass ? '・<b class="rt-now1">いま1位</b>' : ''));
+    return h ? '<div class="rt-awards">' + h + '</div>' : '';
+  }
+
   R.cardHtml = function (label, c, rankId) {
     var t = R.title(c.r);
-    return '<div class="rt-card rt-' + t.cls + '">' +
+    css();
+    return '<div class="rt-card rt-' + t.cls + (c.crown ? ' has-crown' : '') + '">' +
       '<div class="rt-cat">' + esc(label) + '</div>' +
+      awards(c) +
       '<div class="rt-main"><span class="rt-num">' + Math.round(c.r) + '</span>' +
       '<span class="rt-badge rt-' + t.cls + '">' + t.name + '</span></div>' +
       '<div class="rt-next">' + (c.n ? (t.next ? '次の「' + t.next + '」まで あと <strong>' + t.toNext + '</strong>'
-                                              : '最高の称号です！') + '　／　' + c.n + '回'
+                                              : '最高ランクです！') + '　／　' + c.n + '回'
                                       : 'まだ挑戦していません（' + R.INIT + 'から始まります）') + '</div>' +
+      (c.n && t.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + t.pct + '%"></span></div>' : '') +
       '<div id="' + rankId + '" class="rt-rank"></div>' +
       (c.hist && c.hist.length ? '<div class="rt-graph-box">' + R.graph(c.hist) + '</div>'
                                : '<p class="rt-rank-note">挑戦すると、ここに伸びのグラフが出ます。</p>') +
       '</div>';
+  };
+
+  /** 制作者だけに出す、演出のお試しボタン */
+  R.previewHtml = function () {
+    return '<p class="hint">演出を見る（制作者だけに出ます）：' +
+      [['legend', '最高ランク'], ['all', '全体1位'], ['klass', 'クラス1位']].map(function (a) {
+        return '<button type="button" class="ghost-btn small rt-preview" data-award="' + a[0] + '">' + a[1] + '</button>';
+      }).join(' ') + '</p>';
+  };
+  /** 「演出を見る」ボタンを結線する（c＝今出している区分の記録、label＝区分の名前） */
+  R.bindSee = function (host, c, label) {
+    var bs = host.querySelectorAll('.rt-see, .rt-preview');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () {
+        R.celebrate(host.ownerDocument, true, this.getAttribute('data-award'), (c.top && c.top.klass && c.top.klass.k) || '2年3組', label);   // 組の名前が無いのは制作者のお試しだけ
+      };
+    }
+  };
+
+  /** ランクの一覧（たたんである）。今いる段に印 */
+  R.ladderHtml = function (c) {
+    var now = c.n ? R.title(c.r).idx : -1, i = R.TITLES.length, h = '';
+    css();
+    R.TIERS.slice().reverse().forEach(function (t) {
+      i -= t.mins.length;
+      h += '<li><span class="rt-badge small rt-' + t.cls + '">' + t.name + '</span><span class="rt-lad-ds">' +
+        t.mins.map(function (m, k) {
+          var x = R.TITLES[i + k];
+          return '<span class="rt-lad-d' + (i + k === now ? ' is-now' : '') + '">' + (x.div ? '<b>' + x.div + '</b> ' : '') +
+                 (m < 0 ? '900未満' : m + '〜') + (i + k === now ? '<em>いまここ</em>' : '') + '</span>';
+        }).join('') + '</span></li>';
+    });
+    return '<details class="rt-rules rt-ladder"><summary>ランクの一覧（全' + R.TITLES.length + '段）</summary>' +
+      '<p>同じ名前の中では Ⅲ → Ⅱ → Ⅰ の順に上がります。いちばん上の「レジェンド」に着くと、<strong>王冠</strong>がもらえます。王冠はレートが下がっても消えません。王冠・トロフィー・金メダルは、区分ごとにもらえます。</p>' +
+      '<p><strong>全体で1位</strong>になると<strong>トロフィー</strong>（' + R.TOP_MIN.all + '人以上が参加しているとき）、<strong>クラスで1位</strong>になると<strong>金メダル</strong>（' + R.TOP_MIN.klass + '人以上）がもらえます。' +
+      'もらった記録は残り、名前の横の印は1位の間だけ付きます。</p>' +
+      '<ul>' + h + '</ul></details>';
   };
 
   R.rulesHtml = function () {
@@ -5096,22 +5229,27 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
   /** 結果の見出し（レート・称号・上下・正解数） */
   R.resultHtml = function (label, res) {
     var h = res.h, up = res.delta >= 0, msg = '';
-    if (res.after.idx > res.before.idx) msg = '<p class="rt-up">🎉 「' + res.after.name + '」に上がりました！</p>';
+    css();
+    if (res.reached) msg = '<div class="rt-crown-big">' + R.crownSvg(96) + '</div><p class="rt-up">最高ランク「' + res.after.name + '」に到達しました！</p>';
+    else if (res.after.idx > res.before.idx) msg = '<p class="rt-up rt-pop">🎉 「' + res.after.name + '」に上がりました！</p>';
     else if (res.after.idx < res.before.idx) msg = '<p class="rt-down">「' + res.after.name + '」になりました。次で取り返そう！</p>';
     return '<div class="rt-cat">' + esc(label) + '</div>' +
       '<div class="rt-main"><span class="rt-num">' + Math.round(h.r) + '</span>' +
       '<span class="rt-badge rt-' + res.after.cls + '">' + res.after.name + '</span></div>' +
       '<div class="rt-delta ' + (up ? 'is-up' : 'is-down') + '">' + Math.round(h.r0) + ' → ' + Math.round(h.r) +
       '（' + (up ? '+' : '') + res.delta + '）</div>' + msg +
+      (res.after.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + res.after.pct + '%"></span></div>' +
+                        '<div class="rt-next">次の「' + res.after.next + '」まで あと <strong>' + res.after.toNext + '</strong></div>' : '') +
       '<p class="rt-score">' + h.c + ' / ' + h.q + '問 正解' +
       (h.to ? '　⏰時間切れ ' + h.to + '問' : '') + (h.left ? '　途中でやめた残り ' + h.left + '問（不正解）' : '') + '</p>';
   };
 
   /**
    * 順位の読み込みと表示。kind＝記録の種類（e1q/v4q）、api()＝親の window.emRating（無ければ null）。
+   * onRank(cat, x, klass, el, cats)：順位を出し、el が画面に出ているときに呼ぶ（1位の特典。隠れているとき＝次の回を解いている間などは呼ばない）。
    * 返り値の load(cat, el, force) で el に順位を出す（2分以内に読んだものは使い回す）。
    */
-  R.ranker = function (kind, api, getRecord) {
+  R.ranker = function (kind, api, getRecord, onRank) {
     var rank = null, err = '', at = 0;
     function html(cat) {
       var x = rank && rank.cats && rank.cats[cat];
@@ -5125,19 +5263,33 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
                (o.of > 1 ? '<small>（上位' + o.top + '%）</small>' : '') + '</li>';
       }
       var s = '<ul class="rt-rank-list">' + line('学年で', x.grade) + line('クラスで', x.klass) + line('全体で', x.all) + '</ul>';
+      [['klass', 'クラス', '金メダル'], ['all', '全体', 'トロフィー']].forEach(function (a) {
+        var o = x[a[0]];
+        if (o && o.rank === 1 && o.of < R.TOP_MIN[a[0]]) s += '<p class="rt-rank-note">' + a[1] + 'の参加が' + R.TOP_MIN[a[0]] + '人以上になると、1位の人に' + a[2] + 'が出ます。</p>';
+      });
       if (!x.grade) s += '<p class="rt-rank-note">学年・クラスの順位は、英検対策の ⚙設定 で学年・組を選ぶと出ます。</p>';
       return s;
+    }
+    /* 1位の特典。使い回した順位でも呼ぶ（区分を切り替えたときにも授けるため。2回目からは変化なしで止まる） */
+    function tell(cat, el) {
+      var x = rank && rank.cats && rank.cats[cat];
+      if (x && onRank && el && el.offsetParent) onRank(cat, x, rank.klass || '', el, rank.cats);
     }
     return {
       load: function (cat, el, force) {
         var a = api();
-        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); return; }
+        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); tell(cat, el); return; }
         if (!a) { err = '順位は英語マスターの中で出ます。'; if (el) el.innerHTML = html(cat); return; }
         err = '';
         if (el) el.innerHTML = html(cat);
-        a.rank(kind).then(function (res) { rank = res; at = Date.now(); err = ''; }, function (e) {
+        var got = false;
+        a.rank(kind).then(function (res) { got = true; rank = res; at = Date.now(); err = ''; }, function (e) {
           err = '順位は、通信できるときに出ます（' + ((e && e.message) || '通信できませんでした') + '）';
-        }).then(function () { if (el && el.ownerDocument.body.contains(el)) el.innerHTML = html(cat); });
+        }).then(function () {
+          if (!el || !el.ownerDocument.body.contains(el)) return;
+          el.innerHTML = html(cat);
+          if (got) tell(cat, el);
+        });
       }
     };
   };
@@ -5170,6 +5322,158 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
       pause: stop,
       stop: function () { stop(); var b = $('rt-timer'); if (b) b.classList.add('hidden'); }
     };
+  };
+
+  /* ============================================================
+     最高ランクの王冠と演出（2026-12-23 先生の依頼）
+     この部品だけで完結する（見た目の指定もここで入れる）ので、ほかのアプリへは rating.js を写し、
+     結果画面で if (res.reached) EMRating.celebrate(document, res.crowned) を呼べばよい。
+     ============================================================ */
+  function ymd(ms) { var d = new Date(+ms); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
+
+  R.crownSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + Math.round(w * 0.8) + '" viewBox="0 0 100 80" role="img" aria-label="王冠">' +
+      '<path d="M10 62 L4 20 L28 40 L50 6 L72 40 L96 20 L90 62 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 6 L72 40 L96 20 L90 62 L50 62 Z" fill="#E0A100" opacity=".45"/>' +
+      '<rect x="9" y="60" width="82" height="14" rx="4" fill="#F9D65C" stroke="#9A6A00" stroke-width="3"/>' +
+      '<circle cx="4.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/><circle cx="50" cy="6" r="5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="95.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="50" cy="48" r="6.5" fill="#D7263D" stroke="#7d0f20" stroke-width="1.5"/><circle cx="27" cy="51" r="4.5" fill="#3B6FD8"/><circle cx="73" cy="51" r="4.5" fill="#3B6FD8"/></svg>';
+  };
+
+  R.trophySvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="トロフィー">' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#9A6A00" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#F9D65C" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M24 8 H76 V32 C76 54 64 64 50 64 C36 64 24 54 24 32 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 8 H76 V32 C76 54 64 64 50 64 Z" fill="#E0A100" opacity=".4"/>' +
+      '<path d="M44 63 H56 V78 H44 Z" fill="#E0A100" stroke="#9A6A00" stroke-width="3"/>' +
+      '<path d="M30 78 H70 V94 H30 Z" fill="#5b2230" stroke="#2f0f18" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M44 25 L52 19 V50" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+  R.medalSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="金メダル">' +
+      '<path d="M22 2 H42 L58 44 L42 52 Z" fill="#3B6FD8" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M78 2 H58 L42 44 L58 52 Z" fill="#5f8df0" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="66" r="31" fill="#F5C22B" stroke="#9A6A00" stroke-width="3"/><circle cx="50" cy="66" r="23" fill="#F9D65C" stroke="#C48A00" stroke-width="2"/>' +
+      '<path d="M44 57 L52 51 V81" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+
+  function css() {
+    if (document.getElementById('rt-extra-css')) return;
+    var s = document.createElement('style');
+    s.id = 'rt-extra-css';
+    s.textContent =
+      '.rt-badge.rt-legend{background:#1d1430;color:#FFD95A;box-shadow:0 0 0 2px #E0A100 inset}' +
+      '.rt-card.has-crown,.rt-card.rt-legend{border-color:#E0A100}' +
+      '.rt-prog{height:8px;max-width:320px;margin:0 auto 8px;border-radius:99px;background:#e6e2ea;overflow:hidden}' +
+      '.rt-prog span{display:block;height:100%;border-radius:99px;background:#E0A100}' +
+      '.rt-crown{display:block;flex:none}' +
+      '.rt-crown-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-weight:bold;font-size:14px;text-align:left}' +
+      '.rt-crown-row small{font-weight:normal}.rt-crown-row>div{min-width:11.5em}.rt-now1{color:#b3261e}' +
+      '.rt-cel.is-all{background:rgba(58,8,20,.98)}.rt-cel.is-klass{background:rgba(8,24,58,.98)}' +
+      '.rt-see{border:1px solid #9A6A00;background:#fff;color:#7a5400;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}' +
+      '.rt-crown-big .rt-crown{margin:8px auto 0}' +
+      '.rt-ladder ul{list-style:none;padding:0;margin:8px 0 0}' +
+      '.rt-ladder li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee}' +
+      '.rt-ladder li>.rt-badge{flex:0 0 7em;box-sizing:border-box;padding-left:4px;padding-right:4px;text-align:center;white-space:nowrap}' +
+      '.rt-lad-ds{display:flex;flex-wrap:wrap;gap:4px 2px}' +
+      '.rt-lad-d{padding:2px 5px;border-radius:6px;white-space:nowrap;font-size:12.5px}' +
+      '.rt-lad-d.is-now{background:#FFF1C2;color:#3a2a00;font-weight:bold}' +
+      '.rt-lad-d em{font-style:normal;font-size:11px;margin-left:4px}' +
+      '.rt-cel{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:rgba(20,10,36,.98);color:#fff;text-align:center;padding:20px;overflow:hidden}' +
+      '.rt-cel canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}' +
+      '.rt-cel-in{position:relative;max-width:440px}' +
+      '.rt-cel .rt-crown{margin:0 auto 14px;filter:drop-shadow(0 0 22px rgba(255,205,70,.75))}' +
+      '.rt-cel-label{font-size:15px;font-weight:bold;margin:0 0 4px}' +
+      '.rt-cel h2{color:#FFD95A;font-size:34px;line-height:1.3;margin:0 0 8px}' +
+      '.rt-cel p{font-size:16px;line-height:1.7;margin:0 0 20px}' +
+      '.rt-cel button{background:#FFD95A;color:#2b1c00;border:0;border-radius:10px;padding:13px 32px;font-size:16px;font-weight:bold;cursor:pointer}' +
+      '@media (prefers-reduced-motion:no-preference){' +
+        '.rt-cel .rt-crown{animation:rt-drop 1.1s cubic-bezier(.2,.9,.3,1.25) both}' +
+        '.rt-cel-label,.rt-cel h2,.rt-cel p,.rt-cel button{animation:rt-in .5s ease-out .9s both}' +
+        '.rt-pop{animation:rt-in .5s ease-out both}}' +
+      '@keyframes rt-drop{from{transform:translateY(-75vh) rotate(-14deg)}to{transform:none}}' +
+      '@keyframes rt-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}';
+    document.head.appendChild(s);
+  }
+
+  /** 紙吹雪（5秒で自分から止まる）。止める関数を返す */
+  function confetti(cv) {
+    var g = cv.getContext && cv.getContext('2d'), raf = 0, t0 = 0, last = 0, bits = [], i;
+    if (!g) return function () {};
+    var W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+    var col = ['#FFD95A', '#E0A100', '#ffffff', '#D7263D', '#3B6FD8', '#2A9D8F'];
+    for (i = 0; i < Math.min(170, Math.round(W / 3) + 50); i++) {
+      bits.push({ x: Math.random() * W, y: -Math.random() * H * 1.1, vy: 130 + Math.random() * 190, sw: Math.random() * 6.3,
+                  w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, a: Math.random() * 6.3, va: (Math.random() - .5) * 9, c: col[i % col.length] });
+    }
+    function step(t) {
+      if (!t0) t0 = last = t;
+      var dt = Math.min(.05, (t - last) / 1000), el = (t - t0) / 1000;
+      last = t;
+      g.clearRect(0, 0, W, H);
+      if (el > 5) return;
+      g.globalAlpha = el > 4 ? 5 - el : 1;
+      bits.forEach(function (b) {
+        b.y += b.vy * dt; b.a += b.va * dt; b.x += Math.sin(el * 2 + b.sw) * 40 * dt;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, Math.cos(b.a * 1.7));
+        g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+      });
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+    return function () { cancelAnimationFrame(raf); };
+  }
+
+  var queue = [];
+  /**
+   * 全画面の演出。first＝初めて（授ける）。動きを減らす設定の端末では、動かさずに出す。
+   * kind：'legend'（最高ランク＝王冠。省略時）／'all'（全体1位＝トロフィー）／'klass'（クラス1位＝金メダル。name＝クラス名）。
+   * label：どのレート戦か（区分がいくつもあるので、見出しの上に出す）。
+   * 前の演出が出ている間に呼ばれたら、閉じたあとに続けて出す。
+   */
+  R.celebrate = function (doc, first, kind, name, label) {
+    doc = doc || document;
+    if (doc.querySelector('.rt-cel')) { queue.push([doc, first, kind, name, label]); return; }
+    css();
+    kind = kind === 'all' || kind === 'klass' ? kind : 'legend';
+    var P = {
+      legend: { svg: R.crownSvg(170), h: R.TITLES[R.TITLES.length - 1].name, b: '王冠を受け取る',
+                first: '最高ランクに到達しました。<br>ここまで積み重ねた証（あかし）として、<br>王冠を授けます。',
+                again: '最高ランクに返り咲きました。<br>おめでとうございます！' },
+      all:    { svg: R.trophySvg(170), h: '全体1位', b: 'トロフィーを受け取る',
+                first: 'レート戦の頂点に立ちました。<br>全員の中の第1位をたたえて、<br>トロフィーを授けます。',
+                again: '全体1位を取り返しました。<br>おめでとうございます！' },
+      klass:  { svg: R.medalSvg(160), h: esc(name || 'クラス') + ' 1位', b: '金メダルを受け取る',
+                first: 'クラスでいちばん高いレートです。<br>第1位をたたえて、<br>金メダルを授けます。',
+                again: 'クラス1位を取り返しました。<br>おめでとうございます！' }
+    }[kind];
+    var back = doc.activeElement, box = doc.createElement('div'), stop = function () {};
+    box.className = 'rt-cel is-' + kind;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', P.h);
+    box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="rt-cel-in">' + P.svg + (label ? '<div class="rt-cel-label">' + esc(label) + '</div>' : '') + '<h2>' + P.h + '</h2><p>' +
+      (first ? P.first : P.again) + '</p><button type="button">' + (first ? P.b : '閉じる') + '</button></div>';
+    doc.body.appendChild(box);
+    function close() {
+      stop();
+      doc.removeEventListener('keydown', key, true);
+      box.remove();
+      if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {}
+      var nx = queue.shift();
+      if (nx) R.celebrate.apply(R, nx);
+    }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') { e.preventDefault(); box.querySelector('button').focus(); }
+    }
+    box.querySelector('button').onclick = close;
+    doc.addEventListener('keydown', key, true);
+    box.querySelector('button').focus({ preventScroll: true });
+    var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) stop = confetti(box.querySelector('canvas'));
   };
 
   root.EMRating = R;
@@ -6934,8 +7238,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
   var RT_CATS = ['全体'].concat(UNIT_ORDER);
   var RT_VALUE_NYUSHI = { '入試・易': 1150, '入試・中': 1300, '入試・難': 1450 };
   var rtSel = '全体';      // 画面で選んでいる区分（グラフと順位を出す）
-  var rtRank = null;       // 最後に読めた順位
-  var rtRankErr = '', rtRankAt = 0;
+  var rtRanker = null;     // 順位の読み込み係（rating.js の共通部品。2026-12-23 から）
   var rtTimer = null;
 
   function ratingOn() { return !!(window.EMRating && cfg && cfg.sharedFrom === 'eiken'); }
@@ -6947,10 +7250,6 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
       out = out.concat(BANK[u] || []);
     });
     return out;
-  }
-  function rtCat(cat) {
-    var k = record.rating && record.rating.kinds && record.rating.kinds[cat];
-    return (k && typeof k.r === 'number') ? k : { r: EMRating.INIT, n: 0, hist: [] };
   }
   function rtParent() {
     try { return (window.parent && window.parent !== window && window.parent.emRating) || null; } catch (e) { return null; }
@@ -6965,84 +7264,33 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     return res;
   }
 
-  function rtRankHtml(cat) {
-    var x = rtRank && rtRank.cats && rtRank.cats[cat];
-    if (!x) {
-      if (!rtCat(cat).n) return '<p class="rt-rank-note">レーティング戦をすると、順位が出ます。</p>';
-      return '<p class="rt-rank-note">' + esc(rtRankErr || '順位を読み込んでいます…') + '</p>';
-    }
-    function line(label, o) {
-      if (!o) return '';
-      return '<li><span>' + label + '</span><strong>' + o.rank + '位</strong>／' + o.of + '人中' +
-             (o.of > 1 ? '<small>（上位' + o.top + '%）</small>' : '') + '</li>';
-    }
-    var s = '<ul class="rt-rank-list">' + line('学年で', x.grade) + line('クラスで', x.klass) + line('全体で', x.all) + '</ul>';
-    if (!x.grade) s += '<p class="rt-rank-note">学年・クラスの順位は、英検対策の ⚙設定 で学年・組を選ぶと出ます。</p>';
-    return s;
-  }
-
-  function rtLoadRank(cat, el, force) {
-    var api = rtParent();
-    if (!force && rtRank && Date.now() - rtRankAt < 120000) { if (el) el.innerHTML = rtRankHtml(cat); return; }
-    if (!api) { rtRankErr = '順位は英語マスターの中で出ます。'; if (el) el.innerHTML = rtRankHtml(cat); return; }
-    rtRankErr = '';
-    if (el) el.innerHTML = rtRankHtml(cat);
-    api.rank('g4q').then(function (res) {
-      rtRank = res;
-      rtRankAt = Date.now();
-      rtRankErr = '';
-    }, function (err) {
-      rtRankErr = '順位は、通信できるときに出ます（' + ((err && err.message) || '通信できませんでした') + '）';
-    }).then(function () {
-      if (el && document.body.contains(el)) el.innerHTML = rtRankHtml(cat);
-    });
+  /** 順位を読んだら：全体1位＝トロフィー、クラス1位＝金メダル（2026-12-23）。取り返した演出は、レート戦の結果画面だけで出す */
+  function rtTop(cat, x, klass, el, cats) {
+    var t = EMRating.checkTop(record, cat, x, klass, cats);
+    if (!t.changed) return;
+    saveRecord();
+    var onResult = el.id === 'rtr-rank';
+    if (!onResult) renderRating();      // カードに特典を出す（順位は読んだばかりのものを使い回すので、もう一度は聞かない）
+    t.news.forEach(function (n) { if (n.first || onResult) EMRating.celebrate(document, n.first, n.kind, klass, '英文法・' + cat); });
   }
 
   function renderRating() {
     var host = $('rating-body');
     if (!host || !ratingOn()) return;
-    var R = EMRating, c = rtCat(rtSel), t = R.title(c.r);
-    var html =
-      '<div class="rt-card rt-' + t.cls + '">' +
-        '<div class="rt-cat">英文法・' + esc(rtSel) + '</div>' +
-        '<div class="rt-main"><span class="rt-num">' + Math.round(c.r) + '</span>' +
-        '<span class="rt-badge rt-' + t.cls + '">' + t.name + '</span></div>' +
-        '<div class="rt-next">' + (c.n ? (t.next ? '次の「' + t.next + '」まで あと <strong>' + t.toNext + '</strong>'
-                                                : '最高の称号です！') + '　／　' + c.n + '回'
-                                        : 'まだ挑戦していません（' + R.INIT + 'から始まります）') + '</div>' +
-        '<div id="rt-rank" class="rt-rank"></div>' +
-        (c.hist && c.hist.length ? '<div class="rt-graph-box">' + R.graph(c.hist) + '</div>'
-                                 : '<p class="rt-rank-note">挑戦すると、ここに伸びのグラフが出ます。</p>') +
-      '</div>' +
-      '<details class="rt-rules"><summary>レーティング戦のルール</summary><ul>' +
-        '<li>1回 <strong>' + R.PER + '問</strong>、1問 <strong>' + R.SEC + '秒</strong>。時間切れは不正解です。</li>' +
-        '<li>同じ区分は <strong>1日' + R.DAILY + '回</strong>まで。問題は毎回ちがいます。</li>' +
-        '<li>難しい問題に正解すると大きく上がり、易しい問題を間違えると大きく下がります。今のレートに近い難しさの問題が出ます。</li>' +
-        '<li>途中でやめると、残りの問題は不正解になります。</li>' +
-        '<li>普通の練習・テストではレートは動きません。順位に名前は出ません。</li>' +
-      '</ul></details>' +
-      '<div class="menu-list">';
+    var R = EMRating, c = R.get(record, rtSel), label = '英文法・' + rtSel;
+    var html = R.cardHtml(label, c, 'rt-rank') + R.ladderHtml(c) + R.rulesHtml() + '<div class="menu-list">';
     RT_CATS.forEach(function (cat) {
-      var k = rtCat(cat), tt = R.title(k.r), left = R.left(record, cat);
-      html +=
-        '<div class="menu-item rt-row' + (cat === rtSel ? ' is-sel' : '') + '">' +
-          '<button class="rt-pick" data-cat="' + esc(cat) + '">' +
-            '<span class="menu-name">' + esc(cat) + (cat === '全体' ? '<small>（' + UNIT_ORDER.length + '項目＋大学入試）</small>' : '') + '</span>' +
-            '<span class="rt-row-r">' + (k.n ? Math.round(k.r) + ' <span class="rt-badge small rt-' + tt.cls + '">' + tt.name + '</span>' : 'まだ') + '</span>' +
-            '<span class="rt-left">今日あと ' + left + ' 回</span>' +
-          '</button>' +
-          '<button class="primary-btn rt-go" data-cat="' + esc(cat) + '"' + (left ? '' : ' disabled') + '>' +
-            (left ? '挑戦する' : 'また明日') + '</button>' +
-        '</div>';
+      html += R.rowHtml(record, cat, cat, cat === '全体' ? UNIT_ORDER.length + '項目＋大学入試' : '', cat === rtSel);
     });
     html += '</div>';
     host.innerHTML = html;
+    R.bindSee(host, c, label);
     var picks = host.querySelectorAll('.rt-pick'), gos = host.querySelectorAll('.rt-go');
     for (var i = 0; i < picks.length; i++) {
       picks[i].onclick = function () { rtSel = this.getAttribute('data-cat'); renderRating(); };
       gos[i].onclick = function () { startRating(this.getAttribute('data-cat')); };
     }
-    rtLoadRank(rtSel, $('rt-rank'));
+    rtRanker.load(rtSel, $('rt-rank'));
   }
 
   function startRating(cat) {
@@ -7111,18 +7359,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     emRating(res, st);
     state = null;
     if (!res) { renderRating(); showScreen('screen-home'); return; }
-    var h = res.h, up = res.delta >= 0;
-    var msg = '';
-    if (res.after.idx > res.before.idx) msg = '<p class="rt-up">🎉 「' + res.after.name + '」に上がりました！</p>';
-    else if (res.after.idx < res.before.idx) msg = '<p class="rt-down">「' + res.after.name + '」になりました。次で取り返そう！</p>';
-    $('rtr-head').innerHTML =
-      '<div class="rt-cat">レーティング戦・英文法・' + esc(res.cat) + '</div>' +
-      '<div class="rt-main"><span class="rt-num">' + Math.round(h.r) + '</span>' +
-      '<span class="rt-badge rt-' + res.after.cls + '">' + res.after.name + '</span></div>' +
-      '<div class="rt-delta ' + (up ? 'is-up' : 'is-down') + '">' + Math.round(h.r0) + ' → ' + Math.round(h.r) +
-      '（' + (up ? '+' : '') + res.delta + '）</div>' + msg +
-      '<p class="rt-score">' + h.c + ' / ' + h.q + '問 正解' +
-      (h.to ? '　⏰時間切れ ' + h.to + '問' : '') + (h.left ? '　途中でやめた残り ' + h.left + '問（不正解）' : '') + '</p>';
+    $('rtr-head').innerHTML = EMRating.resultHtml('レーティング戦・英文法・' + res.cat, res);
     var left = EMRating.left(record, res.cat);
     $('btn-rt-again').disabled = !left;
     $('btn-rt-again').textContent = left ? 'もう一度（今日あと' + left + '回）' : '今日はここまで（また明日）';
@@ -7142,7 +7379,8 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     $('rtr-review').innerHTML = rv ? '<h3 class="review-title">❌ 間違えた問題の復習</h3>' + rv
                                    : '<p class="all-correct">🎉 全問正解です！</p>';
     showScreen('screen-rating-result');
-    rtLoadRank(res.cat, $('rtr-rank'), true);
+    if (res.reached) EMRating.celebrate(document, res.crowned, 'legend', '', '英文法・' + res.cat);   // 最高ランク：王冠と演出（2026-12-23）
+    rtRanker.load(res.cat, $('rtr-rank'), true);
   }
 
   function rtBackToTab() {
@@ -7285,6 +7523,7 @@ var UNIT_ORDER = ["時制","助動詞","受動態","不定詞","動名詞","分�
     }
     /* レーティング戦は英語マスター（英検アプリ）の中でだけ出す */
     if (ratingOn()) {
+      rtRanker = EMRating.ranker('g4q', rtParent, function () { return record; }, rtTop);
       $('tab-btn-rating').classList.remove('hidden');
       $('tab-btn-rating').parentNode.classList.add('tabs-6');
       if (rtSettle()) toast('前回の途中だったレーティング戦を、残りを不正解として締めました。');
@@ -11274,7 +11513,7 @@ body.quiz-lock .top-tab:hover { filter: none; }
     <\!-- レーティング戦（英語マスターの中でだけ出す。単体版ではタブごと隠れたまま） -->
     <div id="tab-rating" class="tab-panel hidden">
       <p class="lead">
-        <strong>レーティング戦</strong>：1回20問・1問10秒（英語→意味の4択）。結果で<strong>レート</strong>が上下し、称号と順位が決まります。<br>
+        <strong>レーティング戦</strong>：1回20問・1問10秒（英語→意味の4択）。結果で<strong>レート</strong>が上下し、ランクと順位が決まります。最高ランクで<strong>王冠</strong>、1位で<strong>トロフィー</strong>や<strong>金メダル</strong>がもらえます。<br>
         区分を押すと、その区分のレート・順位・伸びのグラフが見られます。
       </p>
       <p id="rating-note" class="hint hidden"></p>
@@ -12564,7 +12803,8 @@ var IIKAE = (function () {
    ・計算（イロ型）・称号・1日の回数・出題の選び方・記録への保存・記録同期のマージ
    ・画面は持たない（各アプリが作る）。記録は各アプリの record の中の rating 欄：
        rating = { v:1,
-                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms),
+                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms), crown:最高ランクに初めて着いた時刻（王冠。無ければまだ）,
+                                      top:{ all:{at}, klass:{at,k:クラス}, now:{all,klass,t} }（1位の特典。now＝最後に順位を見たとき1位だったか）,
                                      hist:[{ id, at, day, r0, r, c:正解数, q:問題数, to:時間切れ数 }] } },
                   seen:  { 問題の短いハッシュ: 最後に出した時刻(分) },   区分をまたいで共通
                   cur:   解いている途中の回（この端末だけ。マージでは保管先の cur は使わない） }
@@ -12585,16 +12825,26 @@ var IIKAE = (function () {
     WIDTH: 200,        /* 出題：今のレートから ±200 くらいの問題を中心に選ぶ */
     HIST_MAX: 150,
     MIN_R: 100,
-    /* 称号（区切りは問題の値の分布から。ゴールド1150＝基本問題を7割正解できる力＝合格ライン） */
-    TITLES: [
-      { name: 'ブロンズ', min: -1e9, cls: 'bronze' },
-      { name: 'シルバー', min: 1000, cls: 'silver' },
-      { name: 'ゴールド', min: 1150, cls: 'gold' },
-      { name: 'プラチナ', min: 1300, cls: 'platinum' },
-      { name: 'ダイヤ',   min: 1400, cls: 'diamond' },
-      { name: 'マスター', min: 1500, cls: 'master' }
-    ]
+    /* ランク（2026-12-23 先生の依頼で細分化）。大きな区切りは前のまま（シルバー1000・ゴールド1150＝基本問題を7割正解できる力…）で、
+       それぞれを Ⅲ→Ⅱ→Ⅰ の3段に分け、マスターの上に最高ランク「レジェンド」1600 を足した。区切りを変えるときは GASコード.gs の RATE_TITLES_ も同じにする */
+    TIERS: [
+      { name: 'ブロンズ',   mins: [-1e9, 900, 950],    cls: 'bronze' },
+      { name: 'シルバー',   mins: [1000, 1050, 1100],  cls: 'silver' },
+      { name: 'ゴールド',   mins: [1150, 1200, 1250],  cls: 'gold' },
+      { name: 'プラチナ',   mins: [1300, 1335, 1370],  cls: 'platinum' },
+      { name: 'ダイヤ',     mins: [1400, 1435, 1470],  cls: 'diamond' },
+      { name: 'マスター',   mins: [1500, 1535, 1570],  cls: 'master' },
+      { name: 'レジェンド', mins: [1600],              cls: 'legend' }
+    ],
+    TOP_MIN: { all: 10, klass: 5 },   /* 1位の特典は、この人数以上が参加しているときだけ（1人だけの1位で授けないため）。GASコード.gs の TOP_MIN_ も同じにする */
+    TITLES: []         /* 上の TIERS から作る { name, min, cls, tier, div } の一覧（低い順） */
   };
+  R.TIERS.forEach(function (t, ti) {
+    t.mins.forEach(function (m, i) {
+      var div = t.mins.length > 1 ? ['Ⅲ', 'Ⅱ', 'Ⅰ'][i] : '';
+      R.TITLES.push({ name: t.name + (div ? ' ' + div : ''), min: m, cls: t.cls, tier: ti, div: div });
+    });
+  });
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(d) {
@@ -12611,7 +12861,9 @@ var IIKAE = (function () {
     var t = R.TITLES[0], i;
     for (i = 0; i < R.TITLES.length; i++) if (r >= R.TITLES[i].min) t = R.TITLES[i];
     var idx = R.TITLES.indexOf(t), nx = R.TITLES[idx + 1] || null;
-    return { name: t.name, cls: t.cls, idx: idx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0 };
+    var from = Math.max(t.min, 850);                  // いちばん下の段は下限が無いので、帯は850から数える
+    return { name: t.name, cls: t.cls, idx: idx, tier: t.tier, top: !nx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0,
+             pct: nx ? Math.max(0, Math.min(100, Math.round((r - from) / (nx.min - from) * 100))) : 100 };
   };
 
   /** 問題を短い文字に（seen を小さく保つため。FNV-1a 32bit） */
@@ -12748,7 +13000,70 @@ var IIKAE = (function () {
     c.hist.push(h);
     if (c.hist.length > R.HIST_MAX) c.hist = c.hist.slice(-R.HIST_MAX);
     delete g.cur;
-    return { cat: cur.cat, h: h, before: before, after: R.title(c.r), delta: Math.round(res.r - cur.r0) };
+    var after = R.title(c.r), first = after.top && !c.crown;
+    if (first) c.crown = h.at;                        // 王冠：最高ランクに初めて着いた時刻。レートが下がっても消えない
+    return { cat: cur.cat, h: h, before: before, after: after, delta: Math.round(res.r - cur.r0),
+             reached: first || (after.top && !before.top), crowned: first };
+  };
+
+  /* ---- 1位の特典（2026-12-23 先生の依頼）：全体1位＝トロフィー、クラス1位＝金メダル ---- */
+  function mergeTop(a, b) {
+    a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+    var out = {};
+    if (isObj(a.all) || isObj(b.all)) out.all = !isObj(a.all) ? b.all : !isObj(b.all) ? a.all : (+b.all.at < +a.all.at ? b.all : a.all);
+    if (isObj(a.klass) || isObj(b.klass)) {
+      var x = a.klass, y = b.klass;
+      /* 同じクラスなら早い日、クラスが変わっていれば新しいクラスの方 */
+      out.klass = !isObj(x) ? y : !isObj(y) ? x : (x.k === y.k ? (+y.at < +x.at) : (+y.at > +x.at)) ? y : x;
+    }
+    var na = isObj(a.now) ? a.now : null, nb = isObj(b.now) ? b.now : null;
+    if (na || nb) out.now = !na ? nb : !nb ? na : (+nb.t > +na.t ? nb : na);
+    return out.now ? out : null;
+  }
+
+  /**
+   * 読んだ順位 x（保管先の cats[区分]）で、1位の特典を記録に付ける。
+   * 返り値 { changed:記録が変わったか, news:[{ kind:'klass'|'all', first:初めてか }] }。
+   * もらった記録（日付）は残る。クラスが変わったら、新しいクラスの1位でもう一度もらえる。
+   * cats（一緒に読めた全区分の順位）を渡すと、見ていない区分も「もう1位でない」分だけ印を外す（授けるのは、その区分を見たとき）。
+   */
+  R.checkTop = function (record, cat, x, klass, cats) {
+    var c = R.get(record, cat), out = { changed: false, news: [] }, off = false;
+    Object.keys(cats || {}).forEach(function (o) {
+      var w = o !== cat && R.get(record, o).top, n = w && w.now;
+      if (!n) return;
+      ['all', 'klass'].forEach(function (k) {
+        if (n[k] && !(cats[o][k] && cats[o][k].rank === 1 && cats[o][k].of >= R.TOP_MIN[k])) { n[k] = 0; n.t = Date.now(); off = true; }
+      });
+    });
+    out.changed = off;
+    if (!c.n || !x) return out;
+    var t = isObj(c.top) ? c.top : {}, was = isObj(t.now) ? t.now : {}, now = { all: 0, klass: 0, t: Date.now() };
+    ['klass', 'all'].forEach(function (k) {
+      if (!x[k] || x[k].rank !== 1 || !(x[k].of >= R.TOP_MIN[k])) return;
+      now[k] = 1;
+      var had = isObj(t[k]) && (k === 'all' || t[k].k === klass);
+      if (!had) { t[k] = k === 'all' ? { at: now.t } : { at: now.t, k: String(klass || '') }; out.news.push({ kind: k, first: true }); }
+      else if (!was[k]) out.news.push({ kind: k, first: false });
+    });
+    if (out.news.length || (+was.all || 0) !== now.all || (+was.klass || 0) !== now.klass) { t.now = now; c.top = t; out.changed = true; }
+    return out;
+  };
+
+  /** 名前の横に付ける印：王冠はずっと、トロフィー・金メダルは今1位の間だけ。記録（いくつでも）のどれかの区分で取っていれば付く */
+  R.marks = function (records) {
+    var crown = false, all = false, klass = false;
+    records.forEach(function (rec) {
+      var ks = rec && rec.rating && rec.rating.kinds;
+      if (!isObj(ks)) return;
+      Object.keys(ks).forEach(function (k) {
+        var c = ks[k] || {}, n = (c.top && c.top.now) || {};
+        if (c.crown) crown = true;
+        if (n.all) all = true;
+        if (n.klass) klass = true;
+      });
+    });
+    return (crown ? '👑' : '') + (all ? '🏆' : klass ? '🥇' : '');
   };
 
   /** 送信用のまとめ（区分ごとの最新レート）。保管先の順位づけに使う */
@@ -12791,6 +13106,10 @@ var IIKAE = (function () {
       hist.sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
       if (hist.length > R.HIST_MAX) hist = hist.slice(-R.HIST_MAX);
       out.kinds[k] = { r: +win.r || R.INIT, n: +win.n || 0, at: +win.at || 0, hist: hist };
+      var crowns = [a && +a.crown, b && +b.crown].filter(function (x) { return x > 0; });
+      if (crowns.length) out.kinds[k].crown = Math.min.apply(null, crowns);   // どちらかの端末で取っていれば残す（早い方の日）
+      var tp = mergeTop(a && a.top, b && b.top);
+      if (tp) out.kinds[k].top = tp;
     });
     [L.seen, S.seen].forEach(function (s) {
       if (!isObj(s)) return;
@@ -12813,7 +13132,8 @@ var IIKAE = (function () {
     function Y(v) { return padT + (hi - v) * (h - padT - padB) / (hi - lo || 1); }
     var s = '<svg class="rt-graph" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="レートの伸び（' +
             vals.length + '点）：' + Math.round(vals[0]) + 'から' + Math.round(vals[vals.length - 1]) + '">';
-    R.TITLES.forEach(function (t) {
+    R.TIERS.forEach(function (tier) {                 // 線は大きな区切りだけ（段ごとに引くと読めない）
+      var t = { name: tier.name, min: tier.mins[0], cls: tier.cls };
       if (t.min > lo && t.min < hi) {
         s += '<line x1="' + padL + '" x2="' + (w - padR) + '" y1="' + Y(t.min) + '" y2="' + Y(t.min) +
              '" class="rt-gl rt-' + t.cls + '"/><text x="' + (w - padR) + '" y="' + (Y(t.min) - 2) +
@@ -12833,7 +13153,7 @@ var IIKAE = (function () {
 
   /* ============================================================
      画面の共通部品（2026-11-25 その2。共通テスト単語・英検の単語／第1問が使う。
-     英文法は自分の app.js に同じものを持っている＝そちらは変えていない）
+     英文法も 2026-12-23 からここの部品を使う）
      ============================================================ */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -12865,19 +13185,71 @@ var IIKAE = (function () {
   };
 
   /** レートのカード（区分の名前・レート・称号・次まで・順位の入れ物・伸びのグラフ） */
+  function awards(c) {
+    var t = c.top || {}, n = t.now || {}, h = '';
+    function row(kind, svg, name, sub) {
+      h += '<div class="rt-crown-row">' + svg + '<div>' + name + '<br><small>' + sub + '</small></div>' +
+           '<button type="button" class="rt-see" data-award="' + kind + '" aria-label="' + name + 'の演出を見る">演出を見る</button></div>';
+    }
+    if (c.crown) row('legend', R.crownSvg(64), '最高ランク到達の王冠', ymd(c.crown) + ' に獲得');
+    if (t.all) row('all', R.trophySvg(56), '全体1位のトロフィー', ymd(t.all.at) + ' に獲得' + (n.all ? '・<b class="rt-now1">いま1位</b>' : ''));
+    if (t.klass) row('klass', R.medalSvg(50), esc(t.klass.k) + ' 1位の金メダル', ymd(t.klass.at) + ' に獲得' + (n.klass ? '・<b class="rt-now1">いま1位</b>' : ''));
+    return h ? '<div class="rt-awards">' + h + '</div>' : '';
+  }
+
   R.cardHtml = function (label, c, rankId) {
     var t = R.title(c.r);
-    return '<div class="rt-card rt-' + t.cls + '">' +
+    css();
+    return '<div class="rt-card rt-' + t.cls + (c.crown ? ' has-crown' : '') + '">' +
       '<div class="rt-cat">' + esc(label) + '</div>' +
+      awards(c) +
       '<div class="rt-main"><span class="rt-num">' + Math.round(c.r) + '</span>' +
       '<span class="rt-badge rt-' + t.cls + '">' + t.name + '</span></div>' +
       '<div class="rt-next">' + (c.n ? (t.next ? '次の「' + t.next + '」まで あと <strong>' + t.toNext + '</strong>'
-                                              : '最高の称号です！') + '　／　' + c.n + '回'
+                                              : '最高ランクです！') + '　／　' + c.n + '回'
                                       : 'まだ挑戦していません（' + R.INIT + 'から始まります）') + '</div>' +
+      (c.n && t.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + t.pct + '%"></span></div>' : '') +
       '<div id="' + rankId + '" class="rt-rank"></div>' +
       (c.hist && c.hist.length ? '<div class="rt-graph-box">' + R.graph(c.hist) + '</div>'
                                : '<p class="rt-rank-note">挑戦すると、ここに伸びのグラフが出ます。</p>') +
       '</div>';
+  };
+
+  /** 制作者だけに出す、演出のお試しボタン */
+  R.previewHtml = function () {
+    return '<p class="hint">演出を見る（制作者だけに出ます）：' +
+      [['legend', '最高ランク'], ['all', '全体1位'], ['klass', 'クラス1位']].map(function (a) {
+        return '<button type="button" class="ghost-btn small rt-preview" data-award="' + a[0] + '">' + a[1] + '</button>';
+      }).join(' ') + '</p>';
+  };
+  /** 「演出を見る」ボタンを結線する（c＝今出している区分の記録、label＝区分の名前） */
+  R.bindSee = function (host, c, label) {
+    var bs = host.querySelectorAll('.rt-see, .rt-preview');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () {
+        R.celebrate(host.ownerDocument, true, this.getAttribute('data-award'), (c.top && c.top.klass && c.top.klass.k) || '2年3組', label);   // 組の名前が無いのは制作者のお試しだけ
+      };
+    }
+  };
+
+  /** ランクの一覧（たたんである）。今いる段に印 */
+  R.ladderHtml = function (c) {
+    var now = c.n ? R.title(c.r).idx : -1, i = R.TITLES.length, h = '';
+    css();
+    R.TIERS.slice().reverse().forEach(function (t) {
+      i -= t.mins.length;
+      h += '<li><span class="rt-badge small rt-' + t.cls + '">' + t.name + '</span><span class="rt-lad-ds">' +
+        t.mins.map(function (m, k) {
+          var x = R.TITLES[i + k];
+          return '<span class="rt-lad-d' + (i + k === now ? ' is-now' : '') + '">' + (x.div ? '<b>' + x.div + '</b> ' : '') +
+                 (m < 0 ? '900未満' : m + '〜') + (i + k === now ? '<em>いまここ</em>' : '') + '</span>';
+        }).join('') + '</span></li>';
+    });
+    return '<details class="rt-rules rt-ladder"><summary>ランクの一覧（全' + R.TITLES.length + '段）</summary>' +
+      '<p>同じ名前の中では Ⅲ → Ⅱ → Ⅰ の順に上がります。いちばん上の「レジェンド」に着くと、<strong>王冠</strong>がもらえます。王冠はレートが下がっても消えません。王冠・トロフィー・金メダルは、区分ごとにもらえます。</p>' +
+      '<p><strong>全体で1位</strong>になると<strong>トロフィー</strong>（' + R.TOP_MIN.all + '人以上が参加しているとき）、<strong>クラスで1位</strong>になると<strong>金メダル</strong>（' + R.TOP_MIN.klass + '人以上）がもらえます。' +
+      'もらった記録は残り、名前の横の印は1位の間だけ付きます。</p>' +
+      '<ul>' + h + '</ul></details>';
   };
 
   R.rulesHtml = function () {
@@ -12907,22 +13279,27 @@ var IIKAE = (function () {
   /** 結果の見出し（レート・称号・上下・正解数） */
   R.resultHtml = function (label, res) {
     var h = res.h, up = res.delta >= 0, msg = '';
-    if (res.after.idx > res.before.idx) msg = '<p class="rt-up">🎉 「' + res.after.name + '」に上がりました！</p>';
+    css();
+    if (res.reached) msg = '<div class="rt-crown-big">' + R.crownSvg(96) + '</div><p class="rt-up">最高ランク「' + res.after.name + '」に到達しました！</p>';
+    else if (res.after.idx > res.before.idx) msg = '<p class="rt-up rt-pop">🎉 「' + res.after.name + '」に上がりました！</p>';
     else if (res.after.idx < res.before.idx) msg = '<p class="rt-down">「' + res.after.name + '」になりました。次で取り返そう！</p>';
     return '<div class="rt-cat">' + esc(label) + '</div>' +
       '<div class="rt-main"><span class="rt-num">' + Math.round(h.r) + '</span>' +
       '<span class="rt-badge rt-' + res.after.cls + '">' + res.after.name + '</span></div>' +
       '<div class="rt-delta ' + (up ? 'is-up' : 'is-down') + '">' + Math.round(h.r0) + ' → ' + Math.round(h.r) +
       '（' + (up ? '+' : '') + res.delta + '）</div>' + msg +
+      (res.after.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + res.after.pct + '%"></span></div>' +
+                        '<div class="rt-next">次の「' + res.after.next + '」まで あと <strong>' + res.after.toNext + '</strong></div>' : '') +
       '<p class="rt-score">' + h.c + ' / ' + h.q + '問 正解' +
       (h.to ? '　⏰時間切れ ' + h.to + '問' : '') + (h.left ? '　途中でやめた残り ' + h.left + '問（不正解）' : '') + '</p>';
   };
 
   /**
    * 順位の読み込みと表示。kind＝記録の種類（e1q/v4q）、api()＝親の window.emRating（無ければ null）。
+   * onRank(cat, x, klass, el, cats)：順位を出し、el が画面に出ているときに呼ぶ（1位の特典。隠れているとき＝次の回を解いている間などは呼ばない）。
    * 返り値の load(cat, el, force) で el に順位を出す（2分以内に読んだものは使い回す）。
    */
-  R.ranker = function (kind, api, getRecord) {
+  R.ranker = function (kind, api, getRecord, onRank) {
     var rank = null, err = '', at = 0;
     function html(cat) {
       var x = rank && rank.cats && rank.cats[cat];
@@ -12936,19 +13313,33 @@ var IIKAE = (function () {
                (o.of > 1 ? '<small>（上位' + o.top + '%）</small>' : '') + '</li>';
       }
       var s = '<ul class="rt-rank-list">' + line('学年で', x.grade) + line('クラスで', x.klass) + line('全体で', x.all) + '</ul>';
+      [['klass', 'クラス', '金メダル'], ['all', '全体', 'トロフィー']].forEach(function (a) {
+        var o = x[a[0]];
+        if (o && o.rank === 1 && o.of < R.TOP_MIN[a[0]]) s += '<p class="rt-rank-note">' + a[1] + 'の参加が' + R.TOP_MIN[a[0]] + '人以上になると、1位の人に' + a[2] + 'が出ます。</p>';
+      });
       if (!x.grade) s += '<p class="rt-rank-note">学年・クラスの順位は、英検対策の ⚙設定 で学年・組を選ぶと出ます。</p>';
       return s;
+    }
+    /* 1位の特典。使い回した順位でも呼ぶ（区分を切り替えたときにも授けるため。2回目からは変化なしで止まる） */
+    function tell(cat, el) {
+      var x = rank && rank.cats && rank.cats[cat];
+      if (x && onRank && el && el.offsetParent) onRank(cat, x, rank.klass || '', el, rank.cats);
     }
     return {
       load: function (cat, el, force) {
         var a = api();
-        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); return; }
+        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); tell(cat, el); return; }
         if (!a) { err = '順位は英語マスターの中で出ます。'; if (el) el.innerHTML = html(cat); return; }
         err = '';
         if (el) el.innerHTML = html(cat);
-        a.rank(kind).then(function (res) { rank = res; at = Date.now(); err = ''; }, function (e) {
+        var got = false;
+        a.rank(kind).then(function (res) { got = true; rank = res; at = Date.now(); err = ''; }, function (e) {
           err = '順位は、通信できるときに出ます（' + ((e && e.message) || '通信できませんでした') + '）';
-        }).then(function () { if (el && el.ownerDocument.body.contains(el)) el.innerHTML = html(cat); });
+        }).then(function () {
+          if (!el || !el.ownerDocument.body.contains(el)) return;
+          el.innerHTML = html(cat);
+          if (got) tell(cat, el);
+        });
       }
     };
   };
@@ -12981,6 +13372,158 @@ var IIKAE = (function () {
       pause: stop,
       stop: function () { stop(); var b = $('rt-timer'); if (b) b.classList.add('hidden'); }
     };
+  };
+
+  /* ============================================================
+     最高ランクの王冠と演出（2026-12-23 先生の依頼）
+     この部品だけで完結する（見た目の指定もここで入れる）ので、ほかのアプリへは rating.js を写し、
+     結果画面で if (res.reached) EMRating.celebrate(document, res.crowned) を呼べばよい。
+     ============================================================ */
+  function ymd(ms) { var d = new Date(+ms); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
+
+  R.crownSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + Math.round(w * 0.8) + '" viewBox="0 0 100 80" role="img" aria-label="王冠">' +
+      '<path d="M10 62 L4 20 L28 40 L50 6 L72 40 L96 20 L90 62 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 6 L72 40 L96 20 L90 62 L50 62 Z" fill="#E0A100" opacity=".45"/>' +
+      '<rect x="9" y="60" width="82" height="14" rx="4" fill="#F9D65C" stroke="#9A6A00" stroke-width="3"/>' +
+      '<circle cx="4.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/><circle cx="50" cy="6" r="5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="95.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="50" cy="48" r="6.5" fill="#D7263D" stroke="#7d0f20" stroke-width="1.5"/><circle cx="27" cy="51" r="4.5" fill="#3B6FD8"/><circle cx="73" cy="51" r="4.5" fill="#3B6FD8"/></svg>';
+  };
+
+  R.trophySvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="トロフィー">' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#9A6A00" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#F9D65C" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M24 8 H76 V32 C76 54 64 64 50 64 C36 64 24 54 24 32 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 8 H76 V32 C76 54 64 64 50 64 Z" fill="#E0A100" opacity=".4"/>' +
+      '<path d="M44 63 H56 V78 H44 Z" fill="#E0A100" stroke="#9A6A00" stroke-width="3"/>' +
+      '<path d="M30 78 H70 V94 H30 Z" fill="#5b2230" stroke="#2f0f18" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M44 25 L52 19 V50" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+  R.medalSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="金メダル">' +
+      '<path d="M22 2 H42 L58 44 L42 52 Z" fill="#3B6FD8" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M78 2 H58 L42 44 L58 52 Z" fill="#5f8df0" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="66" r="31" fill="#F5C22B" stroke="#9A6A00" stroke-width="3"/><circle cx="50" cy="66" r="23" fill="#F9D65C" stroke="#C48A00" stroke-width="2"/>' +
+      '<path d="M44 57 L52 51 V81" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+
+  function css() {
+    if (document.getElementById('rt-extra-css')) return;
+    var s = document.createElement('style');
+    s.id = 'rt-extra-css';
+    s.textContent =
+      '.rt-badge.rt-legend{background:#1d1430;color:#FFD95A;box-shadow:0 0 0 2px #E0A100 inset}' +
+      '.rt-card.has-crown,.rt-card.rt-legend{border-color:#E0A100}' +
+      '.rt-prog{height:8px;max-width:320px;margin:0 auto 8px;border-radius:99px;background:#e6e2ea;overflow:hidden}' +
+      '.rt-prog span{display:block;height:100%;border-radius:99px;background:#E0A100}' +
+      '.rt-crown{display:block;flex:none}' +
+      '.rt-crown-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-weight:bold;font-size:14px;text-align:left}' +
+      '.rt-crown-row small{font-weight:normal}.rt-crown-row>div{min-width:11.5em}.rt-now1{color:#b3261e}' +
+      '.rt-cel.is-all{background:rgba(58,8,20,.98)}.rt-cel.is-klass{background:rgba(8,24,58,.98)}' +
+      '.rt-see{border:1px solid #9A6A00;background:#fff;color:#7a5400;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}' +
+      '.rt-crown-big .rt-crown{margin:8px auto 0}' +
+      '.rt-ladder ul{list-style:none;padding:0;margin:8px 0 0}' +
+      '.rt-ladder li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee}' +
+      '.rt-ladder li>.rt-badge{flex:0 0 7em;box-sizing:border-box;padding-left:4px;padding-right:4px;text-align:center;white-space:nowrap}' +
+      '.rt-lad-ds{display:flex;flex-wrap:wrap;gap:4px 2px}' +
+      '.rt-lad-d{padding:2px 5px;border-radius:6px;white-space:nowrap;font-size:12.5px}' +
+      '.rt-lad-d.is-now{background:#FFF1C2;color:#3a2a00;font-weight:bold}' +
+      '.rt-lad-d em{font-style:normal;font-size:11px;margin-left:4px}' +
+      '.rt-cel{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:rgba(20,10,36,.98);color:#fff;text-align:center;padding:20px;overflow:hidden}' +
+      '.rt-cel canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}' +
+      '.rt-cel-in{position:relative;max-width:440px}' +
+      '.rt-cel .rt-crown{margin:0 auto 14px;filter:drop-shadow(0 0 22px rgba(255,205,70,.75))}' +
+      '.rt-cel-label{font-size:15px;font-weight:bold;margin:0 0 4px}' +
+      '.rt-cel h2{color:#FFD95A;font-size:34px;line-height:1.3;margin:0 0 8px}' +
+      '.rt-cel p{font-size:16px;line-height:1.7;margin:0 0 20px}' +
+      '.rt-cel button{background:#FFD95A;color:#2b1c00;border:0;border-radius:10px;padding:13px 32px;font-size:16px;font-weight:bold;cursor:pointer}' +
+      '@media (prefers-reduced-motion:no-preference){' +
+        '.rt-cel .rt-crown{animation:rt-drop 1.1s cubic-bezier(.2,.9,.3,1.25) both}' +
+        '.rt-cel-label,.rt-cel h2,.rt-cel p,.rt-cel button{animation:rt-in .5s ease-out .9s both}' +
+        '.rt-pop{animation:rt-in .5s ease-out both}}' +
+      '@keyframes rt-drop{from{transform:translateY(-75vh) rotate(-14deg)}to{transform:none}}' +
+      '@keyframes rt-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}';
+    document.head.appendChild(s);
+  }
+
+  /** 紙吹雪（5秒で自分から止まる）。止める関数を返す */
+  function confetti(cv) {
+    var g = cv.getContext && cv.getContext('2d'), raf = 0, t0 = 0, last = 0, bits = [], i;
+    if (!g) return function () {};
+    var W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+    var col = ['#FFD95A', '#E0A100', '#ffffff', '#D7263D', '#3B6FD8', '#2A9D8F'];
+    for (i = 0; i < Math.min(170, Math.round(W / 3) + 50); i++) {
+      bits.push({ x: Math.random() * W, y: -Math.random() * H * 1.1, vy: 130 + Math.random() * 190, sw: Math.random() * 6.3,
+                  w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, a: Math.random() * 6.3, va: (Math.random() - .5) * 9, c: col[i % col.length] });
+    }
+    function step(t) {
+      if (!t0) t0 = last = t;
+      var dt = Math.min(.05, (t - last) / 1000), el = (t - t0) / 1000;
+      last = t;
+      g.clearRect(0, 0, W, H);
+      if (el > 5) return;
+      g.globalAlpha = el > 4 ? 5 - el : 1;
+      bits.forEach(function (b) {
+        b.y += b.vy * dt; b.a += b.va * dt; b.x += Math.sin(el * 2 + b.sw) * 40 * dt;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, Math.cos(b.a * 1.7));
+        g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+      });
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+    return function () { cancelAnimationFrame(raf); };
+  }
+
+  var queue = [];
+  /**
+   * 全画面の演出。first＝初めて（授ける）。動きを減らす設定の端末では、動かさずに出す。
+   * kind：'legend'（最高ランク＝王冠。省略時）／'all'（全体1位＝トロフィー）／'klass'（クラス1位＝金メダル。name＝クラス名）。
+   * label：どのレート戦か（区分がいくつもあるので、見出しの上に出す）。
+   * 前の演出が出ている間に呼ばれたら、閉じたあとに続けて出す。
+   */
+  R.celebrate = function (doc, first, kind, name, label) {
+    doc = doc || document;
+    if (doc.querySelector('.rt-cel')) { queue.push([doc, first, kind, name, label]); return; }
+    css();
+    kind = kind === 'all' || kind === 'klass' ? kind : 'legend';
+    var P = {
+      legend: { svg: R.crownSvg(170), h: R.TITLES[R.TITLES.length - 1].name, b: '王冠を受け取る',
+                first: '最高ランクに到達しました。<br>ここまで積み重ねた証（あかし）として、<br>王冠を授けます。',
+                again: '最高ランクに返り咲きました。<br>おめでとうございます！' },
+      all:    { svg: R.trophySvg(170), h: '全体1位', b: 'トロフィーを受け取る',
+                first: 'レート戦の頂点に立ちました。<br>全員の中の第1位をたたえて、<br>トロフィーを授けます。',
+                again: '全体1位を取り返しました。<br>おめでとうございます！' },
+      klass:  { svg: R.medalSvg(160), h: esc(name || 'クラス') + ' 1位', b: '金メダルを受け取る',
+                first: 'クラスでいちばん高いレートです。<br>第1位をたたえて、<br>金メダルを授けます。',
+                again: 'クラス1位を取り返しました。<br>おめでとうございます！' }
+    }[kind];
+    var back = doc.activeElement, box = doc.createElement('div'), stop = function () {};
+    box.className = 'rt-cel is-' + kind;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', P.h);
+    box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="rt-cel-in">' + P.svg + (label ? '<div class="rt-cel-label">' + esc(label) + '</div>' : '') + '<h2>' + P.h + '</h2><p>' +
+      (first ? P.first : P.again) + '</p><button type="button">' + (first ? P.b : '閉じる') + '</button></div>';
+    doc.body.appendChild(box);
+    function close() {
+      stop();
+      doc.removeEventListener('keydown', key, true);
+      box.remove();
+      if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {}
+      var nx = queue.shift();
+      if (nx) R.celebrate.apply(R, nx);
+    }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') { e.preventDefault(); box.querySelector('button').focus(); }
+    }
+    box.querySelector('button').onclick = close;
+    doc.addEventListener('keydown', key, true);
+    box.querySelector('button').focus({ preventScroll: true });
+    var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) stop = confetti(box.querySelector('canvas'));
   };
 
   root.EMRating = R;
@@ -15877,12 +16420,13 @@ var IIKAE = (function () {
   function renderRating() {
     var host = $('rating-body');
     if (!host || !ratingOn()) return;
-    var R = EMRating;
-    var html = R.cardHtml('共通テスト単語・' + rtSel, R.get(record, rtSel), 'rt-rank') + R.rulesHtml() + '<div class="menu-list">';
+    var R = EMRating, c = R.get(record, rtSel), label = '共通テスト単語・' + rtSel;
+    var html = R.cardHtml(label, c, 'rt-rank') + R.ladderHtml(c) + R.rulesHtml() + '<div class="menu-list">';
     RT_CATS.forEach(function (cat) {
       html += R.rowHtml(record, cat, cat, cat === '全体' ? '3レベルすべて' : '', cat === rtSel);
     });
     host.innerHTML = html + '</div>';
+    R.bindSee(host, c, label);
     var picks = host.querySelectorAll('.rt-pick'), gos = host.querySelectorAll('.rt-go');
     for (var i = 0; i < picks.length; i++) {
       picks[i].onclick = function () { rtSel = this.getAttribute('data-cat'); renderRating(); };
@@ -15947,7 +16491,18 @@ var IIKAE = (function () {
     $('rtr-review').innerHTML = rv ? '<h3 class="review-title">❌ 間違えた単語の復習</h3>' + rv
                                    : '<p class="all-correct">🎉 全問正解です！</p>';
     showScreen('screen-rating-result');
+    if (res.reached) EMRating.celebrate(document, res.crowned, 'legend', '', '共通テスト単語・' + res.cat);   // 最高ランク：王冠と演出（2026-12-23）
     rtRanker.load(res.cat, $('rtr-rank'), true);
+  }
+
+  /** 順位を読んだら：全体1位＝トロフィー、クラス1位＝金メダル（2026-12-23）。取り返した演出は、レート戦の結果画面だけで出す */
+  function rtTop(cat, x, klass, el, cats) {
+    var t = EMRating.checkTop(record, cat, x, klass, cats);
+    if (!t.changed) return;
+    saveRecord();
+    var onResult = el.id === 'rtr-rank';
+    if (!onResult) renderRating();      // カードに特典を出す（順位は読んだばかりのものを使い回すので、もう一度は聞かない）
+    t.news.forEach(function (n) { if (n.first || onResult) EMRating.celebrate(document, n.first, n.kind, klass, '共通テスト単語・' + cat); });
   }
 
   function rtBackToTab() {
@@ -15960,7 +16515,7 @@ var IIKAE = (function () {
   function rtInit() {
     if (!ratingOn()) return;
     rtTimer = EMRating.timer(document);
-    rtRanker = EMRating.ranker('v4q', rtParent, function () { return record; });
+    rtRanker = EMRating.ranker('v4q', rtParent, function () { return record; }, rtTop);
     $('tab-btn-rating').classList.remove('hidden');
     $('tab-btn-rating').parentNode.classList.remove('tabs-5');   // 単語帳を足したので、レート戦を出すと6つ（2026-12-01）
     $('tab-btn-rating').parentNode.classList.add('tabs-6');
@@ -26777,7 +27332,8 @@ var MENSETSU = {
    ・計算（イロ型）・称号・1日の回数・出題の選び方・記録への保存・記録同期のマージ
    ・画面は持たない（各アプリが作る）。記録は各アプリの record の中の rating 欄：
        rating = { v:1,
-                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms),
+                  kinds: { 区分名: { r:レート, n:レーティング戦の回数, at:最後の更新(ms), crown:最高ランクに初めて着いた時刻（王冠。無ければまだ）,
+                                      top:{ all:{at}, klass:{at,k:クラス}, now:{all,klass,t} }（1位の特典。now＝最後に順位を見たとき1位だったか）,
                                      hist:[{ id, at, day, r0, r, c:正解数, q:問題数, to:時間切れ数 }] } },
                   seen:  { 問題の短いハッシュ: 最後に出した時刻(分) },   区分をまたいで共通
                   cur:   解いている途中の回（この端末だけ。マージでは保管先の cur は使わない） }
@@ -26798,16 +27354,26 @@ var MENSETSU = {
     WIDTH: 200,        /* 出題：今のレートから ±200 くらいの問題を中心に選ぶ */
     HIST_MAX: 150,
     MIN_R: 100,
-    /* 称号（区切りは問題の値の分布から。ゴールド1150＝基本問題を7割正解できる力＝合格ライン） */
-    TITLES: [
-      { name: 'ブロンズ', min: -1e9, cls: 'bronze' },
-      { name: 'シルバー', min: 1000, cls: 'silver' },
-      { name: 'ゴールド', min: 1150, cls: 'gold' },
-      { name: 'プラチナ', min: 1300, cls: 'platinum' },
-      { name: 'ダイヤ',   min: 1400, cls: 'diamond' },
-      { name: 'マスター', min: 1500, cls: 'master' }
-    ]
+    /* ランク（2026-12-23 先生の依頼で細分化）。大きな区切りは前のまま（シルバー1000・ゴールド1150＝基本問題を7割正解できる力…）で、
+       それぞれを Ⅲ→Ⅱ→Ⅰ の3段に分け、マスターの上に最高ランク「レジェンド」1600 を足した。区切りを変えるときは GASコード.gs の RATE_TITLES_ も同じにする */
+    TIERS: [
+      { name: 'ブロンズ',   mins: [-1e9, 900, 950],    cls: 'bronze' },
+      { name: 'シルバー',   mins: [1000, 1050, 1100],  cls: 'silver' },
+      { name: 'ゴールド',   mins: [1150, 1200, 1250],  cls: 'gold' },
+      { name: 'プラチナ',   mins: [1300, 1335, 1370],  cls: 'platinum' },
+      { name: 'ダイヤ',     mins: [1400, 1435, 1470],  cls: 'diamond' },
+      { name: 'マスター',   mins: [1500, 1535, 1570],  cls: 'master' },
+      { name: 'レジェンド', mins: [1600],              cls: 'legend' }
+    ],
+    TOP_MIN: { all: 10, klass: 5 },   /* 1位の特典は、この人数以上が参加しているときだけ（1人だけの1位で授けないため）。GASコード.gs の TOP_MIN_ も同じにする */
+    TITLES: []         /* 上の TIERS から作る { name, min, cls, tier, div } の一覧（低い順） */
   };
+  R.TIERS.forEach(function (t, ti) {
+    t.mins.forEach(function (m, i) {
+      var div = t.mins.length > 1 ? ['Ⅲ', 'Ⅱ', 'Ⅰ'][i] : '';
+      R.TITLES.push({ name: t.name + (div ? ' ' + div : ''), min: m, cls: t.cls, tier: ti, div: div });
+    });
+  });
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(d) {
@@ -26824,7 +27390,9 @@ var MENSETSU = {
     var t = R.TITLES[0], i;
     for (i = 0; i < R.TITLES.length; i++) if (r >= R.TITLES[i].min) t = R.TITLES[i];
     var idx = R.TITLES.indexOf(t), nx = R.TITLES[idx + 1] || null;
-    return { name: t.name, cls: t.cls, idx: idx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0 };
+    var from = Math.max(t.min, 850);                  // いちばん下の段は下限が無いので、帯は850から数える
+    return { name: t.name, cls: t.cls, idx: idx, tier: t.tier, top: !nx, next: nx ? nx.name : '', toNext: nx ? Math.ceil(nx.min - r) : 0,
+             pct: nx ? Math.max(0, Math.min(100, Math.round((r - from) / (nx.min - from) * 100))) : 100 };
   };
 
   /** 問題を短い文字に（seen を小さく保つため。FNV-1a 32bit） */
@@ -26961,7 +27529,70 @@ var MENSETSU = {
     c.hist.push(h);
     if (c.hist.length > R.HIST_MAX) c.hist = c.hist.slice(-R.HIST_MAX);
     delete g.cur;
-    return { cat: cur.cat, h: h, before: before, after: R.title(c.r), delta: Math.round(res.r - cur.r0) };
+    var after = R.title(c.r), first = after.top && !c.crown;
+    if (first) c.crown = h.at;                        // 王冠：最高ランクに初めて着いた時刻。レートが下がっても消えない
+    return { cat: cur.cat, h: h, before: before, after: after, delta: Math.round(res.r - cur.r0),
+             reached: first || (after.top && !before.top), crowned: first };
+  };
+
+  /* ---- 1位の特典（2026-12-23 先生の依頼）：全体1位＝トロフィー、クラス1位＝金メダル ---- */
+  function mergeTop(a, b) {
+    a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+    var out = {};
+    if (isObj(a.all) || isObj(b.all)) out.all = !isObj(a.all) ? b.all : !isObj(b.all) ? a.all : (+b.all.at < +a.all.at ? b.all : a.all);
+    if (isObj(a.klass) || isObj(b.klass)) {
+      var x = a.klass, y = b.klass;
+      /* 同じクラスなら早い日、クラスが変わっていれば新しいクラスの方 */
+      out.klass = !isObj(x) ? y : !isObj(y) ? x : (x.k === y.k ? (+y.at < +x.at) : (+y.at > +x.at)) ? y : x;
+    }
+    var na = isObj(a.now) ? a.now : null, nb = isObj(b.now) ? b.now : null;
+    if (na || nb) out.now = !na ? nb : !nb ? na : (+nb.t > +na.t ? nb : na);
+    return out.now ? out : null;
+  }
+
+  /**
+   * 読んだ順位 x（保管先の cats[区分]）で、1位の特典を記録に付ける。
+   * 返り値 { changed:記録が変わったか, news:[{ kind:'klass'|'all', first:初めてか }] }。
+   * もらった記録（日付）は残る。クラスが変わったら、新しいクラスの1位でもう一度もらえる。
+   * cats（一緒に読めた全区分の順位）を渡すと、見ていない区分も「もう1位でない」分だけ印を外す（授けるのは、その区分を見たとき）。
+   */
+  R.checkTop = function (record, cat, x, klass, cats) {
+    var c = R.get(record, cat), out = { changed: false, news: [] }, off = false;
+    Object.keys(cats || {}).forEach(function (o) {
+      var w = o !== cat && R.get(record, o).top, n = w && w.now;
+      if (!n) return;
+      ['all', 'klass'].forEach(function (k) {
+        if (n[k] && !(cats[o][k] && cats[o][k].rank === 1 && cats[o][k].of >= R.TOP_MIN[k])) { n[k] = 0; n.t = Date.now(); off = true; }
+      });
+    });
+    out.changed = off;
+    if (!c.n || !x) return out;
+    var t = isObj(c.top) ? c.top : {}, was = isObj(t.now) ? t.now : {}, now = { all: 0, klass: 0, t: Date.now() };
+    ['klass', 'all'].forEach(function (k) {
+      if (!x[k] || x[k].rank !== 1 || !(x[k].of >= R.TOP_MIN[k])) return;
+      now[k] = 1;
+      var had = isObj(t[k]) && (k === 'all' || t[k].k === klass);
+      if (!had) { t[k] = k === 'all' ? { at: now.t } : { at: now.t, k: String(klass || '') }; out.news.push({ kind: k, first: true }); }
+      else if (!was[k]) out.news.push({ kind: k, first: false });
+    });
+    if (out.news.length || (+was.all || 0) !== now.all || (+was.klass || 0) !== now.klass) { t.now = now; c.top = t; out.changed = true; }
+    return out;
+  };
+
+  /** 名前の横に付ける印：王冠はずっと、トロフィー・金メダルは今1位の間だけ。記録（いくつでも）のどれかの区分で取っていれば付く */
+  R.marks = function (records) {
+    var crown = false, all = false, klass = false;
+    records.forEach(function (rec) {
+      var ks = rec && rec.rating && rec.rating.kinds;
+      if (!isObj(ks)) return;
+      Object.keys(ks).forEach(function (k) {
+        var c = ks[k] || {}, n = (c.top && c.top.now) || {};
+        if (c.crown) crown = true;
+        if (n.all) all = true;
+        if (n.klass) klass = true;
+      });
+    });
+    return (crown ? '👑' : '') + (all ? '🏆' : klass ? '🥇' : '');
   };
 
   /** 送信用のまとめ（区分ごとの最新レート）。保管先の順位づけに使う */
@@ -27004,6 +27635,10 @@ var MENSETSU = {
       hist.sort(function (x, y) { return (x.at || 0) - (y.at || 0); });
       if (hist.length > R.HIST_MAX) hist = hist.slice(-R.HIST_MAX);
       out.kinds[k] = { r: +win.r || R.INIT, n: +win.n || 0, at: +win.at || 0, hist: hist };
+      var crowns = [a && +a.crown, b && +b.crown].filter(function (x) { return x > 0; });
+      if (crowns.length) out.kinds[k].crown = Math.min.apply(null, crowns);   // どちらかの端末で取っていれば残す（早い方の日）
+      var tp = mergeTop(a && a.top, b && b.top);
+      if (tp) out.kinds[k].top = tp;
     });
     [L.seen, S.seen].forEach(function (s) {
       if (!isObj(s)) return;
@@ -27026,7 +27661,8 @@ var MENSETSU = {
     function Y(v) { return padT + (hi - v) * (h - padT - padB) / (hi - lo || 1); }
     var s = '<svg class="rt-graph" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="レートの伸び（' +
             vals.length + '点）：' + Math.round(vals[0]) + 'から' + Math.round(vals[vals.length - 1]) + '">';
-    R.TITLES.forEach(function (t) {
+    R.TIERS.forEach(function (tier) {                 // 線は大きな区切りだけ（段ごとに引くと読めない）
+      var t = { name: tier.name, min: tier.mins[0], cls: tier.cls };
       if (t.min > lo && t.min < hi) {
         s += '<line x1="' + padL + '" x2="' + (w - padR) + '" y1="' + Y(t.min) + '" y2="' + Y(t.min) +
              '" class="rt-gl rt-' + t.cls + '"/><text x="' + (w - padR) + '" y="' + (Y(t.min) - 2) +
@@ -27046,7 +27682,7 @@ var MENSETSU = {
 
   /* ============================================================
      画面の共通部品（2026-11-25 その2。共通テスト単語・英検の単語／第1問が使う。
-     英文法は自分の app.js に同じものを持っている＝そちらは変えていない）
+     英文法も 2026-12-23 からここの部品を使う）
      ============================================================ */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -27078,19 +27714,71 @@ var MENSETSU = {
   };
 
   /** レートのカード（区分の名前・レート・称号・次まで・順位の入れ物・伸びのグラフ） */
+  function awards(c) {
+    var t = c.top || {}, n = t.now || {}, h = '';
+    function row(kind, svg, name, sub) {
+      h += '<div class="rt-crown-row">' + svg + '<div>' + name + '<br><small>' + sub + '</small></div>' +
+           '<button type="button" class="rt-see" data-award="' + kind + '" aria-label="' + name + 'の演出を見る">演出を見る</button></div>';
+    }
+    if (c.crown) row('legend', R.crownSvg(64), '最高ランク到達の王冠', ymd(c.crown) + ' に獲得');
+    if (t.all) row('all', R.trophySvg(56), '全体1位のトロフィー', ymd(t.all.at) + ' に獲得' + (n.all ? '・<b class="rt-now1">いま1位</b>' : ''));
+    if (t.klass) row('klass', R.medalSvg(50), esc(t.klass.k) + ' 1位の金メダル', ymd(t.klass.at) + ' に獲得' + (n.klass ? '・<b class="rt-now1">いま1位</b>' : ''));
+    return h ? '<div class="rt-awards">' + h + '</div>' : '';
+  }
+
   R.cardHtml = function (label, c, rankId) {
     var t = R.title(c.r);
-    return '<div class="rt-card rt-' + t.cls + '">' +
+    css();
+    return '<div class="rt-card rt-' + t.cls + (c.crown ? ' has-crown' : '') + '">' +
       '<div class="rt-cat">' + esc(label) + '</div>' +
+      awards(c) +
       '<div class="rt-main"><span class="rt-num">' + Math.round(c.r) + '</span>' +
       '<span class="rt-badge rt-' + t.cls + '">' + t.name + '</span></div>' +
       '<div class="rt-next">' + (c.n ? (t.next ? '次の「' + t.next + '」まで あと <strong>' + t.toNext + '</strong>'
-                                              : '最高の称号です！') + '　／　' + c.n + '回'
+                                              : '最高ランクです！') + '　／　' + c.n + '回'
                                       : 'まだ挑戦していません（' + R.INIT + 'から始まります）') + '</div>' +
+      (c.n && t.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + t.pct + '%"></span></div>' : '') +
       '<div id="' + rankId + '" class="rt-rank"></div>' +
       (c.hist && c.hist.length ? '<div class="rt-graph-box">' + R.graph(c.hist) + '</div>'
                                : '<p class="rt-rank-note">挑戦すると、ここに伸びのグラフが出ます。</p>') +
       '</div>';
+  };
+
+  /** 制作者だけに出す、演出のお試しボタン */
+  R.previewHtml = function () {
+    return '<p class="hint">演出を見る（制作者だけに出ます）：' +
+      [['legend', '最高ランク'], ['all', '全体1位'], ['klass', 'クラス1位']].map(function (a) {
+        return '<button type="button" class="ghost-btn small rt-preview" data-award="' + a[0] + '">' + a[1] + '</button>';
+      }).join(' ') + '</p>';
+  };
+  /** 「演出を見る」ボタンを結線する（c＝今出している区分の記録、label＝区分の名前） */
+  R.bindSee = function (host, c, label) {
+    var bs = host.querySelectorAll('.rt-see, .rt-preview');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () {
+        R.celebrate(host.ownerDocument, true, this.getAttribute('data-award'), (c.top && c.top.klass && c.top.klass.k) || '2年3組', label);   // 組の名前が無いのは制作者のお試しだけ
+      };
+    }
+  };
+
+  /** ランクの一覧（たたんである）。今いる段に印 */
+  R.ladderHtml = function (c) {
+    var now = c.n ? R.title(c.r).idx : -1, i = R.TITLES.length, h = '';
+    css();
+    R.TIERS.slice().reverse().forEach(function (t) {
+      i -= t.mins.length;
+      h += '<li><span class="rt-badge small rt-' + t.cls + '">' + t.name + '</span><span class="rt-lad-ds">' +
+        t.mins.map(function (m, k) {
+          var x = R.TITLES[i + k];
+          return '<span class="rt-lad-d' + (i + k === now ? ' is-now' : '') + '">' + (x.div ? '<b>' + x.div + '</b> ' : '') +
+                 (m < 0 ? '900未満' : m + '〜') + (i + k === now ? '<em>いまここ</em>' : '') + '</span>';
+        }).join('') + '</span></li>';
+    });
+    return '<details class="rt-rules rt-ladder"><summary>ランクの一覧（全' + R.TITLES.length + '段）</summary>' +
+      '<p>同じ名前の中では Ⅲ → Ⅱ → Ⅰ の順に上がります。いちばん上の「レジェンド」に着くと、<strong>王冠</strong>がもらえます。王冠はレートが下がっても消えません。王冠・トロフィー・金メダルは、区分ごとにもらえます。</p>' +
+      '<p><strong>全体で1位</strong>になると<strong>トロフィー</strong>（' + R.TOP_MIN.all + '人以上が参加しているとき）、<strong>クラスで1位</strong>になると<strong>金メダル</strong>（' + R.TOP_MIN.klass + '人以上）がもらえます。' +
+      'もらった記録は残り、名前の横の印は1位の間だけ付きます。</p>' +
+      '<ul>' + h + '</ul></details>';
   };
 
   R.rulesHtml = function () {
@@ -27120,22 +27808,27 @@ var MENSETSU = {
   /** 結果の見出し（レート・称号・上下・正解数） */
   R.resultHtml = function (label, res) {
     var h = res.h, up = res.delta >= 0, msg = '';
-    if (res.after.idx > res.before.idx) msg = '<p class="rt-up">🎉 「' + res.after.name + '」に上がりました！</p>';
+    css();
+    if (res.reached) msg = '<div class="rt-crown-big">' + R.crownSvg(96) + '</div><p class="rt-up">最高ランク「' + res.after.name + '」に到達しました！</p>';
+    else if (res.after.idx > res.before.idx) msg = '<p class="rt-up rt-pop">🎉 「' + res.after.name + '」に上がりました！</p>';
     else if (res.after.idx < res.before.idx) msg = '<p class="rt-down">「' + res.after.name + '」になりました。次で取り返そう！</p>';
     return '<div class="rt-cat">' + esc(label) + '</div>' +
       '<div class="rt-main"><span class="rt-num">' + Math.round(h.r) + '</span>' +
       '<span class="rt-badge rt-' + res.after.cls + '">' + res.after.name + '</span></div>' +
       '<div class="rt-delta ' + (up ? 'is-up' : 'is-down') + '">' + Math.round(h.r0) + ' → ' + Math.round(h.r) +
       '（' + (up ? '+' : '') + res.delta + '）</div>' + msg +
+      (res.after.next ? '<div class="rt-prog" aria-hidden="true"><span style="width:' + res.after.pct + '%"></span></div>' +
+                        '<div class="rt-next">次の「' + res.after.next + '」まで あと <strong>' + res.after.toNext + '</strong></div>' : '') +
       '<p class="rt-score">' + h.c + ' / ' + h.q + '問 正解' +
       (h.to ? '　⏰時間切れ ' + h.to + '問' : '') + (h.left ? '　途中でやめた残り ' + h.left + '問（不正解）' : '') + '</p>';
   };
 
   /**
    * 順位の読み込みと表示。kind＝記録の種類（e1q/v4q）、api()＝親の window.emRating（無ければ null）。
+   * onRank(cat, x, klass, el, cats)：順位を出し、el が画面に出ているときに呼ぶ（1位の特典。隠れているとき＝次の回を解いている間などは呼ばない）。
    * 返り値の load(cat, el, force) で el に順位を出す（2分以内に読んだものは使い回す）。
    */
-  R.ranker = function (kind, api, getRecord) {
+  R.ranker = function (kind, api, getRecord, onRank) {
     var rank = null, err = '', at = 0;
     function html(cat) {
       var x = rank && rank.cats && rank.cats[cat];
@@ -27149,19 +27842,33 @@ var MENSETSU = {
                (o.of > 1 ? '<small>（上位' + o.top + '%）</small>' : '') + '</li>';
       }
       var s = '<ul class="rt-rank-list">' + line('学年で', x.grade) + line('クラスで', x.klass) + line('全体で', x.all) + '</ul>';
+      [['klass', 'クラス', '金メダル'], ['all', '全体', 'トロフィー']].forEach(function (a) {
+        var o = x[a[0]];
+        if (o && o.rank === 1 && o.of < R.TOP_MIN[a[0]]) s += '<p class="rt-rank-note">' + a[1] + 'の参加が' + R.TOP_MIN[a[0]] + '人以上になると、1位の人に' + a[2] + 'が出ます。</p>';
+      });
       if (!x.grade) s += '<p class="rt-rank-note">学年・クラスの順位は、英検対策の ⚙設定 で学年・組を選ぶと出ます。</p>';
       return s;
+    }
+    /* 1位の特典。使い回した順位でも呼ぶ（区分を切り替えたときにも授けるため。2回目からは変化なしで止まる） */
+    function tell(cat, el) {
+      var x = rank && rank.cats && rank.cats[cat];
+      if (x && onRank && el && el.offsetParent) onRank(cat, x, rank.klass || '', el, rank.cats);
     }
     return {
       load: function (cat, el, force) {
         var a = api();
-        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); return; }
+        if (!force && rank && Date.now() - at < 120000) { if (el) el.innerHTML = html(cat); tell(cat, el); return; }
         if (!a) { err = '順位は英語マスターの中で出ます。'; if (el) el.innerHTML = html(cat); return; }
         err = '';
         if (el) el.innerHTML = html(cat);
-        a.rank(kind).then(function (res) { rank = res; at = Date.now(); err = ''; }, function (e) {
+        var got = false;
+        a.rank(kind).then(function (res) { got = true; rank = res; at = Date.now(); err = ''; }, function (e) {
           err = '順位は、通信できるときに出ます（' + ((e && e.message) || '通信できませんでした') + '）';
-        }).then(function () { if (el && el.ownerDocument.body.contains(el)) el.innerHTML = html(cat); });
+        }).then(function () {
+          if (!el || !el.ownerDocument.body.contains(el)) return;
+          el.innerHTML = html(cat);
+          if (got) tell(cat, el);
+        });
       }
     };
   };
@@ -27194,6 +27901,158 @@ var MENSETSU = {
       pause: stop,
       stop: function () { stop(); var b = $('rt-timer'); if (b) b.classList.add('hidden'); }
     };
+  };
+
+  /* ============================================================
+     最高ランクの王冠と演出（2026-12-23 先生の依頼）
+     この部品だけで完結する（見た目の指定もここで入れる）ので、ほかのアプリへは rating.js を写し、
+     結果画面で if (res.reached) EMRating.celebrate(document, res.crowned) を呼べばよい。
+     ============================================================ */
+  function ymd(ms) { var d = new Date(+ms); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
+
+  R.crownSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + Math.round(w * 0.8) + '" viewBox="0 0 100 80" role="img" aria-label="王冠">' +
+      '<path d="M10 62 L4 20 L28 40 L50 6 L72 40 L96 20 L90 62 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 6 L72 40 L96 20 L90 62 L50 62 Z" fill="#E0A100" opacity=".45"/>' +
+      '<rect x="9" y="60" width="82" height="14" rx="4" fill="#F9D65C" stroke="#9A6A00" stroke-width="3"/>' +
+      '<circle cx="4.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/><circle cx="50" cy="6" r="5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="95.5" cy="19" r="4.5" fill="#F9D65C" stroke="#9A6A00" stroke-width="2"/>' +
+      '<circle cx="50" cy="48" r="6.5" fill="#D7263D" stroke="#7d0f20" stroke-width="1.5"/><circle cx="27" cy="51" r="4.5" fill="#3B6FD8"/><circle cx="73" cy="51" r="4.5" fill="#3B6FD8"/></svg>';
+  };
+
+  R.trophySvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="トロフィー">' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#9A6A00" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M26 18 H8 C8 40 16 50 32 50 M74 18 H92 C92 40 84 50 68 50" fill="none" stroke="#F9D65C" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M24 8 H76 V32 C76 54 64 64 50 64 C36 64 24 54 24 32 Z" fill="#F5C22B" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M50 8 H76 V32 C76 54 64 64 50 64 Z" fill="#E0A100" opacity=".4"/>' +
+      '<path d="M44 63 H56 V78 H44 Z" fill="#E0A100" stroke="#9A6A00" stroke-width="3"/>' +
+      '<path d="M30 78 H70 V94 H30 Z" fill="#5b2230" stroke="#2f0f18" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M44 25 L52 19 V50" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+  R.medalSvg = function (w) {
+    return '<svg class="rt-crown" width="' + w + '" height="' + w + '" viewBox="0 0 100 100" role="img" aria-label="金メダル">' +
+      '<path d="M22 2 H42 L58 44 L42 52 Z" fill="#3B6FD8" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M78 2 H58 L42 44 L58 52 Z" fill="#5f8df0" stroke="#1f3f86" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="66" r="31" fill="#F5C22B" stroke="#9A6A00" stroke-width="3"/><circle cx="50" cy="66" r="23" fill="#F9D65C" stroke="#C48A00" stroke-width="2"/>' +
+      '<path d="M44 57 L52 51 V81" fill="none" stroke="#7a4d00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  };
+
+  function css() {
+    if (document.getElementById('rt-extra-css')) return;
+    var s = document.createElement('style');
+    s.id = 'rt-extra-css';
+    s.textContent =
+      '.rt-badge.rt-legend{background:#1d1430;color:#FFD95A;box-shadow:0 0 0 2px #E0A100 inset}' +
+      '.rt-card.has-crown,.rt-card.rt-legend{border-color:#E0A100}' +
+      '.rt-prog{height:8px;max-width:320px;margin:0 auto 8px;border-radius:99px;background:#e6e2ea;overflow:hidden}' +
+      '.rt-prog span{display:block;height:100%;border-radius:99px;background:#E0A100}' +
+      '.rt-crown{display:block;flex:none}' +
+      '.rt-crown-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-weight:bold;font-size:14px;text-align:left}' +
+      '.rt-crown-row small{font-weight:normal}.rt-crown-row>div{min-width:11.5em}.rt-now1{color:#b3261e}' +
+      '.rt-cel.is-all{background:rgba(58,8,20,.98)}.rt-cel.is-klass{background:rgba(8,24,58,.98)}' +
+      '.rt-see{border:1px solid #9A6A00;background:#fff;color:#7a5400;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}' +
+      '.rt-crown-big .rt-crown{margin:8px auto 0}' +
+      '.rt-ladder ul{list-style:none;padding:0;margin:8px 0 0}' +
+      '.rt-ladder li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eee}' +
+      '.rt-ladder li>.rt-badge{flex:0 0 7em;box-sizing:border-box;padding-left:4px;padding-right:4px;text-align:center;white-space:nowrap}' +
+      '.rt-lad-ds{display:flex;flex-wrap:wrap;gap:4px 2px}' +
+      '.rt-lad-d{padding:2px 5px;border-radius:6px;white-space:nowrap;font-size:12.5px}' +
+      '.rt-lad-d.is-now{background:#FFF1C2;color:#3a2a00;font-weight:bold}' +
+      '.rt-lad-d em{font-style:normal;font-size:11px;margin-left:4px}' +
+      '.rt-cel{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:rgba(20,10,36,.98);color:#fff;text-align:center;padding:20px;overflow:hidden}' +
+      '.rt-cel canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}' +
+      '.rt-cel-in{position:relative;max-width:440px}' +
+      '.rt-cel .rt-crown{margin:0 auto 14px;filter:drop-shadow(0 0 22px rgba(255,205,70,.75))}' +
+      '.rt-cel-label{font-size:15px;font-weight:bold;margin:0 0 4px}' +
+      '.rt-cel h2{color:#FFD95A;font-size:34px;line-height:1.3;margin:0 0 8px}' +
+      '.rt-cel p{font-size:16px;line-height:1.7;margin:0 0 20px}' +
+      '.rt-cel button{background:#FFD95A;color:#2b1c00;border:0;border-radius:10px;padding:13px 32px;font-size:16px;font-weight:bold;cursor:pointer}' +
+      '@media (prefers-reduced-motion:no-preference){' +
+        '.rt-cel .rt-crown{animation:rt-drop 1.1s cubic-bezier(.2,.9,.3,1.25) both}' +
+        '.rt-cel-label,.rt-cel h2,.rt-cel p,.rt-cel button{animation:rt-in .5s ease-out .9s both}' +
+        '.rt-pop{animation:rt-in .5s ease-out both}}' +
+      '@keyframes rt-drop{from{transform:translateY(-75vh) rotate(-14deg)}to{transform:none}}' +
+      '@keyframes rt-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}';
+    document.head.appendChild(s);
+  }
+
+  /** 紙吹雪（5秒で自分から止まる）。止める関数を返す */
+  function confetti(cv) {
+    var g = cv.getContext && cv.getContext('2d'), raf = 0, t0 = 0, last = 0, bits = [], i;
+    if (!g) return function () {};
+    var W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+    var col = ['#FFD95A', '#E0A100', '#ffffff', '#D7263D', '#3B6FD8', '#2A9D8F'];
+    for (i = 0; i < Math.min(170, Math.round(W / 3) + 50); i++) {
+      bits.push({ x: Math.random() * W, y: -Math.random() * H * 1.1, vy: 130 + Math.random() * 190, sw: Math.random() * 6.3,
+                  w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, a: Math.random() * 6.3, va: (Math.random() - .5) * 9, c: col[i % col.length] });
+    }
+    function step(t) {
+      if (!t0) t0 = last = t;
+      var dt = Math.min(.05, (t - last) / 1000), el = (t - t0) / 1000;
+      last = t;
+      g.clearRect(0, 0, W, H);
+      if (el > 5) return;
+      g.globalAlpha = el > 4 ? 5 - el : 1;
+      bits.forEach(function (b) {
+        b.y += b.vy * dt; b.a += b.va * dt; b.x += Math.sin(el * 2 + b.sw) * 40 * dt;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, Math.cos(b.a * 1.7));
+        g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+      });
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+    return function () { cancelAnimationFrame(raf); };
+  }
+
+  var queue = [];
+  /**
+   * 全画面の演出。first＝初めて（授ける）。動きを減らす設定の端末では、動かさずに出す。
+   * kind：'legend'（最高ランク＝王冠。省略時）／'all'（全体1位＝トロフィー）／'klass'（クラス1位＝金メダル。name＝クラス名）。
+   * label：どのレート戦か（区分がいくつもあるので、見出しの上に出す）。
+   * 前の演出が出ている間に呼ばれたら、閉じたあとに続けて出す。
+   */
+  R.celebrate = function (doc, first, kind, name, label) {
+    doc = doc || document;
+    if (doc.querySelector('.rt-cel')) { queue.push([doc, first, kind, name, label]); return; }
+    css();
+    kind = kind === 'all' || kind === 'klass' ? kind : 'legend';
+    var P = {
+      legend: { svg: R.crownSvg(170), h: R.TITLES[R.TITLES.length - 1].name, b: '王冠を受け取る',
+                first: '最高ランクに到達しました。<br>ここまで積み重ねた証（あかし）として、<br>王冠を授けます。',
+                again: '最高ランクに返り咲きました。<br>おめでとうございます！' },
+      all:    { svg: R.trophySvg(170), h: '全体1位', b: 'トロフィーを受け取る',
+                first: 'レート戦の頂点に立ちました。<br>全員の中の第1位をたたえて、<br>トロフィーを授けます。',
+                again: '全体1位を取り返しました。<br>おめでとうございます！' },
+      klass:  { svg: R.medalSvg(160), h: esc(name || 'クラス') + ' 1位', b: '金メダルを受け取る',
+                first: 'クラスでいちばん高いレートです。<br>第1位をたたえて、<br>金メダルを授けます。',
+                again: 'クラス1位を取り返しました。<br>おめでとうございます！' }
+    }[kind];
+    var back = doc.activeElement, box = doc.createElement('div'), stop = function () {};
+    box.className = 'rt-cel is-' + kind;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', P.h);
+    box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="rt-cel-in">' + P.svg + (label ? '<div class="rt-cel-label">' + esc(label) + '</div>' : '') + '<h2>' + P.h + '</h2><p>' +
+      (first ? P.first : P.again) + '</p><button type="button">' + (first ? P.b : '閉じる') + '</button></div>';
+    doc.body.appendChild(box);
+    function close() {
+      stop();
+      doc.removeEventListener('keydown', key, true);
+      box.remove();
+      if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {}
+      var nx = queue.shift();
+      if (nx) R.celebrate.apply(R, nx);
+    }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') { e.preventDefault(); box.querySelector('button').focus(); }
+    }
+    box.querySelector('button').onclick = close;
+    doc.addEventListener('keydown', key, true);
+    box.querySelector('button').focus({ preventScroll: true });
+    var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) stop = confetti(box.querySelector('canvas'));
   };
 
   root.EMRating = R;
@@ -31242,8 +32101,8 @@ var KISO_KDIAG = [
   /* 英語マスター全体の版（2026-12-16）。直して配るたびに EM_VERSION を上げる。
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
-  var EM_VERSION = '2.0';
-  var EM_BUILD = '2026-12-23 08:27';
+  var EM_VERSION = '2.1';
+  var EM_BUILD = '2026-12-23 09:57';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -32017,7 +32876,7 @@ var KISO_KDIAG = [
     stopTimer();
     if (rtTimer) rtTimer.stop();
     if (loggedIn()) {
-      $('who').textContent = isCreator() ? '制作者' : cfg.number + '番 ' + cfg.name;
+      renderWho();
       $('who').classList.remove('hidden');
       $('btn-logout').classList.remove('hidden');
     }
@@ -33694,6 +34553,7 @@ var KISO_KDIAG = [
     if (tangoUi) tangoUi.reset();   // 前の人の単語帳のカードを残さない
     record = loadRecord();
     cfg = loadCfg();
+    newRanker();
     ['bunpo', 'kyotsu', 'chugaku'].forEach(function (n) {
       var fr = $(n + '-frame');
       fr.removeAttribute('data-loaded');
@@ -34570,6 +35430,45 @@ var KISO_KDIAG = [
     return res;
   }
 
+  /** 区分名「単語・2級・全体」→ 画面での呼び方「英検の単語・2級・全体」 */
+  function rtLabel(cat) { var p = cat.split('・'); return (p[0] === RT_HEAD.q1 ? '英検の第1問' : '英検の単語') + '・' + p[1] + '・' + p[2]; }
+
+  /** 順位を読んだら：全体1位＝トロフィー、クラス1位＝金メダル（2026-12-23）。取り返した演出は、レート戦の結果画面だけで出す */
+  function rtTop(cat, x, klass, el, cats) {
+    if (!loggedIn() || isCreator()) return;
+    var t = EMRating.checkTop(record, cat, x, klass, cats);
+    if (!t.changed) return;
+    saveRecord();
+    renderWho();
+    var onResult = el.id === 'rtr-rank';
+    if (!onResult) renderRating();      // カードに特典を出す（順位は読んだばかりのものを使い回すので、もう一度は聞かない）
+    t.news.forEach(function (n) { if (n.first || onResult) EMRating.celebrate(document, n.first, n.kind, klass, rtLabel(cat)); });
+  }
+
+  /** 順位の読み込み係を作り直す（ログインした人が変わったら、前の人の順位や特典を出さないように。2026-12-23） */
+  function newRanker() {
+    if (!window.EMRating) return;
+    var uid = currentUser();
+    rtRanker = EMRating.ranker('e1q', function () { return window.emRating || null; }, function () { return record; },
+                               function (a, b, c, d, e) { if (currentUser() === uid) rtTop(a, b, c, d, e); });
+  }
+
+  /** 名前の表示。横の印は 英検・英文法・共通テスト単語のどれかで取った王冠と、今1位のトロフィー／金メダル（2026-12-23） */
+  function renderWho() {
+    if (!loggedIn()) return;
+    var t = '制作者';
+    if (!isCreator()) {
+      var recs = [record];
+      ['g4q_record_v1', 'v4q_record_v1'].forEach(function (k) {
+        try { recs.push(JSON.parse(lsGet(k) || 'null')); } catch (e) { /* 読めない記録は印に使わない */ }
+      });
+      var mk = window.EMRating ? EMRating.marks(recs) : '';
+      t = (mk ? mk + ' ' : '') + (cfg.number ? cfg.number + '番 ' + (cfg.name || '') : '');
+    }
+    $('who').textContent = t;
+    $('menu-who').textContent = t;
+  }
+
   function renderRating() {
     if (!window.EMRating) return;
     var R = EMRating;
@@ -34589,8 +35488,8 @@ var KISO_KDIAG = [
     }
     var items = RT_ITEMS[rtType];
     if (!rtSel || rtSel.indexOf(RT_HEAD[rtType] + '・' + rtGrade + '・') !== 0) rtSel = rtCatName(rtType, rtGrade, items[0][0]);
-    var label = (rtType === 'q1' ? '英検の第1問' : '英検の単語') + '・' + rtGrade + '・' + rtSel.split('・')[2];
-    var html = R.cardHtml(label, R.get(record, rtSel), 'rt-rank') + R.rulesHtml() + '<div class="menu-list">';
+    var label = rtLabel(rtSel), c = R.get(record, rtSel);
+    var html = R.cardHtml(label, c, 'rt-rank') + (isCreator() ? R.previewHtml() : '') + R.ladderHtml(c) + R.rulesHtml() + '<div class="menu-list">';
     items.forEach(function (it) {
       var cat = rtCatName(rtType, rtGrade, it[0]), n = rtPool(cat).length;
       if (!n) return;
@@ -34599,6 +35498,7 @@ var KISO_KDIAG = [
     });
     var host = $('rating-body');
     host.innerHTML = html + '</div>';
+    R.bindSee(host, c, label);
     var picks = host.querySelectorAll('.rt-pick'), gos = host.querySelectorAll('.rt-go');
     for (var j = 0; j < picks.length; j++) {
       picks[j].onclick = function () { rtSel = this.getAttribute('data-cat'); renderRating(); };
@@ -34651,8 +35551,7 @@ var KISO_KDIAG = [
     state = null;
     scheduleSync(1000);          // 記録をそろえて、レートを保管先へ（順位用）
     if (!res) { rtBackToTab(); return; }
-    var p = res.cat.split('・');
-    $('rtr-head').innerHTML = EMRating.resultHtml('レーティング戦・' + (p[0] === RT_HEAD.q1 ? '英検の第1問' : '英検の単語') + '・' + p[1] + '・' + p[2], res);
+    $('rtr-head').innerHTML = EMRating.resultHtml('レーティング戦・' + rtLabel(res.cat), res);
     var left = EMRating.left(record, res.cat);
     $('btn-rt-again').disabled = !left;
     $('btn-rt-again').textContent = left ? 'もう一度（今日あと' + left + '回）' : '今日はここまで（また明日）';
@@ -34674,6 +35573,7 @@ var KISO_KDIAG = [
     $('rtr-review').innerHTML = h.length ? '<h3 class="review-title">間違えた問題（' + h.length + '問）</h3>' + h.join('')
                                          : '<p class="all-correct">🎉 全問正解！</p>';
     showScreen('screen-rating-result');
+    if (res.reached) { renderWho(); EMRating.celebrate(document, res.crowned, 'legend', '', rtLabel(res.cat)); }   // 最高ランク：王冠と演出（2026-12-23）
     rtRanker.load(res.cat, $('rtr-rank'), true);
   }
 
@@ -34814,7 +35714,7 @@ var KISO_KDIAG = [
     $('app-menu').classList.toggle('hidden', name !== 'menu');
     document.body.classList.toggle('on-menu', name === 'menu');
     if (name === 'menu' && $('rec-all') && $('rec-all').open) renderAllRecord();   // 学習記録（ぜんぶ）を開いたまま戻ったら描き直す
-    if (name === 'menu') $('menu-who').textContent = isCreator() ? '制作者' : ((cfg && cfg.number) ? cfg.number + '番 ' + (cfg.name || '') : '');
+    renderWho();
     /* 後ろの英検の画面がスクロールしないように */
     document.body.style.overflow = (name === 'eiken') ? '' : 'hidden';
   }
@@ -35112,7 +36012,7 @@ var KISO_KDIAG = [
     cfg = loadCfg();
     if (window.EMRating) {
       rtTimer = EMRating.timer(document);
-      rtRanker = EMRating.ranker('e1q', function () { return window.emRating || null; }, function () { return record; });
+      newRanker();
     }
 
     /* ブラウザに「この記録は消さないで」と頼む。通れば自動で消されにくくなる（通らなくても支障はない） */
