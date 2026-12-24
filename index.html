@@ -1400,6 +1400,21 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
 #hj button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .gp-items small { display: block; font-size: 12.5px; font-weight: normal; }
 .gp-hj.first { border: 3px solid var(--h-main, #075985); background: #fff; }
+/* 英検レベルと、計画を作る前の選択（2026-12-24） */
+.hj-lv { font-size: 30px; font-weight: bold; margin: 4px 0 14px; color: var(--q-main); line-height: 1.3; }
+.hj-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; }
+.hj-steps li { border: 2px dashed #cdb8a4; border-radius: 14px; padding: 8px 2px; font-weight: bold; color: #5f5148; }
+.hj-steps li.ok { border: 2px solid #2e7d32; background: #e6f6e6; color: #0f4d1c; }
+.hj-steps li.now { border: 3px solid var(--q-main); background: #fff3e6; color: #7a2a0c; }
+.hj-steps b { display: block; min-height: 1.4em; } .hj-steps small { display: block; font-size: 12px; font-weight: normal; }
+.hj-sure { margin: 0 0 6px; font-size: 14.5px; }
+.hj-ch { display: grid; gap: 12px; }
+.hj-ch button { position: relative; text-align: left; min-height: 64px; padding: 12px 16px; background: #fff; color: #2b1608; border: 2px solid var(--q-line); border-radius: 16px; box-shadow: 0 3px 0 var(--q-line); font: inherit; cursor: pointer; }
+.hj-ch button.rec { border-color: var(--q-main); }
+.hj-ch b { font-size: 18px; } .hj-ch small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: #5f5148; }
+.hj-ch i { font-style: normal; font-size: 12px; font-weight: bold; color: #fff; background: var(--q-main); border-radius: 99px; padding: 3px 10px; margin-left: 8px; white-space: nowrap; }
+.gp-lv { margin: 4px 0 0; font-size: 14px; } .gp-lv small { margin-left: 2px; }
+.gp-form.is-ek .gk-ki, .gp-form:not(.is-ek) .gk-ek { display: none; }
 
 </style>
 </head>
@@ -3235,6 +3250,21 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
 #hj button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .gp-items small { display: block; font-size: 12.5px; font-weight: normal; }
 .gp-hj.first { border: 3px solid var(--h-main, #075985); background: #fff; }
+/* 英検レベルと、計画を作る前の選択（2026-12-24） */
+.hj-lv { font-size: 30px; font-weight: bold; margin: 4px 0 14px; color: var(--q-main); line-height: 1.3; }
+.hj-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; }
+.hj-steps li { border: 2px dashed #cdb8a4; border-radius: 14px; padding: 8px 2px; font-weight: bold; color: #5f5148; }
+.hj-steps li.ok { border: 2px solid #2e7d32; background: #e6f6e6; color: #0f4d1c; }
+.hj-steps li.now { border: 3px solid var(--q-main); background: #fff3e6; color: #7a2a0c; }
+.hj-steps b { display: block; min-height: 1.4em; } .hj-steps small { display: block; font-size: 12px; font-weight: normal; }
+.hj-sure { margin: 0 0 6px; font-size: 14.5px; }
+.hj-ch { display: grid; gap: 12px; }
+.hj-ch button { position: relative; text-align: left; min-height: 64px; padding: 12px 16px; background: #fff; color: #2b1608; border: 2px solid var(--q-line); border-radius: 16px; box-shadow: 0 3px 0 var(--q-line); font: inherit; cursor: pointer; }
+.hj-ch button.rec { border-color: var(--q-main); }
+.hj-ch b { font-size: 18px; } .hj-ch small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: #5f5148; }
+.hj-ch i { font-style: normal; font-size: 12px; font-weight: bold; color: #fff; background: var(--q-main); border-radius: 99px; padding: 3px 10px; margin-left: 8px; white-space: nowrap; }
+.gp-lv { margin: 4px 0 0; font-size: 14px; } .gp-lv small { margin-left: 2px; }
+.gp-form.is-ek .gk-ki, .gp-form:not(.is-ek) .gk-ek { display: none; }
 
 :root { --ac: #0F6E56; --ac-dark: #085041; --ac-soft: #E1F5EE; }
 </style>
@@ -12229,6 +12259,21 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
 #hj button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .gp-items small { display: block; font-size: 12.5px; font-weight: normal; }
 .gp-hj.first { border: 3px solid var(--h-main, #075985); background: #fff; }
+/* 英検レベルと、計画を作る前の選択（2026-12-24） */
+.hj-lv { font-size: 30px; font-weight: bold; margin: 4px 0 14px; color: var(--q-main); line-height: 1.3; }
+.hj-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; }
+.hj-steps li { border: 2px dashed #cdb8a4; border-radius: 14px; padding: 8px 2px; font-weight: bold; color: #5f5148; }
+.hj-steps li.ok { border: 2px solid #2e7d32; background: #e6f6e6; color: #0f4d1c; }
+.hj-steps li.now { border: 3px solid var(--q-main); background: #fff3e6; color: #7a2a0c; }
+.hj-steps b { display: block; min-height: 1.4em; } .hj-steps small { display: block; font-size: 12px; font-weight: normal; }
+.hj-sure { margin: 0 0 6px; font-size: 14.5px; }
+.hj-ch { display: grid; gap: 12px; }
+.hj-ch button { position: relative; text-align: left; min-height: 64px; padding: 12px 16px; background: #fff; color: #2b1608; border: 2px solid var(--q-line); border-radius: 16px; box-shadow: 0 3px 0 var(--q-line); font: inherit; cursor: pointer; }
+.hj-ch button.rec { border-color: var(--q-main); }
+.hj-ch b { font-size: 18px; } .hj-ch small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: #5f5148; }
+.hj-ch i { font-style: normal; font-size: 12px; font-weight: bold; color: #fff; background: var(--q-main); border-radius: 99px; padding: 3px 10px; margin-left: 8px; white-space: nowrap; }
+.gp-lv { margin: 4px 0 0; font-size: 14px; } .gp-lv small { margin-left: 2px; }
+.gp-form.is-ek .gk-ki, .gp-form:not(.is-ek) .gk-ek { display: none; }
 
 :root { --ac: #993C1D; --ac-dark: #712B13; --ac-soft: #FAECE7; }
 </style>
@@ -15004,6 +15049,12 @@ var IIKAE = (function () {
     return {
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：その区分ぜんぶの、今日の復習＋新しい語。per＝自分で数を決めていない人の「1日の新しい語」 */
+      go: function (name, n, per) {
+        if (per && !S().cfg) { S().cfg = { n: per, at: nowMin() }; o.save(); }
+        report('quit'); sess = null; gname = name;
+        start(name === '*' ? allWords() : curGroup().g.words, (name === '*' ? '' : name + '　') + '今日の分', false);
+      },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
       reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
@@ -15191,7 +15242,8 @@ var IIKAE = (function () {
       });
     }
 
-    function startDiag(ngOnly) {
+    /* limit＝今日の分だけ（計画の「始める」から。2026-12-24） */
+    function startDiag(ngOnly, limit) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
       /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
       var ng = null, s0;
@@ -15218,8 +15270,10 @@ var IIKAE = (function () {
       }
       if (!q.length) return;
       q = shuffle(q);
+      var more = !!limit && q.length > limit;
+      if (more) q = q.slice(0, limit);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+      ds = { more: more, q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
              label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
@@ -15297,7 +15351,7 @@ var IIKAE = (function () {
       var s = ds;
       top.innerHTML = full(
         '<div class="tg-card tg-done">' +
-          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
+          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + (s.more ? '　今日の分が終わりました 🎉' : ' の診断が終わりました 🎉') + '</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
@@ -15322,6 +15376,20 @@ var IIKAE = (function () {
     render();
     return {
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：まず全部の語を1周、次からは分からなかった語だけを周回。全部分かったら次の周 */
+      go: function (name, n) {
+        report('quit'); ds = null; gname = name;
+        var ps = o.quickPos ? QPOS : [''], g = curGroup().g, pick = null, ng = false;
+        function find(ok) { ps.forEach(function (p) { if (pick !== null) return; if (o.quickPos) pname = p; if (curWords(g).length && ok()) pick = p; }); }
+        find(function () { var rd = roundOf(g); return curWords(g).some(function (w) { return !doneIn(rd, w); }); });
+        if (pick === null) {
+          var lo = 1e9;
+          ps.forEach(function (p) { if (o.quickPos) pname = p; var r = ngRoundOf(g), no = r.q.length ? r.no - 1 : r.no; if (unknownOf(g).length && no < lo) { lo = no; pick = p; ng = true; } });
+        }
+        if (pick === null) { lo = 1e9; ps.forEach(function (p) { if (o.quickPos) pname = p; if (curWords(g).length && roundOf(g).no < lo) { lo = roundOf(g).no; pick = p; } }); }
+        if (o.quickPos) pname = pick || QPOS[0];
+        startDiag(ng, n);
+      },
       reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
@@ -15350,11 +15418,30 @@ var IIKAE = (function () {
     setMode('slow', false);
     return {
       refresh: function () { if (mode === 'quick' && quick) quick.refresh(); else slow.refresh(); },
+      go: function (m, name, n, per) { setMode(m, true); if (m === 'quick') { slow.reset(); setMode('quick', false); quick.go(name, n); } else { if (quick) quick.reset(); slow.go(name, n, per); } },
       reset: function () { slow.reset(); if (quick) quick.reset(); setMode('slow', false); }
     };
   }
 
-  window.EMTango = { merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
+  /** 今日の残りの枚数の見込み（計画のノルマ用。2026-12-24）：今日の復習＋新しい語×2回。keys＝その区分の語 */
+  function left(srs, marks, keys, per) {
+    srs = srs || {};
+    var today = dayOf(nowMin()), due = 0, fresh = 0, d = srs.day;
+    if (typeof keys === 'number') {                  // 語の一覧を持っていないアプリから：全部の語数だけ分かっている
+      var seen = {}, total = keys;
+      [srs.c, marks].forEach(function (m) { for (var x in (m || {})) if (m.hasOwnProperty(x) && cardFrom(srs, marks, x)) seen[x] = 1; });
+      keys = Object.keys(seen);
+      fresh = Math.max(0, total - keys.length);
+    }
+    keys.forEach(function (k) {
+      var c = cardFrom(srs, marks, k);
+      if (!c) fresh++; else if (c[6] >= 0 || dayOf(c[0]) <= today) due++;
+    });
+    var n = +((srs.cfg || {}).n) || per || NEW_DEFAULT;
+    return due + 2 * Math.min(fresh, Math.max(0, n - (d && d.d === today ? +d.n || 0 : 0)));
+  }
+
+  window.EMTango = { left: left, merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
 })();
 
 <\/script>
@@ -15608,8 +15695,20 @@ var IIKAE = (function () {
   /* 英語マスターの目次の計画から：そのレベル（品詞）の練習を始める（2026-12-24）。解いている途中・ログイン前は何もしない */
   window.addEventListener('message', function (e) {
     var m = e.data;
-    if (e.source !== window.parent || window.parent === window || !m || m.em !== 'go' || m.to !== 'unit' || !cfg || !cfg.pwHash) return;
+    if (e.source !== window.parent || window.parent === window || !m || m.em !== 'go' || (m.to !== 'unit' && m.to !== 'tango') || !cfg || !cfg.pwHash) return;
     if (state && !$('screen-quiz').classList.contains('hidden')) return;
+    if (m.to === 'tango') {                      // 単語帳（じっくり／速習）の今日の分
+      var tb = document.querySelector('.tab[data-tab="tango"]');
+      if (!tb || !window.EMTango || UNIT_ORDER.indexOf(m.u) < 0) return;
+      /* 目次のノルマが「今日の残り」を数えられるように、レベルごとの語の一覧を端末に置く（語だけ。記録・個人情報は入れない） */
+      var lk = {};
+      wordList.forEach(function (w) { if (w && w.q && w.a) (lk[w.u] = lk[w.u] || []).push(w.q); });
+      try { localStorage.setItem('em_kyotsu_keys_v1', JSON.stringify(lk)); } catch (x) { /* 置けなくても学習はできる */ }
+      if ($('screen-home').classList.contains('hidden')) { state = null; renderHome(); showScreen('screen-home'); }
+      tb.click();
+      tangoUi.go(m.m === 'quick' ? 'quick' : 'slow', m.u, Math.max(5, Math.min(200, +m.n || 20)), +m.per || 0);
+      return;
+    }
     var n = Math.max(5, Math.min(50, +m.n || 10));
     if (UNIT_ORDER.indexOf(m.u) >= 0) startQuiz({ mode: 'practice', kind: 'practice', style: 'choice', dir: 'e2j', unit: m.u, count: n, label: m.u + '　' + n + '問（英語→意味・4択）', units: [m.u] });
   });
@@ -18696,6 +18795,21 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
 #hj button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .gp-items small { display: block; font-size: 12.5px; font-weight: normal; }
 .gp-hj.first { border: 3px solid var(--h-main, #075985); background: #fff; }
+/* 英検レベルと、計画を作る前の選択（2026-12-24） */
+.hj-lv { font-size: 30px; font-weight: bold; margin: 4px 0 14px; color: var(--q-main); line-height: 1.3; }
+.hj-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; }
+.hj-steps li { border: 2px dashed #cdb8a4; border-radius: 14px; padding: 8px 2px; font-weight: bold; color: #5f5148; }
+.hj-steps li.ok { border: 2px solid #2e7d32; background: #e6f6e6; color: #0f4d1c; }
+.hj-steps li.now { border: 3px solid var(--q-main); background: #fff3e6; color: #7a2a0c; }
+.hj-steps b { display: block; min-height: 1.4em; } .hj-steps small { display: block; font-size: 12px; font-weight: normal; }
+.hj-sure { margin: 0 0 6px; font-size: 14.5px; }
+.hj-ch { display: grid; gap: 12px; }
+.hj-ch button { position: relative; text-align: left; min-height: 64px; padding: 12px 16px; background: #fff; color: #2b1608; border: 2px solid var(--q-line); border-radius: 16px; box-shadow: 0 3px 0 var(--q-line); font: inherit; cursor: pointer; }
+.hj-ch button.rec { border-color: var(--q-main); }
+.hj-ch b { font-size: 18px; } .hj-ch small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: #5f5148; }
+.hj-ch i { font-style: normal; font-size: 12px; font-weight: bold; color: #fff; background: var(--q-main); border-radius: 99px; padding: 3px 10px; margin-left: 8px; white-space: nowrap; }
+.gp-lv { margin: 4px 0 0; font-size: 14px; } .gp-lv small { margin-left: 2px; }
+.gp-form.is-ek .gk-ki, .gp-form:not(.is-ek) .gk-ek { display: none; }
 
 :root { --ac: #185FA5; --ac-dark: #0C447C; --ac-soft: #E6F1FB; }
 </style>
@@ -20349,6 +20463,12 @@ var WORDS = [
     return {
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：その区分ぜんぶの、今日の復習＋新しい語。per＝自分で数を決めていない人の「1日の新しい語」 */
+      go: function (name, n, per) {
+        if (per && !S().cfg) { S().cfg = { n: per, at: nowMin() }; o.save(); }
+        report('quit'); sess = null; gname = name;
+        start(name === '*' ? allWords() : curGroup().g.words, (name === '*' ? '' : name + '　') + '今日の分', false);
+      },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
       reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
@@ -20536,7 +20656,8 @@ var WORDS = [
       });
     }
 
-    function startDiag(ngOnly) {
+    /* limit＝今日の分だけ（計画の「始める」から。2026-12-24） */
+    function startDiag(ngOnly, limit) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
       /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
       var ng = null, s0;
@@ -20563,8 +20684,10 @@ var WORDS = [
       }
       if (!q.length) return;
       q = shuffle(q);
+      var more = !!limit && q.length > limit;
+      if (more) q = q.slice(0, limit);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+      ds = { more: more, q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
              label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
@@ -20642,7 +20765,7 @@ var WORDS = [
       var s = ds;
       top.innerHTML = full(
         '<div class="tg-card tg-done">' +
-          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
+          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + (s.more ? '　今日の分が終わりました 🎉' : ' の診断が終わりました 🎉') + '</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
@@ -20667,6 +20790,20 @@ var WORDS = [
     render();
     return {
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：まず全部の語を1周、次からは分からなかった語だけを周回。全部分かったら次の周 */
+      go: function (name, n) {
+        report('quit'); ds = null; gname = name;
+        var ps = o.quickPos ? QPOS : [''], g = curGroup().g, pick = null, ng = false;
+        function find(ok) { ps.forEach(function (p) { if (pick !== null) return; if (o.quickPos) pname = p; if (curWords(g).length && ok()) pick = p; }); }
+        find(function () { var rd = roundOf(g); return curWords(g).some(function (w) { return !doneIn(rd, w); }); });
+        if (pick === null) {
+          var lo = 1e9;
+          ps.forEach(function (p) { if (o.quickPos) pname = p; var r = ngRoundOf(g), no = r.q.length ? r.no - 1 : r.no; if (unknownOf(g).length && no < lo) { lo = no; pick = p; ng = true; } });
+        }
+        if (pick === null) { lo = 1e9; ps.forEach(function (p) { if (o.quickPos) pname = p; if (curWords(g).length && roundOf(g).no < lo) { lo = roundOf(g).no; pick = p; } }); }
+        if (o.quickPos) pname = pick || QPOS[0];
+        startDiag(ng, n);
+      },
       reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
@@ -20695,11 +20832,30 @@ var WORDS = [
     setMode('slow', false);
     return {
       refresh: function () { if (mode === 'quick' && quick) quick.refresh(); else slow.refresh(); },
+      go: function (m, name, n, per) { setMode(m, true); if (m === 'quick') { slow.reset(); setMode('quick', false); quick.go(name, n); } else { if (quick) quick.reset(); slow.go(name, n, per); } },
       reset: function () { slow.reset(); if (quick) quick.reset(); setMode('slow', false); }
     };
   }
 
-  window.EMTango = { merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
+  /** 今日の残りの枚数の見込み（計画のノルマ用。2026-12-24）：今日の復習＋新しい語×2回。keys＝その区分の語 */
+  function left(srs, marks, keys, per) {
+    srs = srs || {};
+    var today = dayOf(nowMin()), due = 0, fresh = 0, d = srs.day;
+    if (typeof keys === 'number') {                  // 語の一覧を持っていないアプリから：全部の語数だけ分かっている
+      var seen = {}, total = keys;
+      [srs.c, marks].forEach(function (m) { for (var x in (m || {})) if (m.hasOwnProperty(x) && cardFrom(srs, marks, x)) seen[x] = 1; });
+      keys = Object.keys(seen);
+      fresh = Math.max(0, total - keys.length);
+    }
+    keys.forEach(function (k) {
+      var c = cardFrom(srs, marks, k);
+      if (!c) fresh++; else if (c[6] >= 0 || dayOf(c[0]) <= today) due++;
+    });
+    var n = +((srs.cfg || {}).n) || per || NEW_DEFAULT;
+    return due + 2 * Math.min(fresh, Math.max(0, n - (d && d.d === today ? +d.n || 0 : 0)));
+  }
+
+  window.EMTango = { left: left, merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
 })();
 
 <\/script>
@@ -20951,8 +21107,16 @@ var WORDS = [
   /* 英語マスターの目次の計画から：そのレベル（品詞）の練習を始める（2026-12-24）。解いている途中・ログイン前は何もしない */
   window.addEventListener('message', function (e) {
     var m = e.data;
-    if (e.source !== window.parent || window.parent === window || !m || m.em !== 'go' || m.to !== 'unit' || !cfg || !cfg.pwHash) return;
+    if (e.source !== window.parent || window.parent === window || !m || m.em !== 'go' || (m.to !== 'unit' && m.to !== 'tango') || !cfg || !cfg.pwHash) return;
     if (state && !$('screen-quiz').classList.contains('hidden')) return;
+    if (m.to === 'tango') {                      // 単語帳（じっくり／速習）の今日の分
+      var tb = document.querySelector('.tab[data-tab="tango"]');
+      if (!tb || !window.EMTango || (UNIT_ORDER.indexOf(m.u) < 0 && m.u !== '*')) return;
+      if ($('screen-home').classList.contains('hidden')) { state = null; renderHome(); showScreen('screen-home'); }
+      tb.click();
+      tangoUi.go(m.m === 'quick' ? 'quick' : 'slow', m.u, Math.max(5, Math.min(200, +m.n || 20)), +m.per || 0);
+      return;
+    }
     var n = Math.max(5, Math.min(50, +m.n || 10));
     if (UNIT_ORDER.indexOf(m.u) >= 0) startQuiz({ mode: 'practice', kind: 'practice', style: 'choice', dir: 'e2j', unit: m.u, count: n, label: m.u + '　' + n + '問（英語→意味・4択）', units: [m.u] });
   });
@@ -29778,6 +29942,12 @@ var MENSETSU = {
     return {
       /* タブを開き直したとき：カードの途中なら続きを、そうでなければ数を出し直す */
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：その区分ぜんぶの、今日の復習＋新しい語。per＝自分で数を決めていない人の「1日の新しい語」 */
+      go: function (name, n, per) {
+        if (per && !S().cfg) { S().cfg = { n: per, at: nowMin() }; o.save(); }
+        report('quit'); sess = null; gname = name;
+        start(name === '*' ? allWords() : curGroup().g.words, (name === '*' ? '' : name + '　') + '今日の分', false);
+      },
       /* ほかの画面へ移ったとき（ログアウトなど）にカードをやめる */
       reset: function () { report('quit'); sess = null; gname = ''; pname = ''; openSet = -1; setFull(doc, false); }
     };
@@ -29965,7 +30135,8 @@ var MENSETSU = {
       });
     }
 
-    function startDiag(ngOnly) {
+    /* limit＝今日の分だけ（計画の「始める」から。2026-12-24） */
+    function startDiag(ngOnly, limit) {
       var g = curGroup().g, words = curWords(g), rd = roundOf(g);
       /* 分からなかった語だけ：その周のまだの語（続き）。終わっていれば、今「分からなかった」の語で次の周を始める（2026-12-12） */
       var ng = null, s0;
@@ -29992,8 +30163,10 @@ var MENSETSU = {
       }
       if (!q.length) return;
       q = shuffle(q);
+      var more = !!limit && q.length > limit;
+      if (more) q = q.slice(0, limit);
       if (sub) sub.reset();                                // 下の単語帳のカードの途中ならやめる
-      ds = { q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
+      ds = { more: more, q: q, n: q.length, shown: false, done: [], tally: [0, 0], at: Date.now(),
              label: curLabel(g) + '　' + (ngOnly ? '分からなかった語だけ ' + ng.no + '周目' : rd.no + '周目') };
       subHost.classList.add('tg-hidden');
       renderDiag();
@@ -30071,7 +30244,7 @@ var MENSETSU = {
       var s = ds;
       top.innerHTML = full(
         '<div class="tg-card tg-done">' +
-          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + ' の診断が終わりました 🎉</p>' +
+          '<p style="font-size:20px;font-weight:bold">' + esc(s.label) + (s.more ? '　今日の分が終わりました 🎉' : ' の診断が終わりました 🎉') + '</p>' +
           '<p>すぐ分かった ' + s.tally[1] + '・分からなかった ' + s.tally[0] + '</p>' +
           '<div class="tg-btns" style="justify-content:center;margin-top:12px">' +
             '<button class="tg-btn tg-to-learn">分からなかった語を覚える</button></div>' +
@@ -30096,6 +30269,20 @@ var MENSETSU = {
     render();
     return {
       refresh: function () { render(); },
+      /* 計画の「始める」から（2026-12-24）：まず全部の語を1周、次からは分からなかった語だけを周回。全部分かったら次の周 */
+      go: function (name, n) {
+        report('quit'); ds = null; gname = name;
+        var ps = o.quickPos ? QPOS : [''], g = curGroup().g, pick = null, ng = false;
+        function find(ok) { ps.forEach(function (p) { if (pick !== null) return; if (o.quickPos) pname = p; if (curWords(g).length && ok()) pick = p; }); }
+        find(function () { var rd = roundOf(g); return curWords(g).some(function (w) { return !doneIn(rd, w); }); });
+        if (pick === null) {
+          var lo = 1e9;
+          ps.forEach(function (p) { if (o.quickPos) pname = p; var r = ngRoundOf(g), no = r.q.length ? r.no - 1 : r.no; if (unknownOf(g).length && no < lo) { lo = no; pick = p; ng = true; } });
+        }
+        if (pick === null) { lo = 1e9; ps.forEach(function (p) { if (o.quickPos) pname = p; if (curWords(g).length && roundOf(g).no < lo) { lo = roundOf(g).no; pick = p; } }); }
+        if (o.quickPos) pname = pick || QPOS[0];
+        startDiag(ng, n);
+      },
       reset: function () { report('quit'); ds = null; gname = ''; if (sub) sub.reset(); setFull(doc, false); }
     };
   }
@@ -30124,11 +30311,30 @@ var MENSETSU = {
     setMode('slow', false);
     return {
       refresh: function () { if (mode === 'quick' && quick) quick.refresh(); else slow.refresh(); },
+      go: function (m, name, n, per) { setMode(m, true); if (m === 'quick') { slow.reset(); setMode('quick', false); quick.go(name, n); } else { if (quick) quick.reset(); slow.go(name, n, per); } },
       reset: function () { slow.reset(); if (quick) quick.reset(); setMode('slow', false); }
     };
   }
 
-  window.EMTango = { merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
+  /** 今日の残りの枚数の見込み（計画のノルマ用。2026-12-24）：今日の復習＋新しい語×2回。keys＝その区分の語 */
+  function left(srs, marks, keys, per) {
+    srs = srs || {};
+    var today = dayOf(nowMin()), due = 0, fresh = 0, d = srs.day;
+    if (typeof keys === 'number') {                  // 語の一覧を持っていないアプリから：全部の語数だけ分かっている
+      var seen = {}, total = keys;
+      [srs.c, marks].forEach(function (m) { for (var x in (m || {})) if (m.hasOwnProperty(x) && cardFrom(srs, marks, x)) seen[x] = 1; });
+      keys = Object.keys(seen);
+      fresh = Math.max(0, total - keys.length);
+    }
+    keys.forEach(function (k) {
+      var c = cardFrom(srs, marks, k);
+      if (!c) fresh++; else if (c[6] >= 0 || dayOf(c[0]) <= today) due++;
+    });
+    var n = +((srs.cfg || {}).n) || per || NEW_DEFAULT;
+    return due + 2 * Math.min(fresh, Math.max(0, n - (d && d.d === today ? +d.n || 0 : 0)));
+  }
+
+  window.EMTango = { left: left, merge: merge, mergeSrs: mergeSrs, mergeSk: mergeSk, mount: mount, schedule: schedule, dayOf: dayOf, recordHtml: recordHtml };
 })();
 
 </script>
@@ -30351,7 +30557,7 @@ var MENSETSU = {
   /* ---------- 計画の中身（日ごとのノルマは保存せず、計画の条件から毎回同じものを計算する） ---------- */
   var memo = {};
   function layout(kind, p) {
-    var sig = kind + JSON.stringify([p.start, p.end, p.exam, p.off, p.cap, p.pool, p.dw, p.dg]);
+    var sig = kind + JSON.stringify([p.start, p.end, p.exam, p.off, p.cap, p.pool, p.dw, p.dg, p.dq, p.focus, p.wl, p.units && p.units.length]);
     if (memo[kind] && memo[kind].sig === sig) return memo[kind];
     if (kind === 'kihon') return (memo[kind] = layKihon(p, sig));
     var span = diff(p.start, p.exam), lastC = add(p.exam, -(span >= 21 ? 7 : span >= 7 ? 2 : 0));
@@ -30392,9 +30598,15 @@ var MENSETSU = {
   }
 
   /* ---------- 基礎力アップ計画（2026-12-24） ---------- */
-  var MIN_W = 0.3, MIN_G = 0.7;                 // 1問の目安（分）：単語／文法（「まなぶ」を読む時間もふくむ）
+  /* 2026-12-24 目的 focus：'ek' 英検に集中（英検の単語・第1問・弱い基礎文法）／'ki' 基礎を固める。前の計画に focus は無い＝'ki'
+     単語のやり方 wm：'anki' じっくり単語帳／'lap' 速習単語帳を周回／'quiz' 4択（前の計画はこれ） */
+  var MIN_W = { anki: 0.15, lap: 0.1, quiz: 0.3 }, MIN_G = 0.7, MIN_Q = 0.6;   // 1問（1枚）の目安（分）：単語／文法（「まなぶ」を読む時間もふくむ）／第1問
+  var WM = { anki: 'Anki式', lap: '周回', quiz: '4択' };
+  function wmOf(p) { return WM[p.wm] ? p.wm : 'quiz'; }
+  function isEk(p) { return p.focus === 'ek'; }
+  function kName(p) { return isEk(p) ? '🎯 英検 ' + p.grade + ' 計画' : '🌱 基礎力アップ計画'; }
   var WL = ['中学必修', '基礎', '標準', 'ハイレベル'], MINS = [10, 15, 20, 30, 45, 60];
-  function wItem(p) { return p.wl === '中学必修' ? 'chu' : 'tango'; }
+  function wItem(p) { return isEk(p) ? 'word' : p.wl === '中学必修' ? 'chu' : 'tango'; }
   function gItem(p) { return p.units && p.units.length ? 'kbun' : 'bunpo'; }
   function r5(x) { return Math.max(5, Math.round(x / 5) * 5); }
   function layKihon(p, sig) {
@@ -30404,79 +30616,112 @@ var MENSETSU = {
       if (p.off.indexOf(toDate(k).getDay()) >= 0) continue;
       var g = {};
       if (p.dw > 0) g[wItem(p)] = p.dw;
+      if (p.dq > 0) g.q1 = p.dq;
       if (p.dg > 0) g[gItem(p)] = p.dg;
       days[k] = { ph: 'a', g: g };
     }
     return { sig: sig, days: days, n: Object.keys(days).length };
   }
-  /** 診断の結果（hj）から：どの単語・どの文法から始めるか */
+  /** 診断の結果（hj）から：英検レベル、受ける級、どの単語・どの文法から始めるか */
   function advice(hj) {
-    var r = hj && hj.res, wl = 'ハイレベル', us = [], weak = 0, all = H.units();
+    var r = hj && hj.res, wl = 'ハイレベル', us = [], weak = 0, all = H.units(), lv = H.level(), est = lv ? lv.est : null;
+    var grade = est === null ? H.examGrade() || '準2級' : est >= 1.5 ? '2級' : '準2級', a;
     /* 診断を受けずに「時間だけで決める」：単語は基礎から、文法はまだ終わっていない最初の回から */
-    if (!r) return { wl: '基礎', units: all.map(function (u) { return u.id; }), share: 0.5, text: '' };
-    if (r.hyo && r.hyo[0] <= 2 || !r.hyo) wl = '標準';
-    if (r.kiso && r.kiso[0] <= 2) wl = '基礎';
-    if (r.chu && r.chu[0] <= 2) wl = '中学必修';
-    all.forEach(function (u) {
-      var x = r[u.part];
-      if (!x) return;
-      if (x[0] <= 1 || (hj.miss || []).indexOf(u.id) >= 0) us.push(u.id);        // 3問中1問以下のまとまりは全部の回、ほかは間違えた回だけ
-    });
-    ['A', 'B', 'C', 'D'].forEach(function (g) { if (r[g] && r[g][0] <= 1) weak++; });
-    return { wl: wl, units: us, share: weak >= 2 ? 0.6 : us.length ? 0.5 : 0.4,
-             text: '単語は「' + wlName(wl) + '」から、文法は' + (us.length ? '英語基礎の' + unitsText(us) + 'から始めましょう。' : '基礎がよくできています。入試レベルの16項目に進みましょう。') };
+    if (!r) a = { wl: '基礎', units: all.map(function (u) { return u.id; }), share: 0.5, miss: false };
+    else {
+      if (r.hyo ? r.hyo[0] <= 2 : !(est >= 2)) wl = '標準';
+      if (r.kiso && r.kiso[0] <= 2) wl = '基礎';
+      if (r.chu && r.chu[0] <= 2) wl = '中学必修';
+      all.forEach(function (u) {
+        var x = r[u.part];
+        if (!x) return;
+        if (x[0] <= 1 || (hj.miss || []).indexOf(u.id) >= 0) us.push(u.id);        // 3問中1問以下のまとまりは全部の回、ほかは間違えた回だけ
+      });
+      ['A', 'B', 'C', 'D'].forEach(function (g) { if (r[g] && r[g][0] <= 1) weak++; });
+      a = { wl: wl, units: us, share: weak >= 2 ? 0.6 : us.length ? 0.5 : 0.4, miss: us.length > 0 };
+    }
+    a.level = lv; a.grade = grade;
+    a.focus = est !== null && est <= 0 ? 'ki' : 'ek';                               // 3級の基礎がまだなら、先に基礎を
+    a.wm = H.examSoon() ? 'lap' : 'anki';                                           // 試験まで30日以内なら周回
+    return a;
+  }
+  /** おすすめの単元の名前（最初の3つ） */
+  function unitNames(us) {
+    var all = H.units();
+    return us.slice(0, 3).map(function (id) { var u = all.filter(function (x) { return x.id === id; })[0]; return u ? '第' + u.no + '回 ' + u.title : ''; })
+      .filter(Boolean).join('、') + (us.length > 3 ? ' など' + us.length + '回分' : '');
   }
   function wlName(wl) { return wl === '中学必修' ? '中学必修単語' : '共通テスト単語・' + wl; }
-  function unitsText(us) {
-    var no = us.map(function (id) { return +String(id).replace(/\D/g, ''); });
-    return '第' + no[0] + '回' + (no.length > 1 ? '（全部で' + no.length + '回分）' : '');
+  /** 1日の分数を、単語・第1問・文法の問題数にする。c＝{ focus, wm }、a＝advice */
+  function perDay(mins, c, a) {
+    var s = c.focus === 'ek' ? (a.miss ? [0.5, 0.3, 0.2] : [0.5, 0.5, 0]) : [1 - a.share, 0, a.share];
+    function n(x, m) { return x ? Math.min(200, r5(mins * x / m)) : 0; }
+    return { dw: n(s[0], MIN_W[c.wm]), dq: n(s[1], MIN_Q), dg: n(s[2], MIN_G) };
   }
-  /** 1日の分数を、単語と文法の問題数にする */
-  function perDay(mins, share) { return { dw: r5(mins * (1 - share) / MIN_W), dg: r5(mins * share / MIN_G) }; }
-  function minsOf(dw, dg) { return Math.round(dw * MIN_W + dg * MIN_G); }
-  /** f＝{ mins, len, off, wl, dw, dg }。無いものは診断の結果と今の計画から */
+  function minsOf(f) { return Math.max(1, Math.round(f.dw * MIN_W[f.wm] + f.dq * MIN_Q + f.dg * MIN_G)); }
+  /** じっくり単語帳で1日に始める新しい語：1語に6〜7枚かかる見込み（卒業まで2枚＋4週間の復習） */
+  function newPer(dw) { return Math.max(10, Math.min(100, Math.round(dw / 65) * 10)); }
+  function badNum(f) {
+    var bad = [f.dw, f.dq, f.dg].some(function (n) { return !(n >= 0 && n <= 200 && n % 1 === 0); });
+    return bad ? '1日の問題数は、0〜200の数字で入れてください。' : f.dw + f.dq + f.dg < 5 ? '1日の問題数は、合わせて5問以上にしてください。' : '';
+  }
+  /** f＝{ mins, focus, grade, wm, len, off, wl, dw, dq, dg }。無いものは診断の結果から */
   function makeKihon(f) {
-    var hj = H.record().hj, old = plan('kihon'), t = today();
-
-    var a = advice(hj), len = +f.len || 28, off = f.off || [], pd = perDay(+f.mins || 20, a.share);
-    var dw = f.dw == null ? pd.dw : f.dw, dg = f.dg == null ? pd.dg : f.dg;
-    if (!(dw >= 0 && dw <= 200 && dg >= 0 && dg <= 200 && dw % 1 === 0 && dg % 1 === 0)) return '1日の問題数は、0〜200の数字で入れてください。';
-    if (dw + dg < 5) return '1日の問題数は、合わせて5問以上にしてください。';
+    var old = plan('kihon'), t = today(), a = advice(H.record().hj), len = +f.len || 28, off = f.off || [], mins = +f.mins || 20;
+    var c = { focus: f.focus === 'ek' ? 'ek' : 'ki', wm: WM[f.wm] ? f.wm : a.wm }, pd = perDay(mins, c, a);
+    ['dw', 'dq', 'dg'].forEach(function (k) { c[k] = f[k] == null ? pd[k] : f[k]; });
+    var err = badNum(c);
+    if (err) return err;
     if (off.length > 6) return '休みの曜日は6つまでにしてください。';
     var p = { v: 1, setAt: Math.max(Date.now(), old ? (+old.setAt || 0) + 1 : 0), from: t, start: t, end: add(t, len - 1), exam: add(t, len),
-              goal: len % 7 ? len + '日' : len / 7 + '週間', off: off, cap: 0, pool: {}, mins: +f.mins || 20, len: len, wl: f.wl || a.wl, units: a.units, dw: dw, dg: dg };
-    p.pool[wItem(p)] = dw * len; p.pool[gItem(p)] = dg * len;
+              goal: len % 7 ? len + '日' : len / 7 + '週間', off: off, cap: 0, pool: {}, mins: mins, len: len, wl: f.wl || a.wl, units: a.units,
+              focus: c.focus, wm: c.wm, dw: c.dw, dq: c.focus === 'ek' ? c.dq : 0, dg: c.dg, nw: newPer(c.dw) };
+    if (isEk(p)) p.grade = H.goals('eiken').indexOf(f.grade) >= 0 ? f.grade : a.grade;
+    if (p.dw) p.pool[wItem(p)] = p.dw * len;
+    if (p.dq) p.pool.q1 = p.dq * len;
+    if (p.dg) p.pool[gItem(p)] = p.dg * len;
     gp().kihon = p;
     H.save();
     return '';
   }
   function kihonForm(p) {
+    var ek = isEk(p);
     function opts(list, cur) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
-    return '<section class="gp-card gp-form" style="--gc:' + KIND.kihon.c + '" data-kind="kihon"><div class="gp-head"><strong>🌱 基礎力アップ計画を変える</strong></div>' +
+    function num(id, name, v, cls) { return '<label class="' + (cls || '') + '">' + name + '<input type="number" inputmode="numeric" id="' + id + '" min="0" max="200" value="' + (v || 0) + '"></label>'; }
+    return '<section class="gp-card gp-form' + (ek ? ' is-ek' : '') + '" style="--gc:' + KIND.kihon.c + '" data-kind="kihon"><div class="gp-head"><strong>計画を変える</strong></div>' +
+      '<label>がんばること<select id="gk-focus">' + opts([['ek', '🎯 英検に集中'], ['ki', '🌱 基礎を固める']], ek ? 'ek' : 'ki') + '</select></label>' +
+      '<label class="gk-ek">受ける級<select id="gk-grade">' + opts(H.goals('eiken').map(function (g) { return [g, g]; }), p.grade || advice(H.record().hj).grade) + '</select></label>' +
+      '<label class="gk-ki">単語<select id="gk-wl">' + opts(WL.map(function (w) { return [w, wlName(w)]; }), p.wl) + '</select></label>' +
+      '<label>単語の覚え方<select id="gk-wm">' + opts([['anki', '間隔反復（Anki式）の単語帳'], ['lap', '周回の単語帳'], ['quiz', '4択の問題']], wmOf(p)) + '</select></label>' +
       '<label>1日に取り組む時間<select id="gk-mins">' + opts(MINS.map(function (m) { return [m, m + '分']; }), p.mins) + '</select></label>' +
-      '<label>単語<select id="gk-wl">' + opts(WL.map(function (w) { return [w, wlName(w)]; }), p.wl) + '</select></label>' +
-      '<label>1日の単語（問）<input type="number" inputmode="numeric" id="gk-dw" min="0" max="200" value="' + p.dw + '"></label>' +
-      '<label>1日の文法（問）<input type="number" inputmode="numeric" id="gk-dg" min="0" max="200" value="' + p.dg + '"></label>' +
+      num('gk-dw', '1日の単語', p.dw) + num('gk-dq', '1日の第1問', p.dq, 'gk-ek') + num('gk-dg', '1日の文法', p.dg) +
       '<label>期間<select id="gk-len">' + opts([[14, '2週間'], [28, '4週間'], [56, '8週間']], p.len) + '</select></label>' +
       '<fieldset><legend>休みの曜日（なくてもよい）</legend>' + WD.map(function (w, i) { return '<label class="gp-ck"><input type="checkbox" name="gp-off" value="' + i + '"' + (p.off.indexOf(i) >= 0 ? ' checked' : '') + '>' + w + '</label>'; }).join('') + '</fieldset>' +
       '<div id="gp-pre" class="gp-pre" role="status"></div>' +
       '<div class="gp-btns"><button class="gp-make" data-gp="ksave">この計画にする</button><button class="gp-link" data-gp="cancel">やめる</button></div>' +
-      '<p class="gp-hint">時間を選ぶと、問題数の目安が入ります。問題数は自分で書きかえられます。今日が1日目になります（解いた記録は消えません）。</p></section>';
+      '<p class="gp-hint">「がんばること」「覚え方」「時間」を変えると、問題数の目安が入れ直されます。問題数は自分で書きかえられます。今日が1日目になります（解いた記録は消えません）。</p></section>';
   }
   function readKihon() {
     function num(id) { var v = $(id).value.trim(); return /^\d+$/.test(v) ? +v : -1; }
-    return { mins: +$('gk-mins').value, wl: $('gk-wl').value, dw: num('gk-dw'), dg: num('gk-dg'), len: +$('gk-len').value,
+    var ek = $('gk-focus').value === 'ek';
+    return { mins: +$('gk-mins').value, focus: ek ? 'ek' : 'ki', grade: $('gk-grade').value, wm: $('gk-wm').value, wl: $('gk-wl').value,
+             dw: num('gk-dw'), dq: ek ? num('gk-dq') : 0, dg: num('gk-dg'), len: +$('gk-len').value,
              off: [].slice.call(document.querySelectorAll('input[name="gp-off"]:checked')).map(function (x) { return +x.value; }) };
   }
   function previewKihon(id) {
-    if (id === 'gk-mins') { var d = perDay(+$('gk-mins').value, advice(H.record().hj).share); $('gk-dw').value = d.dw; $('gk-dg').value = d.dg; }
-    var f = readKihon(), ok = f.dw >= 0 && f.dg >= 0 && f.dw <= 200 && f.dg <= 200 && f.dw + f.dg >= 5;
-    $('gp-pre').className = 'gp-pre' + (ok ? ' ok' : ' ng');
-    $('gp-pre').textContent = ok ? '1日 ' + (f.dw + f.dg) + '問（約' + minsOf(f.dw, f.dg) + '分）' : '問題数は0〜200、合わせて5問以上にしてください。';
+    if (['gk-mins', 'gk-focus', 'gk-wm'].indexOf(id) >= 0) {
+      var c = readKihon(), d = perDay(c.mins, c, advice(H.record().hj));
+      $('gk-dw').value = d.dw; $('gk-dq').value = d.dq; $('gk-dg').value = d.dg;
+      document.querySelector('.gp-form').classList.toggle('is-ek', c.focus === 'ek');
+    }
+    var f = readKihon(), err = badNum(f);
+    $('gp-pre').className = 'gp-pre' + (err ? ' ng' : ' ok');
+    $('gp-pre').textContent = err || '1日 約' + minsOf(f) + '分（単語 ' + f.dw + (f.wm === 'quiz' ? '問' : '枚') + (f.dq ? '・第1問 ' + f.dq + '問' : '') + (f.dg ? '・文法 ' + f.dg + '問' : '') + '）';
   }
   /** 目次の項目名：どの単語・どの回かまで出す */
   function itemName(p, i) {
-    if (i === 'tango' && p.wl) return '共通テスト単語<small>' + esc(p.wl) + '</small>';
+    if (p.mins && i === wItem(p)) return (isEk(p) ? '英検の単語' : ITEM[i].n) + '<small>' + esc(isEk(p) ? p.grade : i === 'tango' ? p.wl : '') + (isEk(p) || i === 'tango' ? '・' : '') + WM[wmOf(p)] + '</small>';
+    if (p.mins && i === 'q1') return '第1問<small>' + esc(p.grade) + '</small>';
     if (i === 'kbun') { var u = H.unit(p.units); return '英語基礎' + (u ? '<small>' + esc(u.label) + '</small>' : ''); }
     return ITEM[i].n;
   }
@@ -30551,6 +30796,15 @@ var MENSETSU = {
   }
   /** 今日は、残っている苦手の数より多く求めない（苦手が無ければその項目は達成あつかい） */
   function goalOf(kind, k, day, d) {
+    /* 間隔反復の単語帳：今日の復習と新しい語が終わったら、それ以上は求めない（2026-12-24） */
+    var kp = kind === 'kihon' && k === today() ? plan('kihon') : null;
+    if (kp && kp.wm === 'anki' && day.g[wItem(kp)]) {
+      var wi = wItem(kp), most = (+d[wi] || 0) + H.ankiLeft(kp), kg = {};
+      if (most >= day.g[wi]) return day.g;
+      for (var x in day.g) if (day.g.hasOwnProperty(x)) kg[x] = day.g[x];
+      if (most > 0) kg[wi] = most; else delete kg[wi];
+      return kg;
+    }
     if (!day.g.weak || k !== today()) return day.g;
     var g = {}, w = Math.min(day.g.weak, H.weakCount() + (+d.weak || 0));
     for (var i in day.g) if (day.g.hasOwnProperty(i) && i !== 'weak') g[i] = day.g[i];
@@ -30577,6 +30831,10 @@ var MENSETSU = {
   /** 今の割り振りの1日目から昨日までに、やるはずだった数とやった数 */
   function behind(kind, s) {
     var need = 0, got = 0, by = {}, k, i;
+    if (kind === 'kihon') {                      // 1日の数が日によって変わるので、できなかった割合で数える
+      for (k = s.p.start; k < today() && k < s.p.exam; k = add(k, 1)) { var x = dayInfo(kind, s, k); if (x) for (i in x.g) need += x.g[i] * (1 - x.r); }
+      return { late: Math.round(need), by: by };
+    }
     for (i in s.p.pool) by[i] = 0;
     for (k = s.p.start; k < today() && k < s.p.exam; k = add(k, 1)) {
       var day = s.lay.days[k], d = (s.log[k] && s.log[k].d) || {};
@@ -30656,9 +30914,9 @@ var MENSETSU = {
     });
     if (H.loggedIn() && !live && !form) h.unshift(kisoHtml());
     if (H.loggedIn() && !form && !plan('kihon')) {
-      var dn = H.hjDone(), hb = '<div class="gp-new gp-hj' + (dn || live ? '' : ' first') + '"><strong>🌱 ' + (dn ? '基礎力アップ計画を作る' : '基礎力診断（約5分）') + '</strong><small>' +
-        (dn ? '前の診断の結果と「1日何分できるか」から、計画を自動で作ります' : '単語と文法を確かめると、あなたに合う計画が自動でできます') + '</small><div class="gp-btns">' +
-        '<button class="gp-make" data-gp="hj" data-v="' + (dn ? 'ask' : '') + '" style="--gc:' + KIND.kihon.c + '">' + (dn ? '計画を作る' : '診断を始める') + '</button>' + (dn ? '<button class="gp-link" data-gp="hj">診断を受け直す</button>' : '<button class="gp-link" data-gp="hj" data-v="ask">時間だけで決める</button>') + '</div></div>';
+      var dn = H.hjDone(), hb = '<div class="gp-new gp-hj' + (dn || live ? '' : ' first') + '"><strong>🌱 ' + (dn ? 'あなたに合う計画を作る' : '基礎力診断（約5分）') + '</strong><small>' +
+        (dn ? '前の診断の結果と、がんばりたいこと・1日の時間から、計画を自動で作ります' : '英検レベルが分かり、あなたに合う計画が自動でできます') + '</small><div class="gp-btns">' +
+        '<button class="gp-make" data-gp="hj" data-v="' + (dn ? 'ask' : '') + '" style="--gc:' + KIND.kihon.c + '">' + (dn ? '計画を作る' : '診断を始める') + '</button>' + (dn ? '<button class="gp-link" data-gp="hj">診断を受け直す</button>' : '<button class="gp-link" data-gp="hj" data-v="ask">診断なしで決める</button>') + '</div></div>';
       if (dn || live) h.push(hb); else h.unshift(hb);
     }
     if (H.loggedIn() && none.length && !form) {
@@ -30693,10 +30951,16 @@ var MENSETSU = {
       }).join('') + '</ul></section>';
   }
 
+  /** 診断で出た英検レベル（まだ測っていない人には、測れることを知らせる） */
+  function levelHtml() {
+    var lv = H.level();
+    return '<p class="gp-lv">' + (lv ? '英検レベル：<b>' + esc(lv.label) + '</b><small>（目安）</small>' : '<button class="gp-link" data-gp="hj">基礎力診断で、英検レベルを調べる</button>') + '</p>';
+  }
   function cardHtml(kind, s) {
     var p = s.p, t = today(), left = diff(t, p.exam), K = KIND[kind], h = [], kh = kind === 'kihon';
-    h.push('<section class="gp-card" style="--gc:' + K.c + '"><div class="gp-head"><strong>' + (kh ? '🌱 ' : '📅 ') + K.name + (kh ? '計画' : '（' + esc(p.goal) + '）') + '</strong><span>' +
+    h.push('<section class="gp-card" style="--gc:' + K.c + '"><div class="gp-head"><strong>' + (kh ? esc(kName(p)) : '📅 ' + K.name + '（' + esc(p.goal) + '）') + '</strong><span>' +
       (kh ? (left > 0 ? '見直しまで あと<b>' + left + '</b>日' : '見直しの日です') : left > 0 ? '試験まで あと<b>' + left + '</b>日' : left === 0 ? '<b>今日が試験日</b>' : '試験は終わりました') + '</span></div>');
+    if (kh) h.push(levelHtml());
     if (kh && left <= 0) {
       h.push('<p class="gp-note">' + esc(p.goal) + 'おつかれさまでした！　もう一度診断して、どれだけ伸びたか確かめましょう。次の計画もできます。</p>' +
         '<div class="gp-btns"><button class="gp-make" data-gp="hj" style="--gc:' + K.c + '">診断して次の計画へ</button>' + dropBtn(kind) + '</div></section>');
@@ -30733,7 +30997,7 @@ var MENSETSU = {
   }
   function plusBtns(kind) {
     return (kind === 'kihon' ? Object.keys(plan(kind).pool) : kind === 'eiken' ? ['q1', 'word', 'weak'] : ['tango', 'bunpo']).map(function (i) {
-      return '<button class="gp-sub" data-gp="go" data-k="' + kind + '" data-i="' + i + '" data-n="10">' + ITEM[i].n + (kind === 'eiken' ? ' 10問' : '') + '</button>';
+      return '<button class="gp-sub" data-gp="go" data-k="' + kind + '" data-i="' + i + '" data-n="10">' + (kind === 'kihon' ? itemName(plan(kind), i).replace(/<small>.*/, '') : ITEM[i].n) + (kind === 'eiken' ? ' 10問' : '') + '</button>';
     }).join(' ');
   }
   function dropBtn(kind) {
@@ -30763,9 +31027,9 @@ var MENSETSU = {
     h.push('<p class="gp-note gp-sel"><b>' + md(c) + '</b>：' + (c === p.exam ? X : z ? goalText(z.g) + (c <= t ? '（やった分：' + (goalText(only(zl && zl.d)) || 'なし') + '）' : '')
       : (c < p.start && p.off.indexOf(toDate(c).getDay()) < 0 ? '組み直す前の日' : '休みの日') + (zl ? '（やった分：' + (goalText(only(zl.d)) || 'なし') + '）' : '')) + '</p>');
     h.push(notifyHtml(p));
-    h.push('<div class="gp-btns"><button class="gp-sub" data-gp="replan" data-k="' + kind + '">' + (kh ? '今日から数え直す' : '残りの日で組み直す') + '</button><button class="gp-sub" data-gp="form" data-k="' + kind + '">' + (kh ? '時間・ノルマを変える' : '試験日・日数を変える') + '</button>' + (kh ? '<button class="gp-sub" data-gp="hj">' + (H.hjDone() ? '診断を受け直す' : '基礎力診断を受ける') + '</button>' : '') + dropBtn(kind) + '</div>');
+    h.push('<div class="gp-btns"><button class="gp-sub" data-gp="replan" data-k="' + kind + '">' + (kh ? '今日から数え直す' : '残りの日で組み直す') + '</button><button class="gp-sub" data-gp="form" data-k="' + kind + '">' + (kh ? '目的・時間・ノルマを変える' : '試験日・日数を変える') + '</button>' + (kh ? '<button class="gp-sub" data-gp="hj">' + (H.hjDone() ? '診断を受け直す' : '基礎力診断を受ける') + '</button>' : '') + dropBtn(kind) + '</div>');
     h.push('<p class="gp-hint">数えるのは、最後まで解いた分です（途中でやめた回は入らないことがあります）。' +
-      (kh ? '英語基礎は「まなぶ」1回を5問ぶん、「つくる」も1問として数えます。' : kind === 'eiken' ? '「単語・熟語」には単語帳でめくった枚数も入ります。長文・英作文・リスニング・面接は、この計画に入っていません。'
+      (kh ? '英語基礎は「まなぶ」1回を5問ぶん、「つくる」も1問として数えます。単語帳は1枚を1問と数え、間隔反復の単語帳は、今日の復習と新しい語が終わればその日の分は達成です。' : kind === 'eiken' ? '「単語・熟語」には単語帳でめくった枚数も入ります。長文・英作文・リスニング・面接は、この計画に入っていません。'
         : '「英文法」には英語基礎トレーニングの問題も入ります。長文・リスニングは、この計画に入っていません。') + '</p></div>');
     return h.join('');
   }
@@ -30878,7 +31142,7 @@ var MENSETSU = {
       if (!x || x.r >= 1) return;
       var g = {};
       for (var i in x.g) if (x.g[i] > (+x.d[i] || 0)) g[i] = x.g[i] - (+x.d[i] || 0);
-      out.push(KIND[kind].name + '：あと ' + goalText(g));
+      out.push((kind === 'kihon' ? kName(s.p).slice(3) : KIND[kind].name) + '：あと ' + goalText(g));
     });
     return out.join('／');
   }
@@ -30980,11 +31244,16 @@ var MENSETSU = {
     /* 基礎力アップ計画：はじめの診断（hajime.js）から使う */
     advice: advice,
     any: function () { return KINDS.some(function (k) { var p = plan(k); return p && p.exam > today(); }); },
-    makeKihon: function (mins) { return makeKihon({ mins: mins }); },
+    makeKihon: makeKihon, unitNames: unitNames, wlName: wlName,
+    examPlan: function () { var p = plan('eiken'); return !!p && p.exam > today(); },
     kihonText: function () {
       var p = plan('kihon');
-      return '<ul class="hj-ul"><li>1日 約<strong>' + p.mins + '分</strong>・' + p.goal + '</li><li>' + wlName(p.wl) + '：1日 <strong>' + p.dw + '問</strong></li><li>' +
-        (p.units.length ? '英語基礎（文法）' + ((H.unit(p.units) || {}).label || '') + 'から' : '英文法（入試の16項目）') + '：1日 <strong>' + p.dg + '問</strong></li><li>' + md(p.exam) + ' に、もう一度診断して見直します</li></ul>';
+      var m = wmOf(p), li = ['1日 約<strong>' + p.mins + '分</strong>・' + p.goal];
+      if (p.dw) li.push((isEk(p) ? '英検 ' + esc(p.grade) + 'の単語' : wlName(p.wl)) + '（' + WM[m] + '）：1日 <strong>' + p.dw + (m === 'quiz' ? '問' : '枚') + '</strong>' + (m === 'anki' ? 'まで（新しい語は1日' + H.newPer(p) + '語）' : ''));
+      if (p.dq) li.push('第1問（' + esc(p.grade) + '）：1日 <strong>' + p.dq + '問</strong>');
+      if (p.dg) li.push((p.units.length ? '英語基礎（文法）' + ((H.unit(p.units) || {}).label || '') + 'から' : '英文法（入試の16項目）') + '：1日 <strong>' + p.dg + '問</strong>');
+      li.push(md(p.exam) + ' に、もう一度診断して見直します');
+      return '<ul class="hj-ul"><li>' + li.join('</li><li>') + '</li></ul>';
     },
     edit: function () { form = 'kihon'; render(); var f = document.querySelector('.gp-form'); if (f) f.scrollIntoView({ block: 'start' }); },
     _t: { layout: layout, draft: draft, check: check, icsText: icsText, gcal: gcal, refresh: refresh, dayInfo: dayInfo, behind: behind, streak: streak }
@@ -30995,8 +31264,11 @@ var MENSETSU = {
 <script>
 /* hajime.js -- はじめの基礎力診断（約5分）→ 1日何分できるか → 基礎力アップ計画を自動で作る（2026-12-24 先生の依頼）
    ・問題：単語は 中学必修・共通テスト（基礎／標準）の収録語から（選択肢もそのまま）、文法は基礎診断 KISO_KDIAG（第1〜34回・各2問）から。
-     単語4問×3段、文法3問×4パート＝最大24問。やさしい段で1問以下なら、その先の段は出さない（分からない問題を続けて解かせないため）
-   ・記録：e1q_record_v1 の hj 欄（新しい欄）{ v, at:受けた時刻, day, res:{段:[正解,問題数]}, miss:[間違えた回], ans:[…], skip:「あとで」を押した時刻 }
+     単語4問×2段、英検レベル8問（英検レベル診断 KISO_DIAG の語彙・熟語・文の空所。正解で上の級、不正解で下の級）、文法3問×4パート＝最大28問。
+     やさしい段がほとんど分からなければ、先は減らす（分からない問題を続けて解かせないため）
+   ・診断のあと：英検レベルとおすすめ → がんばること（英検に集中／基礎を固める）→ 受ける級 → 単語の覚え方（Anki式／周回）→ 1日何分 → 計画（2026-12-24 先生の依頼）
+   ・記録：e1q_record_v1 の hj 欄（新しい欄）{ v, at:受けた時刻, day, res:{段:[正解,問題数]}, miss:[間違えた回], ans:[…], skip:「あとで」を押した時刻,
+       own:持っている級（自己申告。判定には使わない）, ek:{ est, label, per:[[正解,問題数]×3級・準2級・2級] } }。res の hyo は 2026-12-24 午前の版だけ（今は ek で測る）
    ・計画の計算と画面は keikaku.js（種類 kihon）。ここは出題・判定・「1日何分」を聞く画面だけ。 */
 (function () {
   'use strict';
@@ -31021,23 +31293,14 @@ var MENSETSU = {
     { w: "private", g: "kiso", c: ["個人の・私的な","公共の","国際的な","公式の"], a: "個人の・私的な" },
     { w: "journey", g: "kiso", c: ["旅・旅行","日記","出発点","乗り物"], a: "旅・旅行" },
     { w: "celebrate", g: "kiso", c: ["祝う","悲しむ","断る","延期する"], a: "祝う" },
-    { w: "device", g: "hyo", c: ["装置・機器","助言","分割","目的"], a: "装置・機器" },
-    { w: "unique", g: "hyo", c: ["独特の","平凡な","公平な","不安定な"], a: "独特の" },
-    { w: "distance", g: "hyo", c: ["距離","違い","分配","抵抗"], a: "距離" },
-    { w: "result in", g: "hyo", c: ["～という結果になる","～が原因である","～を思いつく","～を取り消す"], a: "～という結果になる" },
-    { w: "combine", g: "hyo", c: ["組み合わせる","分解する","比較する","交換する"], a: "組み合わせる" },
-    { w: "salary", g: "hyo", c: ["給料","売上","貯金","手当の申請"], a: "給料" },
-    { w: "widely", g: "hyo", c: ["広く","わずかに","賢明に","突然"], a: "広く" },
-    { w: "extraordinary", g: "hyo", c: ["並外れた・驚くべき","ありふれた","退屈な","不完全な"], a: "並外れた・驚くべき" },
-    { w: "merely", g: "hyo", c: ["単に・ほんの","非常に","かろうじて","ほとんど～ない"], a: "単に・ほんの" },
-    { w: "apply to", g: "hyo", c: ["～に当てはまる","～を思い出す","～を延期する","～に反対する"], a: "～に当てはまる" },
   ];
   var G = {
+    ek: { n: '英検レベルの語い・熟語' },
     chu:  { n: '中学の単語', w: 1 }, kiso: { n: '共通テスト基礎の単語', w: 1 }, hyo: { n: '共通テスト標準の単語', w: 1 },
     A: { n: '文法 第1〜6回（be動詞・品詞・語順など）' }, B: { n: '文法 第7〜16回（時制・助動詞・比較など）' },
     C: { n: '文法 第17〜22回' }, D: { n: '文法 第23〜34回' }
   };
-  var ORDER = ['chu', 'kiso', 'hyo', 'A', 'B', 'C', 'D'], IDK = '分からない', MINS = [10, 15, 20, 30, 45, 60];
+  var ORDER = ['chu', 'kiso', 'hyo', 'ek', 'A', 'B', 'C', 'D'], DLV = ['3級', '準2級', '2級'], EK_N = 8, W = {}, IDK = '分からない', MINS = [10, 15, 20, 30, 45, 60];
   var H = null, run = null, tried = '', box = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -31049,7 +31312,8 @@ var MENSETSU = {
   function build() {
     var out = [];
     ORDER.forEach(function (g) {
-      if (G[g].w) shuf(WORDS.filter(function (w) { return w.g === g; })).slice(0, 4).forEach(function (w) {
+      if (g === 'ek') { for (var i = 0; i < EK_N; i++) out.push({ g: 'ek' }); }      // 中身は出す直前に決める（ekPick）
+      else if (G[g].w) shuf(WORDS.filter(function (w) { return w.g === g; })).slice(0, 4).forEach(function (w) {
         out.push({ g: g, id: 'hj-' + w.w, q: w.w, a: w.a, c: w.c, word: 1 });
       });
       else {
@@ -31069,9 +31333,38 @@ var MENSETSU = {
     var i = run.i, prev = i && run.list[i - 1].g, next = run.list[i] && run.list[i].g;
     if (!next || prev === next) return;
     var cut = [];
-    if (next === 'hyo' && count('chu')[0] + count('kiso')[0] <= 3) cut = ['hyo'];
+    if (next === 'ek' && count('chu')[0] + count('kiso')[0] <= 3) { run.lv = 0; run.list.splice(i, EK_N / 2); }   // 3級から4問だけ
     if (next === 'C' && count('A')[0] + count('B')[0] <= 2) cut = ['C', 'D'];
     if (cut.length) run.list = run.list.filter(function (q, j) { return j < i || cut.indexOf(q.g) < 0; });
+  }
+
+  /** 英検レベルの問題を、今の級から1問（同じ種類が続かないように） */
+  function ekPick() {
+    var last = run.i && run.list[run.i - 1].kind, used = {};
+    run.ans.forEach(function (a) { used[a.id] = 1; });
+    var pool = [];
+    [0, 1, -1, 2, -2].forEach(function (d) { if (!pool.length) pool = (window.KISO_DIAG || []).filter(function (q) { return q.lv === run.lv + d && q.kind !== 'gram' && !used[q.id]; }); });
+    var pref = pool.filter(function (q) { return q.kind !== last; }), q = shuf(pref.length ? pref : pool)[0];
+    return q && { g: 'ek', id: q.id, lv: q.lv, kind: q.kind, q: q.q, a: q.a, c: q.opts, ex: q.ex };
+  }
+  /* 英検レベル（2026-12-24 夕 決め方を変更）：診断の全問について「難しさ」と正誤から、いちばんありそうな力を推定する（項目反応理論の考え方）。
+     前は級ごとに数問の正答率6割で見ていて、まぐれ当たりで実際より上に出やすかった（仮想の生徒での計算で約35%）。
+     難しさは 0＝3級、1＝準2級、2＝2級に届いた人がだいたい65%できる位置。**数字は見込み**：生徒の実際の級とくらべて直すのはここ */
+  var HARD = { chu: -0.6, kiso: 0.4, A: -0.3, B: -0.3, C: 0.6, D: 1.2 }, SLOPE = 1.5, GUESS = 0.12;
+  function hard(a) { return a.g === 'ek' ? a.lv - 0.35 : HARD[a.g]; }
+  function ekLevel() {
+    var per = DLV.map(function (x, l) { var a = run.ans.filter(function (y) { return y.g === 'ek' && y.lv === l; }); return [a.filter(function (y) { return y.ok; }).length, a.length]; });
+    var w = [0, 0, 0, 0], sum = 0;                           // 3級より下／3級／準2級／2級以上 の見込み
+    for (var i = -20; i <= 35; i++) {
+      var x = i / 10, L = Math.exp(-(x - 1) * (x - 1) / 3.38);
+      run.ans.forEach(function (a) { var p = GUESS + (1 - GUESS) / (1 + Math.exp(-SLOPE * (x - hard(a)))); L *= a.ok ? p : 1 - p; });
+      w[i < 0 ? 0 : i < 10 ? 1 : i < 20 ? 2 : 3] += L; sum += L;
+    }
+    var b = 0;
+    w.forEach(function (v, j) { if (v > w[b]) b = j; });
+    var p = w[b] / sum, n = b === 0 ? 1 : b === 3 ? 2 : w[b + 1] > w[b - 1] ? b + 1 : b - 1, lo = Math.min(b, n);
+    var est = p < 0.6 && lo > 0 ? lo - 0.5 : b === 3 ? 2.5 : b - 1;       // どちらとも言えないときは「〜の間」と出す
+    return { est: est, per: per, p: Math.round(p * 100) / 100, label: est < 0 ? '3級の基礎から' : est === 2.5 ? '2級以上' : est % 1 ? DLV[est - 0.5] + '〜' + DLV[est + 0.5] + 'の間' : DLV[est] + 'くらい' };
   }
 
   /* ---------- 画面 ---------- */
@@ -31082,14 +31375,14 @@ var MENSETSU = {
     box.scrollTop = 0;
     var f = box.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
-  function close() { run = null; if (box) { box.classList.add('hidden'); box.innerHTML = ''; } }
+  function close() { run = null; W = {}; if (box) { box.classList.add('hidden'); box.innerHTML = ''; } }
   function on(sel, fn) { [].slice.call(box.querySelectorAll(sel)).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
 
   function intro() {
     var again = done(H.record());
     open('<div class="hj-card hj-c"><p class="hj-ic" aria-hidden="true">🌱</p><h2>' + (again ? 'もう一度、基礎力診断' : 'はじめに、基礎力診断') + '</h2>' +
-      '<p>単語と文法を<strong>約5分</strong>で確かめて、<strong>あなたに合う勉強計画</strong>を自動で作ります。</p>' +
-      '<ul class="hj-ul"><li>4択で、多くて24問</li><li>成績には入りません</li><li>分からないときは「分からない」を押してください。その方が合った計画になります</li></ul>' +
+      '<p>単語と文法を<strong>約5分</strong>で確かめて、<strong>あなたに合う勉強計画</strong>を自動で作ります。<strong>英検レベルの目安</strong>も分かります。</p>' +
+      '<ul class="hj-ul"><li>4択で、多くて28問</li><li>成績には入りません</li><li>分からないときは「分からない」を押してください。その方が合った計画になります</li></ul>' +
       '<button class="primary-btn wide" id="hj-start">始める</button><button class="hj-link" id="hj-later">あとでやる</button></div>');
     on('#hj-start', begin);
     on('#hj-later', later);
@@ -31102,28 +31395,74 @@ var MENSETSU = {
   /** すでに使っている生徒（計画がまだ無い人）に、次に開いたとき一度だけ聞く（2026-12-24 先生の依頼） */
   function askQuota() {
     open('<div class="hj-card hj-c"><p class="hj-ic" aria-hidden="true">🎯</p><h2>1日のノルマを決めますか？</h2>' +
-      '<p>「1日に何分できるか」から、毎日やる問題数を自動で決めます。<br>今までの記録はそのまま残ります。</p>' +
+      '<p>がんばりたいことと「1日に何分できるか」から、毎日やる問題数を自動で決めます。診断すると、<strong>英検レベルの目安</strong>も分かります。<br>今までの記録はそのまま残ります。</p>' +
       '<button class="primary-btn wide" id="hj-start2">診断して決める（約5分）</button>' +
-      '<button class="ghost-btn wide" id="hj-time">時間だけで決める</button><button class="hj-link" id="hj-later">今は決めない</button>' +
+      '<button class="ghost-btn wide" id="hj-time">診断なしで決める</button><button class="hj-link" id="hj-later">今は決めない</button>' +
       '<p class="hint">あとから、目次でいつでも決められます。</p></div>');
     on('#hj-start2', begin);
     on('#hj-time', timeOnly);
     on('#hj-later', later);
   }
-  function timeOnly() {
-    open('<div class="hj-card">' + askMin() + '</div><button class="hj-link" id="hj-later">今は決めない</button>');
-    on('[data-m]', function (b) { planned(+b.getAttribute('data-m')); });
+  function timeOnly() { W = {}; stepFocus(); }
+
+  /* ---- 計画を作る前に聞くこと（1画面に1つ） ---- */
+  function step(no, title, hint, items, pick, back) {
+    var n = W.focus === 'ki' ? 3 : 4;
+    open('<div class="hj-bar"><b>計画を作る</b><span>' + (W.focus ? Math.min(no, n) + ' / ' + n : '') + '</span>' + (back ? '<button class="ghost-btn small" id="hj-back">← 戻る</button>' : '') + '</div>' +
+      '<div class="hj-card"><h2 class="hj-t">' + title + '</h2><p class="hint">' + hint + '</p><div class="hj-ch">' + items.map(function (x) {
+        return '<button data-c="' + esc(x[0]) + '"' + (x[3] ? ' class="rec"' : '') + '><b>' + x[1] + '</b>' + (x[3] ? '<i>おすすめ</i>' : '') + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>';
+      }).join('') + '</div></div><button class="hj-link" id="hj-later">' + (done(H.record()) ? '計画はあとで作る' : '今は決めない') + '</button>');
+    on('[data-c]', function (b) { pick(b.getAttribute('data-c')); });
+    on('#hj-back', back);
     on('#hj-later', later);
   }
-  function askMin() {
-    return '<h2 class="hj-t">1日に何分くらい取り組めますか？</h2><p class="hint">続けられそうな時間を選んでください。あとで変えられます。</p><div class="hj-min">' +
-      MINS.map(function (m) { return '<button data-m="' + m + '"><b>' + m + '</b>分</button>'; }).join('') + '</div>';
+  function adv() { return H.plan.advice(H.record().hj); }
+  function stepFocus() {
+    var a = adv(), known = done(H.record());
+    step(1, 'いま、何をがんばりますか？', 'あとで変えられます。' + (H.plan.examPlan() ? '「試験までの計画（英検）」がもうあるので、英検を選ぶと計画が2つ並びます。' : ''), [
+      ['ek', '🎯 英検に集中', '英検の単語と第1問対策が中心' + (a.miss ? '。弱い基礎文法も少し' : ''), known && a.focus === 'ek'],
+      ['ki', '🌱 基礎を固める', '基礎文法（' + (a.miss || !known ? '英語基礎' : '入試の16項目') + '）と基礎の単語が中心', known && a.focus === 'ki']
+    ], function (v) { W.focus = v; if (v === 'ek') stepGrade(); else stepWord(); }, known ? function () { result(W.list || null, W.ans || []); } : null);
   }
-  function begin() { run = { list: build(), i: 0, ans: [], at: Date.now() }; next(); }
+  function stepGrade() {
+    var a = adv(), NOTE = { '準2級': '高校中級くらい', '2級': '高校卒業くらい', '準1級': '大学中級くらい', '1級': '大学上級くらい' };
+    step(2, '受ける級は？', a.level ? '今のレベルの目安：' + esc(a.level.label) : '迷ったら準2級から。', H.grades.map(function (g) { return [g, g, NOTE[g] || '', !!a.level && g === a.grade]; }),
+      function (v) { W.grade = v; stepWord(); }, stepFocus);
+  }
+  function stepWord() {
+    var a = adv();
+    step(W.focus === 'ki' ? 2 : 3, '単語は、どちらの単語帳で覚えますか？', 'どちらも、あとで変えられます。', [
+      ['anki', '🧠 間隔反復（Anki式）', '忘れそうなころに、もう一度出ます。1語ずつしっかり、長く覚えたい人に', a.wm === 'anki'],
+      ['lap', '🔁 周回', '速く何周もします。2周目からは分からなかった語だけ。試験が近い人・広く見たい人に', a.wm === 'lap']
+    ], function (v) { W.wm = v; stepMin(); }, W.focus === 'ki' ? stepFocus : stepGrade);
+  }
+  function stepMin() {
+    step(4, '1日に何分くらい取り組めますか？', '続けられそうな時間を選んでください。あとで変えられます。', [], null, stepWord);
+    var c = box.querySelector('.hj-ch');
+    c.className = 'hj-min';
+    c.innerHTML = MINS.map(function (m) { return '<button data-m="' + m + '"><b>' + m + '</b>分</button>'; }).join('');
+    on('[data-m]', function (b) { planned(+b.getAttribute('data-m')); });
+  }
+  /** 診断の前に1問：持っている級（2026-12-24 先生の依頼）。診断の当たり具合を先生が確かめるためだけに使い、レベルの判定には使わない */
+  var OWN = [['3級はまだ', '3級はまだ', '4級・5級の人もここ'], ['3級', '3級', ''], ['準2級', '準2級', '準2級プラスもここ'], ['2級以上', '2級以上', ''], ['答えない', '答えない', '']];
+  function begin() {
+    var own = '';
+    open('<div class="hj-bar"><b>はじめに1つだけ</b><span></span><button class="ghost-btn small" id="hj-quit">やめる</button></div>' +
+      '<div class="hj-card"><h2 class="hj-t">持っている英検の級は？</h2><p class="hint">いちばん上の級を選んでください。診断がどのくらい当たるかを先生が確かめるために使います。<strong>診断の結果や成績には関係ありません。</strong></p><div class="hj-ch">' +
+      OWN.map(function (x) { return '<button data-c="' + x[0] + '"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</button>'; }).join('') + '</div></div>');
+    on('[data-c]', function (b) { if (own) return; own = b.getAttribute('data-c'); start(); run.own = own; });
+    on('#hj-quit', function () { close(); H.render(); });
+  }
+  function start() { run = { list: build(), i: 0, ans: [], at: Date.now(), lv: 1 }; next(); }
 
   function next() {
     skipHard();
     if (run.i >= run.list.length) { finish(); return; }
+    if (run.list[run.i].g === 'ek' && !run.list[run.i].q) {
+      var pk = ekPick();
+      if (!pk) { run.list = run.list.filter(function (x, j) { return j < run.i || x.g !== 'ek'; }); next(); return; }
+      run.list[run.i] = pk;
+    }
     var q = run.list[run.i], n = run.list.length;
     open('<div class="hj-bar"><b>基礎力診断</b><span>' + (run.i + 1) + ' / ' + n + '</span><button class="ghost-btn small" id="hj-quit">やめる</button></div>' +
       '<div class="hj-tr"><i style="width:' + Math.round(run.i / n * 100) + '%"></i></div>' +
@@ -31133,7 +31472,8 @@ var MENSETSU = {
     function ans(v) {
       if (locked) return;                                    // 2回押しで次の問題まで答えない
       locked = true;
-      run.ans.push({ g: q.g, id: q.id, uid: q.uid || '', ok: v === q.a ? 1 : 0, sel: v });
+      run.ans.push({ g: q.g, id: q.id, uid: q.uid || '', ok: v === q.a ? 1 : 0, sel: v, lv: q.lv });
+      if (q.g === 'ek') run.lv = v === q.a ? Math.min(2, run.lv + 1) : Math.max(0, run.lv - 1);
       run.i++; next();
     }
     on('.hj-o', function (b) { ans(b.getAttribute('data-v')); });
@@ -31148,42 +31488,57 @@ var MENSETSU = {
     var res = {}, miss = [], c = 0, r = H.record(), list = run.list, ans = run.ans, sec = Math.round((Date.now() - run.at) / 1000);
     ORDER.forEach(function (g) { var x = count(g); if (x[1]) res[g] = x; });
     ans.forEach(function (a) { c += a.ok; if (a.uid && !a.ok) miss.push(a.uid); });
-    r.hj = { v: 1, at: Date.now(), day: H.today(), res: res, miss: miss, ans: ans.map(function (a) { return { id: a.id, ok: a.ok }; }) };
+    var lv = ekLevel();
+    r.hj = { v: 1, ek: lv, own: run.own, at: Date.now(), day: H.today(), res: res, miss: miss, ans: ans.map(function (a) { return { id: a.id, ok: a.ok }; }) };
     H.save();
-    H.log({ type: '基礎力診断', unit: 'はじめ', content: '単語' + ['chu', 'kiso', 'hyo'].map(function (g) { return res[g] ? res[g].join('/') : '−'; }).join('・') +
+    H.log({ type: '基礎力診断', unit: 'はじめ', diagLevel: lv.label + '（基礎力診断）', content: '英検レベル：' + lv.label + '　持っている級：' + run.own + '　単語' + ['chu', 'kiso', 'ek'].map(function (g) { return res[g] ? res[g].join('/') : '−'; }).join('・') +
               '　文法' + ['A', 'B', 'C', 'D'].map(function (g) { return res[g] ? res[g].join('/') : '−'; }).join('・'),
             correct: c, total: ans.length, durationSec: sec,
             details: ans.map(function (a, i) { return { no: i + 1, id: a.id, step: G[a.g].n, question: list[i].q, correct: list[i].a, selected: a.sel, ok: !!a.ok }; }) });
+    W = { list: list, ans: ans };
     result(list, ans);
   }
 
   function result(list, ans) {
-    var r = H.record(), a = H.advice(r.hj);
+    var r = H.record(), a = adv(), P = H.plan;
     run = null;
-    open('<div class="hj-card"><h2 class="hj-t">診断おつかれさまでした！</h2><ul class="hj-res">' + ORDER.map(function (g) {
+    var gram = a.units.length ? '英語基礎 ' + esc(P.unitNames(a.units)) : '基礎はできています。入試の16項目へ';
+    open(lvHtml(a.level) + '<div class="hj-card"><h2 class="hj-t">できていること・これから</h2><ul class="hj-res">' + ORDER.map(function (g) {
         var x = r.hj.res[g];
         if (!x) return '';
         var p = x[0] / x[1], st = p >= 0.99 ? ['ok', '✓ できている'] : p > 0.5 ? ['mid', '△ あと少し'] : ['ng', '★ ここから'];
         return '<li><span>' + G[g].n + '</span><em>' + x[0] + ' / ' + x[1] + '</em><b class="' + st[0] + '">' + st[1] + '</b></li>';
-      }).join('') + '</ul><p class="hj-ad">' + esc(a.text) + '</p>' +
-      '<p class="hint">問題数が少ないので、だいたいの目安です。</p></div>' +
-      '<div class="hj-card">' + askMin() + '</div>' +
+      }).join('') + '</ul></div>' +
+      '<div class="hj-card"><h2 class="hj-t">あなたへのおすすめ</h2><ul class="hj-ul"><li>受ける級：<strong>英検 ' + esc(a.grade) + '</strong></li><li>英検の勉強：<strong>' + esc(a.grade) + 'の単語</strong>と<strong>第1問（' + esc(a.grade) + '）</strong></li>' +
+      '<li>基礎の単語：<strong>' + esc(P.wlName(a.wl)) + '</strong>から</li><li>文法：<strong>' + gram + '</strong></li></ul>' +
+      '<button class="primary-btn wide" id="hj-plan">この結果で計画を作る</button></div>' +
       (list ? '<details class="hj-card"><summary>答えと解説を見る</summary>' + ans.map(function (x, i) {
         return '<p class="hj-rv"><b class="' + (x.ok ? 'ok' : 'ng') + '">' + (x.ok ? '✓' : '×') + '</b> ' + esc(list[i].q) + '<br>答え：<strong>' + esc(list[i].a) + '</strong>' +
           (x.ok ? '' : '（あなた：' + esc(x.sel) + '）') + (list[i].ex ? '<br><small>' + esc(list[i].ex) + '</small>' : '') + '</p>';
       }).join('') + '</details>' : '') + '<button class="hj-link" id="hj-close">計画はあとで作る</button>');
-    on('[data-m]', function (b) { planned(+b.getAttribute('data-m')); });
+    on('#hj-plan', stepFocus);
+    on('[data-re]', intro);
     on('#hj-close', function () { close(); H.render(); });
   }
 
+  /** 英検レベルの表示。前の版で受けた人（まだ測っていない）には受け直しをすすめる */
+  function lvHtml(lv) {
+    if (!lv) return '<div class="hj-card hj-c"><p>英検レベルは、診断を受け直すと分かります。</p><button class="ghost-btn wide" data-re="1">診断を受け直す（約5分）</button></div>';
+    var at = Math.min(2, Math.max(0, Math.ceil(lv.est)));            // ★を付ける級＝いま挑戦している級
+    return '<div class="hj-card hj-c"><p class="hj-k">あなたの英検レベル（目安）</p><p class="hj-lv">' + esc(lv.label) + '</p><ol class="hj-steps">' + DLV.map(function (n, i) {
+      var ok = lv.est >= 2 || i < at;
+      return '<li class="' + (ok ? 'ok' : i === at ? 'now' : '') + '"><b>' + (ok ? '✓' : i === at ? '★' : '') + '</b>' + n + (ok ? '' : i === at ? '<small>' + (lv.est === i ? 'いまここ' : lv.est < 0 ? 'ここから' : 'あと少し') + '</small>' : '<small>これから</small>') + '</li>';
+    }).join('') + '</ol>' + (lv.p ? '<p class="hj-sure">この結果の確かさ：<b>' + (lv.p >= 0.8 ? '高め' : lv.p >= 0.6 ? 'ふつう' : '低め（どちらの級の力か、まだはっきりしません）') + '</b></p>' : '') + '<p class="hint">語い・文法だけで見た目安です。長文・リスニング・英作文は測っていないので、合否を決めるものではありません。測れるのは2級までです。</p></div>';
+  }
+
   function planned(m) {
-    var err = H.make(m);
+    var err = H.plan.makeKihon({ mins: m, focus: W.focus, grade: W.grade, wm: W.wm });
     if (err) { H.toast(err); return; }
     if (!H.record().hj) { H.record().hj = { v: 1, skip: Date.now() }; H.save(); }   // 時間だけで決めた人に、もう一度は聞かない
-    open('<div class="hj-card hj-c"><p class="hj-ic" aria-hidden="true">📅</p><h2>計画ができました</h2>' + H.planText() +
-      '<button class="primary-btn wide" id="hj-go">この計画で始める</button><button class="ghost-btn wide" id="hj-edit">時間やノルマを変える</button></div>');
+    open('<div class="hj-card hj-c"><p class="hj-ic" aria-hidden="true">📅</p><h2>計画ができました</h2>' + H.plan.kihonText() +
+      '<button class="primary-btn wide" id="hj-go">この計画で始める</button><button class="ghost-btn wide" id="hj-edit">目的・時間・ノルマを変える</button></div>');
     on('#hj-go', function () { close(); H.render(); });
-    on('#hj-edit', function () { close(); H.edit(); });
+    on('#hj-edit', function () { close(); H.plan.edit(); });
   }
 
   window.EMHajime = {
@@ -31191,7 +31546,7 @@ var MENSETSU = {
     done: function () { return done(H.record()); },
     /** 目次から：診断を受ける／受けたあとの「1日何分」を聞く画面 */
     start: intro,
-    ask: function () { if (done(H.record())) result(null, []); else timeOnly(); },
+    ask: function () { W = {}; if (done(H.record())) result(null, []); else timeOnly(); },
     busy: function () { return !!box && !box.classList.contains('hidden'); },
     reset: function () { close(); tried = ''; },            // ログアウト：次の人・次のログインで改めて決める
     /** 目次が出たとき（1人1回）。どのアプリにも記録が無い生徒＝診断を開く、すでに使っている生徒＝ノルマを決めるか聞く。
@@ -34175,7 +34530,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.1';
-  var EM_BUILD = '2026-12-24 10:23';
+  var EM_BUILD = '2026-12-24 10:51';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -34881,8 +35236,9 @@ var KISO_KDIAG = [
     return tangoLogs().reduce(function (n, lg) { var e = lg[dn]; return n + (e ? (+e[0] || 0) : 0); }, 0);
   }
   /* じっくり単語帳と速習単語帳（2026-12-08）の日ごとの記録。速習は「覚える」でめくった枚数と、診断した語数（1語＝1問、先生の指定）の両方 */
-  function tangoLogs() {
-    return [record.srs && record.srs.log, record.sk && record.sk.srs && record.sk.srs.log, record.sk && record.sk.dl]
+  function tangoLogs(rec) {
+    var r = rec || record;
+    return [r.srs && r.srs.log, r.sk && r.sk.srs && r.sk.srs.log, r.sk && r.sk.dl]
       .filter(function (x) { return x && typeof x === 'object'; });
   }
 
@@ -38084,6 +38440,7 @@ var KISO_KDIAG = [
   /* ---- 試験までの計画（2026-12-23。画面と計算は keikaku.js、記録は record.gp）：ここは各アプリの記録を渡すだけ ---- */
   var PLAN_RANGE = { '基礎': 297, '基礎＋標準': 648, '基礎〜ハイレベル': 815 };   // 共通テスト単語の範囲と収録語数（単語データは iframe の中にだけあるので数で持つ。語を足したらここも直す）
   var PLAN_BUNPO = 480;                                                   // 英文法の1周の目安（16項目×30問）
+  var CHU_POS = ['動詞', '名詞', '形容詞', '副詞', 'その他'], PLAN_CHU = 664, PLAN_RANGE_ALL = 815, PLAN_KEYS = 'em_kyotsu_keys_v1';   // 中学必修単語の収録語数／共通テスト単語のレベルごとの語の一覧（あちらのアプリが書く）
   function planPool(kind, goal) {
     if (kind === 'eiken') return { q1: BANK[goal].all.length, word: (WBANK[goal] || []).length + (PBANK[goal] || []).length };
     return { tango: PLAN_RANGE[goal] || 815, bunpo: PLAN_BUNPO };
@@ -38092,11 +38449,18 @@ var KISO_KDIAG = [
   function planDone(kind, goal, p) {
     var out = {}, k;
     function put(day, item, n) { if (n > 0) { if (!out[day]) out[day] = {}; out[day][item] = (out[day][item] || 0) + n; } }
-    if (kind === 'kihon') {                       // 基礎力アップ計画：項目ごとに各アプリの数（英語基礎は まなぶ1回＝5問ぶん、つくるも数える）
+    if (kind === 'kihon') {                       // 診断から作る計画：項目ごとに各アプリの数（英語基礎は まなぶ1回＝5問ぶん、つくるも数える。単語帳は1枚＝1問）
       [['v4q', 'tango'], ['jh4', 'chu'], ['g4q', 'bunpo']].forEach(function (a) {
         var o = recAllApp({ kind: a[0] }).day;
         for (k in o) if (o.hasOwnProperty(k)) put(k, a[1], +o[k] || 0);
+        if (a[0] !== 'g4q') tangoLogs(subRecord(a[0])).forEach(function (lg) {
+          for (var dn in lg) if (lg.hasOwnProperty(dn) && lg[dn] instanceof Array) put(new Date(+dn * 86400000).toISOString().slice(0, 10), a[1], +lg[dn][0] || 0);
+        });
       });
+      if (p && p.focus === 'ek') {
+        var ek = planDone('eiken', p.grade);
+        for (k in ek) if (ek.hasOwnProperty(k)) { put(k, 'word', ek[k].word); put(k, 'q1', ek[k].q1); }
+      }
       var ks = null;
       try { ks = (JSON.parse(lsGet('ks1_record_v1') || 'null') || {}).days; } catch (e) { ks = null; }
       for (k in (ks || {})) if (ks.hasOwnProperty(k) && ks[k]) put(k, 'kbun', (+ks[k].n || 0) + (+ks[k].make || 0) + (+ks[k].learn || 0) * 5);
@@ -38126,10 +38490,40 @@ var KISO_KDIAG = [
     });
     return out;
   }
+  /** 埋め込みアプリの記録を読むだけ */
+  function subRecord(kind) { try { return JSON.parse(lsGet(kind + '_record_v1') || 'null') || {}; } catch (e) { return {}; } }
+  /** 間隔反復の計画：今日の残りの枚数の見込み（tango.js の left） */
+  function planAnki(p) {
+    if (!window.EMTango) return 0;
+    if (p.focus === 'ek') return EMTango.left(record.srs, record.tango, (WBANK[p.grade] || []).map(function (q) { return q.q; }), p.nw);
+    var chu = p.wl === '中学必修', r = subRecord(chu ? 'jh4' : 'v4q'), by = null;
+    /* 共通テスト単語の一覧はこのアプリに無い。1回「始める」を押すとこの端末に入る。それまでは収録語数で見込む */
+    try { by = JSON.parse(localStorage.getItem(PLAN_KEYS) || 'null'); } catch (e) { by = null; }
+    var keys = chu ? PLAN_CHU : by && by[p.wl] instanceof Array && by[p.wl].length ? by[p.wl] : PLAN_RANGE_ALL;
+    return EMTango.left(r.srs, r.tango, keys, p.nw);
+  }
   function planGo(item, n, goal, p) {
+    var wm = p && (p.wm === 'anki' ? 'slow' : p.wm === 'lap' ? 'quick' : '');
+    if (p && item === 'word') {
+      if (!wm) { planGo('word', Math.min(20, n), p.grade); return; }
+      showApp('eiken');
+      var inQ = !$('screen-quiz').classList.contains('hidden');
+      if (inQ && state && state.spec.kind === 'rating') return;            // レート戦の途中：そちらを続けてもらう
+      if (inQ) logEikenAbort();
+      if ($('screen-home').classList.contains('hidden')) renderHome();      // 解きかけ・結果の画面が残っていると単語帳が見えない
+      showTab('tango');
+      if (tangoUi) tangoUi.go(wm, p.grade, Math.max(5, Math.min(200, n)), p.nw);
+      return;
+    }
+    if (p && item === 'q1') { planGo('q1', Math.min(20, n), p.grade); return; }
+    if (p && wm && (item === 'chu' || item === 'tango')) {
+      frameGo(item === 'chu' ? 'chugaku' : 'kyotsu', { em: 'go', to: 'tango', m: wm, n: n, per: p.nw,
+        u: item !== 'chu' ? p.wl : wm === 'slow' ? '*' : CHU_POS[new Date().getDate() % 5] });
+      return;
+    }
     if (p) {                                      // 基礎力アップ計画：そのレベル・その回を直接開く（1回は20問まで）
       var m = Math.max(5, Math.min(20, n));
-      if (item === 'chu') frameGo('chugaku', { em: 'go', to: 'unit', u: ['動詞', '名詞', '形容詞', '副詞', 'その他'][new Date().getDate() % 5], n: m });
+      if (item === 'chu') frameGo('chugaku', { em: 'go', to: 'unit', u: CHU_POS[new Date().getDate() % 5], n: m });
       else if (item === 'tango') frameGo('kyotsu', { em: 'go', to: 'unit', u: p.wl, n: m });
       else if (item === 'kbun') { var u = planUnit(p.units); openBunpoGo({ em: 'go', to: 'kiso', v: u ? 'unit' : 'units', arg: u ? { uid: u.uid, tab: u.tab } : null }); }
       else openBunpoGo({ em: 'go', to: 'nyushi' });
@@ -38157,6 +38551,13 @@ var KISO_KDIAG = [
     });
   }
   function planUnit(ids) { return window.KisoUI && KisoUI.pick ? KisoUI.pick(ids || []) : null; }
+  /** 英検レベルの目安 { est, label }：基礎力診断と英検レベル診断（半年以内）の新しい方。無ければ null */
+  function planLevel() {
+    var h = record.hj && record.hj.ek ? { at: +record.hj.at, est: +record.hj.ek.est, label: record.hj.ek.label, p: +record.hj.ek.p || 0 } : null;
+    var d = (subRecord('ks1').diag || [])[0];
+    if (d && +d.at > Date.now() - 183 * 86400000 && (!h || +d.at > h.at)) h = { at: +d.at, est: +d.est, label: String(d.label || '') };
+    return h;
+  }
   function bindPlan() {
     if (!window.EMPlan) return;
     /* はじめの基礎力診断（2026-12-24。hajime.js）：結果は record.hj、先生のシートへは「基礎_回答記録」に1行 */
@@ -38168,8 +38569,7 @@ var KISO_KDIAG = [
       /* ほかの端末の記録を読めたか。同期の設定が無いときは、この端末の記録だけで決めてよい */
       sync: function () { return (!syncState() || (!gasUrl() && !hasScriptRun())) ? Promise.resolve(true) : syncNow(); },
       hasPlan: function () { return EMPlan.any(); },
-      advice: function (hj) { return EMPlan.advice(hj); }, make: function (m) { return EMPlan.makeKihon(m); },
-      planText: function () { return EMPlan.kihonText(); }, edit: function () { EMPlan.edit(); }
+      plan: EMPlan, grades: GRADES
     });
     EMPlan.init({
       record: function () { return record; },
@@ -38178,6 +38578,10 @@ var KISO_KDIAG = [
       unit: planUnit, units: function () { return (window.KISO_UNITS || []).filter(function (u) { return !u.review && u.ready; }); },
       hjDone: function () { return !!window.EMHajime && EMHajime.done(); }, hjStart: function () { EMHajime.start(); }, hjAsk: function () { EMHajime.ask(); },
       pool: planPool, done: planDone,
+      level: planLevel, ankiLeft: planAnki,
+      newPer: function (p) { var r = p.focus === 'ek' ? record : subRecord(p.wl === '中学必修' ? 'jh4' : 'v4q'); return +((r.srs && r.srs.cfg) || {}).n || p.nw; },
+      examGrade: function () { return GRADES.indexOf(record.examGrade) >= 0 ? record.examGrade : ''; },
+      examSoon: function () { var d = record.exam && (new Date(record.exam + 'T00:00:00') - Date.now()) / 86400000; return d > 0 && d <= 30; },
       /* 計画が無い生徒のホームに出す英語基礎のノルマ（2026-12-24） */
       kiso: function () { return window.KisoUI && KisoUI.today ? KisoUI.today() : null; },
       kisoGo: function (v, uid, tab) { openBunpoGo({ em: 'go', to: 'kiso', v: v, arg: uid ? { uid: uid, tab: tab } : null }); },
