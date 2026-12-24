@@ -1098,6 +1098,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .rt-badge.rt-platinum { background: #2A9D8F; }
 .rt-badge.rt-diamond  { background: #3B6FD8; }
 .rt-badge.rt-master   { background: linear-gradient(90deg, #8E44AD, #D7263D); }
+.rt-badge.rt-legend { background: #1d1430; color: #FFD95A; box-shadow: 0 0 0 2px #E0A100 inset; }
+.ra-rate { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ra-more { margin: 4px 0 10px; }
+.ra-more summary { cursor: pointer; padding: 12px 4px; font-weight: bold; color: var(--ink); }
 .rt-next { font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; }
 .rt-rank { margin: 8px auto; max-width: 420px; }
 .rt-rank-list { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -2948,6 +2952,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .rt-badge.rt-platinum { background: #2A9D8F; }
 .rt-badge.rt-diamond  { background: #3B6FD8; }
 .rt-badge.rt-master   { background: linear-gradient(90deg, #8E44AD, #D7263D); }
+.rt-badge.rt-legend { background: #1d1430; color: #FFD95A; box-shadow: 0 0 0 2px #E0A100 inset; }
+.ra-rate { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ra-more { margin: 4px 0 10px; }
+.ra-more summary { cursor: pointer; padding: 12px 4px; font-weight: bold; color: var(--ink); }
 .rt-next { font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; }
 .rt-rank { margin: 8px auto; max-width: 420px; }
 .rt-rank-list { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -11957,6 +11965,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .rt-badge.rt-platinum { background: #2A9D8F; }
 .rt-badge.rt-diamond  { background: #3B6FD8; }
 .rt-badge.rt-master   { background: linear-gradient(90deg, #8E44AD, #D7263D); }
+.rt-badge.rt-legend { background: #1d1430; color: #FFD95A; box-shadow: 0 0 0 2px #E0A100 inset; }
+.ra-rate { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ra-more { margin: 4px 0 10px; }
+.ra-more summary { cursor: pointer; padding: 12px 4px; font-weight: bold; color: var(--ink); }
 .rt-next { font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; }
 .rt-rank { margin: 8px auto; max-width: 420px; }
 .rt-rank-list { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -18493,6 +18505,10 @@ body { background: var(--cream); color: #2c2c2a; }
 .rt-badge.rt-platinum { background: #2A9D8F; }
 .rt-badge.rt-diamond  { background: #3B6FD8; }
 .rt-badge.rt-master   { background: linear-gradient(90deg, #8E44AD, #D7263D); }
+.rt-badge.rt-legend { background: #1d1430; color: #FFD95A; box-shadow: 0 0 0 2px #E0A100 inset; }
+.ra-rate { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ra-more { margin: 4px 0 10px; }
+.ra-more summary { cursor: pointer; padding: 12px 4px; font-weight: bold; color: var(--ink); }
 .rt-next { font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; }
 .rt-rank { margin: 8px auto; max-width: 420px; }
 .rt-rank-list { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -34530,7 +34546,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.1';
-  var EM_BUILD = '2026-12-24 10:51';
+  var EM_BUILD = '2026-12-24 11:09';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -35785,6 +35801,29 @@ var KISO_KDIAG = [
     while (act[k]) { n++; k = shiftDay(k, 1); }
     return n;
   }
+  /** 今のレート（2026-12-24 先生の依頼）。挑戦した区分だけ。「全体」は表に、項目・レベルごとは「くわしく」にたたむ。読むだけ */
+  function recAllRates() {
+    var main = [], sub = [];
+    if (!window.EMRating) return '';
+    REC_ALL_APPS.forEach(function (a) {
+      var r = null;
+      try { r = JSON.parse(lsGet(a.kind + '_record_v1') || 'null'); } catch (e) { r = null; }
+      EMRating.summary(r).forEach(function (s) {
+        var ek = a.kind === 'e1q', all = /(^|・)全体$/.test(s.c);
+        if (ek && !all) return;                       // 2026-11-26 より前の細かい区分（今は使っていない）
+        var c = EMRating.get(r, s.c), t = EMRating.title(c.r), h = (c.hist || [])[(c.hist || []).length - 1];
+        var d = h && isFinite(h.r) && isFinite(h.r0) ? Math.round(h.r) - Math.round(h.r0) : null;
+        var name = ek ? rtLabel(s.c).replace(/・全体$/, '') : a.name.replace(/対策$/, '') + (all ? '' : '・' + s.c);
+        (all ? main : sub).push('<tr><td class="lv" style="color:' + a.c + '">' + (c.crown ? '👑 ' : '') + esc(name) + '</td><td><b class="ra-rate">' + s.r + '</b> <span class="rt-badge small rt-' + t.cls + '">' + esc(t.name) + '</span>' +
+          (t.next ? '<small>「' + esc(t.next) + '」まで あと' + t.toNext + '</small>' : '<small>最高ランクです</small>') + '</td><td class="dt">' +
+          (d == null ? '－' : d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '± 0') + '<small>' + s.n + '回</small></td></tr>');
+      });
+    });
+    function table(x) { return '<div class="rec-table"><table><thead><tr><th>種目</th><th>今のレート</th><th>前回の増減</th></tr></thead><tbody>' + x.join('') + '</tbody></table></div>'; }
+    return '<h3 class="rec-h">レート戦のレート</h3>' +
+      (main.length ? table(main) : sub.length ? '' : '<p class="hint">まだレート戦に挑戦していません。1回挑戦すると、ここに今のレートが出ます。</p>') +
+      (sub.length ? '<details class="ra-more"' + (main.length ? '' : ' open') + '><summary>項目・レベルごとのレート（' + sub.length + '）</summary>' + table(sub) + '</details>' : '');
+  }
   function renderAllRecord() {
     var host = $('rec-all-body');
     if (!host) return;
@@ -35816,6 +35855,7 @@ var KISO_KDIAG = [
              Math.round(d.n / max * 100) + '%"></div><span class="day-lab">' + (+d.k.split('-')[2]) + '</span></div>');
     });
     h.push('</div>');
+    h.push(recAllRates());
     h.push('<h3 class="rec-h">アプリごと</h3><div class="rec-table"><table><thead><tr><th>アプリ</th><th>回数</th><th>問題</th><th>最後</th></tr></thead><tbody>');
     REC_ALL_APPS.forEach(function (a) {
       var p = per[a.kind];
