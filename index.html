@@ -12409,7 +12409,7 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
       <div class="notice notice-test">⚠ このテストは、先生の指示があるときだけ受けてください。<br><span>ふだんの練習は「練習」「プレテスト」を使いましょう。</span></div>
       <p class="lead">
         英単語を見て、意味を4つの中から選びます。<br>
-        レベルは<strong>基礎 / 標準 / ハイレベル</strong>の3つ。レベルは混ざりません。<br>
+        レベルは<strong>基礎 / 標準 / ハイレベル</strong>の3つ。<strong>基礎は300語ずつの2セット</strong>です。レベルは混ざりません。<br>
         テストは1レベル<strong>50問</strong>で、<strong>45問以上（9割）</strong>正解すると合格です。<br>
         問題は毎回<strong>ランダムに出題</strong>されます。
       </p>
@@ -12667,7 +12667,7 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
    words.js  --  英単語4択データ
    1語 = { u:レベル, d:難易度, q:英単語, p:品詞, c:[選択肢x4], a:正解,
            x:例文, xj:例文訳, e:メモ, alt:[入力式の別解] }
-     u  … "基礎" / "標準" / "ハイレベル"
+     u  … "基礎"（＝セット1） / "基礎 セット2" / "標準" / "ハイレベル"
      d  … 1=そのレベルの基本  2=そのレベルのやや難
            出題時は 基本4 : やや難1 の割合で混ぜます
      p  … 動/名/形/副/熟　など（バッジに出るだけ。省略可）
@@ -12683,11 +12683,12 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
      ・2021〜2024 と 2026 は pdf.js で抽出、2025 の2回は画像PDFなので Windows内蔵OCR
    合計 約57.5万字・異なり語 約7,700語。
 
-   **収録している全815件（2026-12-07 に基礎・標準を100語ずつ追加）が、このコーパスのどこかに実際に出ている。**
+   **収録している全1118件（2026-12-07 に基礎・標準を100語ずつ、2026-12-25 に基礎を303語追加）が、このコーパスのどこかに実際に出ている。**
    （2026-08-26 に機械照合。屈折形・複数形も既出として数える。
      例：phenomenon は phenomena、investigate は investigating としてのみ出現）
 
      基礎     … 出現回数が多い中心語。ここが抜けると本文の骨格が読めない
+     基礎 セット2 … 2026-12-25 追加の300語（すべて過去問に3回以上）。区分は必ず最後に足す（並び順が記録に関わるため）
      標準     … 中頻度の内容語。設問の言い換えに使われる語を優先
      ハイレベル … 出現は少ないが、第5・6問の説明文・論説文で意味が取れないと詰まる語
 
@@ -12699,12 +12700,50 @@ body:has(#screen-quiz:not(.hidden) .mode-badge.rate) { background: radial-gradie
    ※ 1行1語。追加・修正はこの形式に合わせてください。並び順に意味はありません。
    ============================================================ */
 
-var UNIT_ORDER = ['基礎', '標準', 'ハイレベル'];
+var UNIT_ORDER = ['基礎', '標準', 'ハイレベル', '基礎 セット2'];
+
+/* 意味が近く、4択に並ぶと正解が2つに見える語の組（2026-12-25）。自動で足す誤答から除く。ここまでは基礎に足した303語の分、続きは基礎セット1・標準・ハイレベルの分 */
+var NEAR_WORDS = ['online digital', 'staff crew', 'boss director coach representative', 'instructor tutor coach', 'lesson course workshop session', 'text chapter', 'diagram chart',
+  'business store corporation organization', 'discount sale', 'advertisement announcement newsletter label media', 'location hall venue square', 'tourist passenger', 'path trail track',
+  'countryside yard', 'tournament battle', 'documentary episode', 'membership registration reservation appointment', 'entry exit gate arrival access reception', 'housework chore', 'habit lifestyle',
+  'dish plate diet container', 'fabric cotton', 'stuff belongings gear kit appliance', 'fever allergy', 'mood spirit passion personality', 'confidence belief', 'bacteria cell', 'mineral rock',
+  'stream flow wave', 'shape form style type', 'edge bottom', 'invention innovation', 'trial proof', 'reality truth proof', 'suggestion recommendation', 'case state', 'aim target', 'childhood youth',
+  'couple partner', 'colleague partner classmate', 'burn melt', 'boost upgrade', 'repair renew upgrade', 'claim argue appeal inform', 'escape disappear', 'false fake', 'helpful practical', 'smart intelligent',
+  'active alert awake', 'extra unwanted optional', 'upset confused scared disappointed bored', 'spicy tasty', 'solid thick', 'crowded noisy', 'cultural historic', 'mechanical electronic scientific',
+  'personal single', 'truly simply pretty', 'everywhere throughout', 'further forward apart', 'automatically smoothly',
+  /* 基礎（セット1）。2語以上の熟語は空白を _ で書く */
+  'however although despite even_though', 'immediately quickly rapidly suddenly', 'finally afterwards', 'actually in_fact', 'especially rather extremely', 'provide offer', 'require expect', 'prevent avoid', 'decide select',
+  'realize notice understand discover', 'suggest recommend', 'describe explain indicate mention introduce', 'continue maintain', 'collect gather', 'create produce develop', 'improve develop', 'attend participate take_part_in',
+  'protect support', 'share divide', 'believe agree', 'discuss debate', 'remember recall', 'hold perform', 'raise increase gain', 'arrange prepare', 'seek discover', 'compare match', 'information data knowledge',
+  'opportunity choice', 'result effect', 'reason purpose goal object', 'situation position', 'skill ability talent', 'evidence data', 'solution method recipe', 'topic theme', 'survey research experiment',
+  'percentage rate amount level degree figure', 'pattern system model method', 'society community nation', 'decision choice option', 'phrase sentence passage paragraph essay article section vocabulary', 'presentation performance',
+  'discussion conference committee', 'graph figure', 'detail item object', 'summary outline', 'error trouble challenge', 'danger risk emergency', 'tip advice', 'customer audience', 'task assignment project role',
+  'document data handout essay article fiction', 'adventure journey', 'sense emotion', 'landscape view environment image', 'campaign activity project', 'timetable schedule', 'pleasure interest', 'district community section',
+  'cost budget charge rate', 'comment review', 'demand request', 'benefit value interest', 'heat temperature', 'available useful possible convenient', 'recent modern current', 'several various multiple',
+  'particular certain original', 'traditional ancient', 'difficult tough serious', 'main primary', 'general overall total basic average', 'elementary basic primary', 'digital online electric mobile',
+  'in_addition as_well_as', 'instead_of rather_than', 'due_to thanks_to as_a_result according_to be_based_on', 'be_likely_to be_able_to',
+  /* 標準 */
+  'frequently occasionally', 'definitely absolutely literally properly', 'merely slightly', 'widely globally', 'consider regard assume reflect', 'encourage inspire motivate promote', 'identify recognize determine locate detect',
+  'contribute donate', 'represent express communicate', 'conduct operate manage', 'reserve register preserve', 'attract engage involve', 'assist collaborate accompany', 'confirm ensure examine guarantee',
+  'establish organize construct launch set_up', 'expand extend', 'ignore neglect abandon', 'replace exchange switch', 'relate combine unite', 'suffer struggle', 'explore examine consult analyze', 'rearrange rewrite organize',
+  'adapt adjust', 'accompany involve', 'resolve determine', 'transfer transport shift', 'release launch', 'estimate measure', 'praise appreciate honor', 'interfere conflict', 'ruin harm waste', 'survive remain', 'retire graduate',
+  'imitate pretend', 'affect influence', 'impact consequence influence outcome', 'factor source', 'tendency trend', 'advantage strength', 'strategy technique manner approach', 'device equipment', 'material resource substance',
+  'quality property', 'opinion attitude argument concept', 'expression gesture', 'behavior manner attitude movement', 'instruction guidance', 'awareness impression', 'principle theory regulation standard', 'threat burden pressure harm',
+  'transportation vehicle', 'period generation', 'treatment surgery remedy', 'administration management', 'employment workplace', 'fee salary reward', 'authority capacity', 'volume quantity', 'atmosphere climate', 'existence identity',
+  'migration movement', 'possession property', 'tension conflict pressure frustration concern', 'citizen participant', 'appropriate accurate', 'significant essential critical fundamental valuable',
+  'regular annual constant consistent routine ordinary typical conventional standard', 'previous former', 'effective efficient accessible', 'specific unique typical', 'positive willing confident', 'limited scarce', 'obvious visible',
+  'economic financial', 'unusual unique extraordinary incredible scarce brilliant fascinating memorable', 'responsible reliable', 'satisfied delighted', 'superior ultimate', 'generous thoughtful', 'academic professional',
+  'initial fundamental former', 'result_in end_up', 'focus_on pay_attention_to be_concerned_about', 'rely_on take_advantage_of', 'regardless_of in_terms_of', 'apply_to refer_to', 'deal_with set_up',
+  /* ハイレベル */
+  'perceive observe infer', 'absorb acquire incorporate consume', 'transform convert modify', 'demonstrate illustrate reveal define expose', 'enhance maximize accelerate stimulate', 'anticipate infer imply', 'derive trigger stimulate',
+  'integrate incorporate associate', 'restore recover', 'overcome withstand exceed', 'summarize conclude', 'tolerance acceptance', 'perseverance courage', 'discomfort anxiety boredom', 'mechanism framework', 'implication conclusion',
+  'perspective notion perception sensation', 'motivation initiative desire leadership', 'medication therapy', 'explanation statement', 'progress advancement evolution', 'modification revision', 'civilization humanity',
+  'emission radiation pollution', 'feedback questionnaire', 'priority criterion', 'precise distinct', 'crucial dominant meaningful', 'sustainable permanent lifelong', 'conscious deliberate', 'sensitive vulnerable', 'intense dynamic',
+  'genetic biological', 'elderly mature', 'subtle awkward', 'relevant contextual'];
 
 var WORDS = [
 
-/* ============ 基礎 ============ */
-{u:"基礎", d:1, q:"achieve", p:"動", c:["達成する","放棄する","延期する","要求する"], a:"達成する", x:"She achieved her goal after years of effort.", xj:"彼女は何年もの努力の末に目標を達成した。", e:"名詞は achievement（達成・業績）。achieve a goal の形で覚える。"},
+/* ============ 基礎 ============ */{u:"基礎", d:1, q:"achieve", p:"動", c:["達成する","放棄する","延期する","要求する"], a:"達成する", x:"She achieved her goal after years of effort.", xj:"彼女は何年もの努力の末に目標を達成した。", e:"名詞は achievement（達成・業績）。achieve a goal の形で覚える。"},
 {u:"基礎", d:1, q:"avoid", p:"動", c:["避ける","招く","許す","比べる"], a:"避ける", x:"You should avoid using your phone while walking.", xj:"歩きながらスマホを使うのは避けるべきだ。", e:"あとに動詞が続くときは必ず -ing（avoid to use は誤り）。"},
 {u:"基礎", d:1, q:"improve", p:"動", c:["改善する","破壊する","延ばす","説明する"], a:"改善する", x:"Reading every day will improve your English.", xj:"毎日読むことで英語が上達する。", e:"名詞は improvement。「よくする／上達する」の両方に使える。"},
 {u:"基礎", d:1, q:"provide", p:"動", c:["提供する","禁止する","返却する","評価する"], a:"提供する", x:"The school provides students with free lunch.", xj:"その学校は生徒に無料の昼食を提供している。", e:"provide A with B ＝ provide B for A。前置詞の違いに注意。"},
@@ -13533,6 +13572,313 @@ var WORDS = [
 {u:"標準", d:2, q:"thoughtful", p:"形", c:["思いやりのある・考え深い","軽率な","無関心な","乱暴な"], a:"思いやりのある・考え深い", x:"It was thoughtful of you to call me.", xj:"電話をくれるなんて思いやりがあるね。", e:"thought（考え）＋-ful。反意語は thoughtless。"},
 {u:"標準", d:1, q:"vanish", p:"動", c:["消える","現れる","増える","広がる"], a:"消える", x:"The cat vanished into the dark.", xj:"猫は暗やみの中へ消えた。", e:"disappear とほぼ同じ。"},
 {u:"標準", d:2, q:"infrastructure", p:"名", c:["社会基盤・インフラ","上部構造","内装","設計図"], a:"社会基盤・インフラ", x:"The city needs to repair its old infrastructure.", xj:"その市は古くなった社会基盤を修理する必要がある。", e:"道路・水道・電気など、生活を支える設備。"},
+
+/* 2026-12-25 セット1を300語にするための3語（単語帳のセット分けがずれないよう、基礎の並びの最後に置く） */
+{u:"基礎", d:1, q:"online", p:"形", c:["インターネット上の","電話での・声だけの","屋外での","紙に印刷された"], a:"インターネット上の", x:"We had an online meeting with students in Canada.", xj:"私たちはカナダの生徒とオンラインで会議をした。", e:"副詞として「インターネットで」の意味でも使う（buy tickets online）。"},
+{u:"基礎", d:1, q:"article", p:"名", c:["記事","小説","手紙","広告文"], a:"記事", x:"I read an article about sleep in the school newspaper.", xj:"私は学校新聞で睡眠についての記事を読んだ。", e:"newspaper article で「新聞記事」。"},
+{u:"基礎", d:1, q:"performance", p:"名", c:["演技・演奏・成績","練習・準備・計画","観客・聴衆・客席","舞台・会場・座席"], a:"演技・演奏・成績", x:"The band gave a wonderful performance at the festival.", xj:"そのバンドは祭りですばらしい演奏をした。", e:"perform（演じる・行う）＋-ance。「成績・出来ばえ」の意味もよく出る。"},
+
+/* ============ 基礎 セット2（2026-12-25 追加の300語） ============ */
+{u:"基礎 セット2", d:1, q:"workshop", p:"名", c:["体験教室・講習会","作業員・店員","展示会・見本市","会議室・控え室"], a:"体験教室・講習会", x:"I joined a workshop on making paper from bamboo.", xj:"私は竹から紙を作る体験教室に参加した。", e:"もとは「作業場」。参加して学ぶ会を指すことが多い。"},
+{u:"基礎 セット2", d:1, q:"lesson", p:"名", c:["授業・教訓","宿題・課題","試験・検査","休憩・休暇"], a:"授業・教訓", x:"The mistake taught me an important lesson.", xj:"その失敗は私に大切な教訓を教えてくれた。", e:"「教訓」の意味では learn a lesson の形で使う。"},
+{u:"基礎 セット2", d:1, q:"course", p:"名", c:["講座・進路","教室・校舎","成績・点数","教科書・資料"], a:"講座・進路", x:"She is taking a course in computer science.", xj:"彼女はコンピューター科学の講座を取っている。", e:"take a course で「講座を受ける」。"},
+{u:"基礎 セット2", d:1, q:"session", p:"名", c:["集まり・活動時間","部屋・建物","参加者・会員","費用・参加費"], a:"集まり・活動時間", x:"The training session lasts about an hour.", xj:"その練習の時間は約1時間続く。", e:"1回分のまとまった活動を指す。"},
+{u:"基礎 セット2", d:1, q:"classmate", p:"名", c:["同級生","卒業生","担任の先生","幼なじみ"], a:"同級生", x:"I studied for the test with two of my classmates.", xj:"私は同級生2人とテスト勉強をした。", e:"class＋mate（仲間）。"},
+{u:"基礎 セット2", d:1, q:"instructor", p:"名", c:["指導員・講師","見習い・新人","審判・記録係","経営者・社長"], a:"指導員・講師", x:"Our swimming instructor showed us how to breathe.", xj:"水泳の指導員が息のしかたを見せてくれた。", e:"instruct（教える・指示する）＋-or。"},
+{u:"基礎 セット2", d:1, q:"tutor", p:"名", c:["家庭教師","校長","事務職員","試験の採点者"], a:"家庭教師", x:"A college student is my math tutor.", xj:"大学生が私の数学の家庭教師だ。", e:"teacher が学級を教えるのに対し、tutor は1人か少人数を教える。"},
+{u:"基礎 セット2", d:1, q:"coach", p:"名", c:["監督・指導者","選手・部員","応援団・観客","審判・記録員"], a:"監督・指導者", x:"The coach told us to rest before the game.", xj:"監督は私たちに試合の前に休むように言った。", e:"動詞で「指導する」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"campus", p:"名", c:["大学の構内","高校の校則","大学の授業料","大学の入試"], a:"大学の構内", x:"There is a large library on campus.", xj:"大学の構内に大きな図書館がある。", e:"on campus で「大学の構内で」。"},
+{u:"基礎 セット2", d:1, q:"term", p:"名", c:["学期・用語","休暇・祝日","規則・校則","試験・宿題"], a:"学期・用語", x:"The new term starts in April.", xj:"新しい学期は4月に始まる。", e:"「専門用語」の意味もある。in terms of は「～の観点から」。"},
+{u:"基礎 セット2", d:1, q:"cafeteria", p:"名", c:["食堂","図書館","体育館","職員室"], a:"食堂", x:"We usually have lunch in the school cafeteria.", xj:"私たちはふだん学校の食堂で昼食をとる。", e:"自分で料理を取って運ぶ形の食堂。"},
+{u:"基礎 セット2", d:1, q:"chapter", p:"名", c:["章","題","行","表紙"], a:"章", x:"Read the first chapter by Friday.", xj:"金曜日までに第1章を読みなさい。", e:"本のまとまりの1つ。"},
+{u:"基礎 セット2", d:1, q:"text", p:"名", c:["本文・文字","余白・行間","挿絵・写真","音声・録音"], a:"本文・文字", x:"The text under the picture explains the machine.", xj:"写真の下の文章がその機械を説明している。", e:"動詞で「携帯電話でメッセージを送る」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"geography", p:"名", c:["地理","歴史","化学","美術"], a:"地理", x:"We learned about rivers in geography class.", xj:"私たちは地理の授業で川について学んだ。", e:"geo-（土地）＋-graphy（書いたもの）。"},
+{u:"基礎 セット2", d:1, q:"diagram", p:"名", c:["図解","目次","感想文","引用文"], a:"図解", x:"The diagram shows how water moves through the machine.", xj:"その図解は水が機械の中をどう動くかを示している。", e:"しくみや関係を線などで表した図。"},
+{u:"基礎 セット2", d:1, q:"chart", p:"名", c:["図表","文章","地名","標語"], a:"図表", x:"The chart compares the prices of three phones.", xj:"その図表は3つの電話の値段を比べている。", e:"table（表）、graph（グラフ）と合わせて覚える。"},
+{u:"基礎 セット2", d:1, q:"underline", p:"動", c:["下線を引く","書き直す","消し去る","読み上げる"], a:"下線を引く", x:"Underline the words you do not know.", xj:"知らない単語に下線を引きなさい。", e:"設問では the underlined part（下線部）の形でよく出る。"},
+{u:"基礎 セット2", d:1, q:"internship", p:"名", c:["職業体験","奨学金","海外留学","卒業論文"], a:"職業体験", x:"He did an internship at a hotel last summer.", xj:"彼は去年の夏、ホテルで職業体験をした。", e:"学生が会社などで働いて経験を積む制度。"},
+{u:"基礎 セット2", d:1, q:"youth", p:"名", c:["若者・青春時代","老人・老年期","家族・家庭生活","近所・地域社会"], a:"若者・青春時代", x:"The town built a new center for local youth.", xj:"その町は地元の若者のために新しい施設を建てた。", e:"young の名詞形。"},
+{u:"基礎 セット2", d:1, q:"business", p:"名", c:["商売・会社の仕事","休業・休暇","勉強・研究","趣味・娯楽"], a:"商売・会社の仕事", x:"My aunt started a small business selling candles.", xj:"おばはろうそくを売る小さな商売を始めた。", e:"on business で「仕事で」。"},
+{u:"基礎 セット2", d:1, q:"store", p:"名", c:["店","倉庫","工場","役所"], a:"店", x:"The store closes at eight on Sundays.", xj:"その店は日曜日は8時に閉まる。", e:"動詞では「蓄える・保管する」。"},
+{u:"基礎 セット2", d:1, q:"staff", p:"名", c:["職員・従業員","客・来訪者","社長・経営者","応募者・新人"], a:"職員・従業員", x:"The hotel staff were very kind to us.", xj:"ホテルの職員は私たちにとても親切だった。", e:"働く人全体をまとめて指す。1人なら a staff member。"},
+{u:"基礎 セット2", d:1, q:"boss", p:"名", c:["上司","部下","顧客","新入社員"], a:"上司", x:"My boss asked me to write a report.", xj:"上司は私に報告書を書くように頼んだ。", e:"日本語の「ボス」と違い、ふつうの上司を指す。"},
+{u:"基礎 セット2", d:1, q:"colleague", p:"名", c:["同僚","上司","取引先","求職者"], a:"同僚", x:"She had lunch with a colleague from the office.", xj:"彼女は職場の同僚と昼食をとった。", e:"co-（ともに）が入っている。つづりに注意。"},
+{u:"基礎 セット2", d:1, q:"career", p:"名", c:["生涯の仕事","一時的な休み","会社の建物","最初の給料"], a:"生涯の仕事", x:"He began his career as a teacher in 2010.", xj:"彼は2010年に教師としての仕事人生を始めた。", e:"発音は「カリア」に近く、後ろを強く読む。"},
+{u:"基礎 セット2", d:1, q:"journalist", p:"名", c:["記者","読者","作曲家","画家"], a:"記者", x:"The journalist interviewed the winner of the race.", xj:"その記者は競走の優勝者を取材した。", e:"journal（新聞・雑誌）＋-ist（人）。"},
+{u:"基礎 セット2", d:1, q:"dentist", p:"名", c:["歯科医","獣医","薬剤師","看護師"], a:"歯科医", x:"I have to see the dentist this afternoon.", xj:"今日の午後、歯医者に行かなければならない。", e:"see the dentist で「歯医者にみてもらう」。"},
+{u:"基礎 セット2", d:2, q:"representative", p:"名", c:["代表者","反対者","初心者","見物人"], a:"代表者", x:"Each class sent a representative to the meeting.", xj:"各クラスがその会議に代表者を送った。", e:"represent（代表する・表す）から。"},
+{u:"基礎 セット2", d:1, q:"director", p:"名", c:["映画監督・責任者","観客・来場者","俳優・出演者","見習い・助手"], a:"映画監督・責任者", x:"The director made the movie in only two months.", xj:"その監督はわずか2か月で映画を作った。", e:"direct（指揮する・向ける）＋-or。"},
+{u:"基礎 セット2", d:1, q:"mayor", p:"名", c:["市長","村人","議員","警察官"], a:"市長", x:"The mayor opened the new park this morning.", xj:"市長は今朝、新しい公園を開いた。", e:"major（主要な）とつづりが似ているので注意。"},
+{u:"基礎 セット2", d:1, q:"crew", p:"名", c:["乗組員・作業班","乗客・来客","船・飛行機","船長・社長"], a:"乗組員・作業班", x:"The crew worked all night to repair the ship.", xj:"乗組員は船を直すために一晩中働いた。", e:"船・飛行機のほか、撮影などの作業班も指す。"},
+{u:"基礎 セット2", d:1, q:"discount", p:"名", c:["割引","値上げ","税金","送料"], a:"割引", x:"Students can get a ten percent discount.", xj:"学生は10パーセントの割引を受けられる。", e:"dis-（離す）＋count（数える）。"},
+{u:"基礎 セット2", d:1, q:"sale", p:"名", c:["販売・特売","製造・開発","購入・買い物","返品・交換"], a:"販売・特売", x:"The tickets go on sale next Monday.", xj:"チケットは来週の月曜日に売り出される。", e:"on sale は「売り出し中」または「特売で」。for sale は「売り物の」。"},
+{u:"基礎 セット2", d:1, q:"commercial", p:"形", c:["商業の","家庭内の","学問的な","宗教的な"], a:"商業の", x:"This photo cannot be used for commercial purposes.", xj:"この写真は商業目的では使えない。", e:"名詞では「（テレビなどの）広告放送」。"},
+{u:"基礎 セット2", d:1, q:"advertisement", p:"名", c:["広告","報告書","説明書","領収書"], a:"広告", x:"I saw an advertisement for a part-time job.", xj:"私はアルバイトの広告を見た。", e:"短くして ad とも言う。"},
+{u:"基礎 セット2", d:1, q:"label", p:"名", c:["ラベル・荷札","値引き・割引","包み紙・袋","中身・材料"], a:"ラベル・荷札", x:"Check the label before you wash the sweater.", xj:"セーターを洗う前にラベルを確かめなさい。", e:"発音は「レイブル」。"},
+{u:"基礎 セット2", d:2, q:"stock", p:"名", c:["在庫・株","売り上げ・利益","注文・契約","値段・料金"], a:"在庫・株", x:"The blue shoes are out of stock now.", xj:"青い靴は今、在庫がない。", e:"out of stock「在庫切れ」、in stock「在庫あり」。"},
+{u:"基礎 セット2", d:2, q:"insurance", p:"名", c:["保険","貯金","借金","罰金"], a:"保険", x:"You should buy travel insurance before the trip.", xj:"旅行の前に旅行保険に入っておくべきだ。", e:"health insurance で「健康保険」。"},
+{u:"基礎 セット2", d:1, q:"account", p:"名", c:["口座・アカウント","現金・小銭","合計・平均","会員・顧客"], a:"口座・アカウント", x:"I opened a bank account when I started working.", xj:"私は働き始めたときに銀行口座を開いた。", e:"「説明・話」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"tax", p:"名", c:["税金","給料","利子","会費"], a:"税金", x:"The price does not include tax.", xj:"その値段には税金は含まれていない。", e:"動詞で「課税する」。taxi と間違えない。"},
+{u:"基礎 セット2", d:1, q:"billion", p:"名", c:["10億","100万","1億","100億"], a:"10億", x:"About eight billion people live on the earth.", xj:"地球には約80億人が住んでいる。", e:"million（100万）の1000倍。"},
+{u:"基礎 セット2", d:1, q:"earn", p:"動", c:["稼ぐ","使う","貯める","失う"], a:"稼ぐ", x:"She earns money by teaching the piano.", xj:"彼女はピアノを教えてお金を稼いでいる。", e:"「（信頼・評価を）得る」の意味もある。"},
+{u:"基礎 セット2", d:2, q:"owe", p:"動", c:["借りがある","貸している","ただでもらう","支払いを済ませる"], a:"借りがある", x:"I owe my brother 500 yen.", xj:"私は兄に500円借りている。", e:"owe A B で「AにBを借りている」。"},
+{u:"基礎 セット2", d:1, q:"rent", p:"動", c:["賃借りする","売り払う","修理に出す","買い取る"], a:"賃借りする", x:"We rented bicycles and rode around the lake.", xj:"私たちは自転車を借りて湖を回った。", e:"お金を払って借りること。無料で借りるのは borrow。"},
+{u:"基礎 セット2", d:1, q:"delivery", p:"名", c:["配達","注文","返品","包装"], a:"配達", x:"Delivery takes three days.", xj:"配達には3日かかる。", e:"deliver（配達する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"appointment", p:"名", c:["面会の約束","試合の結果","急な欠席","会議の記録"], a:"面会の約束", x:"I made an appointment with the doctor for Tuesday.", xj:"私は火曜日に医者の予約を取った。", e:"人と会う約束。店や部屋の予約は reservation。"},
+{u:"基礎 セット2", d:2, q:"corporation", p:"名", c:["企業・法人","個人・市民","学校・大学","商店街・市場"], a:"企業・法人", x:"He works for a large corporation in Osaka.", xj:"彼は大阪の大企業で働いている。", e:"cooperation（協力）とつづりが似ているので注意。"},
+{u:"基礎 セット2", d:1, q:"location", p:"名", c:["場所・所在地","時刻・日付","料金・費用","人数・定員"], a:"場所・所在地", x:"The location of the festival has changed.", xj:"祭りの場所が変わった。", e:"locate（場所を突き止める）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"tour", p:"名", c:["見学・周遊","土産・記念品","宿泊・滞在","通勤・通学"], a:"見学・周遊", x:"We took a tour of the chocolate factory.", xj:"私たちはチョコレート工場を見学した。", e:"a tour of ～ で「～の見学」。"},
+{u:"基礎 セット2", d:1, q:"tourist", p:"名", c:["観光客","地元の人","旅行会社","通訳者"], a:"観光客", x:"Many tourists visit the temple in autumn.", xj:"秋には多くの観光客がその寺を訪れる。", e:"tour＋-ist（人）。"},
+{u:"基礎 セット2", d:1, q:"passenger", p:"名", c:["乗客","運転手","車掌","歩行者"], a:"乗客", x:"All passengers must wear seat belts.", xj:"乗客は全員シートベルトをしなければならない。", e:"運転する人は含まない。"},
+{u:"基礎 セット2", d:1, q:"passport", p:"名", c:["旅券","航空券","身分証","入場券"], a:"旅券", x:"Do not forget to bring your passport.", xj:"旅券を持ってくるのを忘れないように。", e:"pass（通る）＋port（港）。"},
+{u:"基礎 セット2", d:1, q:"flight", p:"名", c:["飛行機の便","空港の待合室","飛行機の座席","長距離の列車"], a:"飛行機の便", x:"Our flight was two hours late.", xj:"私たちの便は2時間遅れた。", e:"fly（飛ぶ）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"departure", p:"名", c:["出発","遅刻","滞在","延期"], a:"出発", x:"Please arrive an hour before departure.", xj:"出発の1時間前に着いてください。", e:"depart（出発する）から。反対は arrival（到着）。"},
+{u:"基礎 セット2", d:1, q:"arrival", p:"名", c:["到着","延期","帰国","欠席"], a:"到着", x:"Call me on your arrival at the station.", xj:"駅に到着したら電話してください。", e:"arrive の名詞形。"},
+{u:"基礎 セット2", d:1, q:"traffic", p:"名", c:["交通","歩道","駐車","道路標識"], a:"交通", x:"Heavy traffic made us late.", xj:"交通量が多くて私たちは遅れた。", e:"「交通渋滞」は a traffic jam。数えない名詞。"},
+{u:"基礎 セット2", d:2, q:"commute", p:"動", c:["通勤・通学する","出張に出かける","引っ越しをする","休みを取る"], a:"通勤・通学する", x:"He commutes to work by train.", xj:"彼は電車で通勤している。", e:"名詞で「通勤・通学」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"track", p:"名", c:["競走路・線路","車輪・荷台","駅員・車掌","信号・標識"], a:"競走路・線路", x:"The runners walked around the track.", xj:"走者たちは競走路を歩いて回った。", e:"動詞で「跡を追う」。track and field は「陸上競技」。"},
+{u:"基礎 セット2", d:1, q:"path", p:"名", c:["小道","大通り","高速道路","交差点"], a:"小道", x:"A narrow path leads to the beach.", xj:"細い小道が浜辺に続いている。", e:"「進む道・進路」の意味でも使う。"},
+{u:"基礎 セット2", d:1, q:"trail", p:"名", c:["山道・通り道","山頂・山小屋","坂道・階段","川岸・海辺"], a:"山道・通り道", x:"The trail to the top is about five kilometers.", xj:"頂上への山道は約5キロだ。", e:"hiking trail で「ハイキングコース」。"},
+{u:"基礎 セット2", d:1, q:"gate", p:"名", c:["門","窓","壁","庭"], a:"門", x:"Let's meet at the main gate at nine.", xj:"9時に正門で会おう。", e:"空港の「搭乗口」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"exit", p:"名", c:["出口","通路","受付","階段"], a:"出口", x:"The nearest exit is behind you.", xj:"いちばん近い出口はあなたの後ろです。", e:"反対は entrance（入口）。"},
+{u:"基礎 セット2", d:1, q:"entry", p:"名", c:["参加・入場","退場・終了","座席・舞台","順位・賞品"], a:"参加・入場", x:"Entry to the museum is free for children.", xj:"その美術館への入場は子どもは無料だ。", e:"enter の名詞形。コンテストの「応募作品」も指す。"},
+{u:"基礎 セット2", d:1, q:"hall", p:"名", c:["会館・広間","台所・食堂","教室・校舎","駐車場・車庫"], a:"会館・広間", x:"The concert was held in the city hall.", xj:"演奏会は市の会館で開かれた。", e:"city hall は「市役所」の意味にもなる。"},
+{u:"基礎 セット2", d:1, q:"aquarium", p:"名", c:["水族館","植物園","天文台","遊園地"], a:"水族館", x:"We watched the sharks at the aquarium.", xj:"私たちは水族館でサメを見た。", e:"aqua-（水）が入っている。"},
+{u:"基礎 セット2", d:1, q:"countryside", p:"名", c:["田舎・田園地帯","海岸・港町","都心・中心街","郊外の工場地帯"], a:"田舎・田園地帯", x:"My grandparents live in the countryside.", xj:"祖父母は田舎に住んでいる。", e:"in the countryside で「田舎に」。"},
+{u:"基礎 セット2", d:1, q:"valley", p:"名", c:["谷","丘","湖","平原"], a:"谷", x:"A river runs through the valley.", xj:"川がその谷を流れている。", e:"山と山の間の低い土地。"},
+{u:"基礎 セット2", d:1, q:"scenery", p:"名", c:["美しい景色","おいしい料理","厳しい天気","古い建物"], a:"美しい景色", x:"We enjoyed the mountain scenery from the train.", xj:"私たちは電車から山の景色を楽しんだ。", e:"景色全体を指し、数えない名詞。"},
+{u:"基礎 セット2", d:1, q:"square", p:"名", c:["広場・正方形","三角形・大通り","円・歩道","長方形・公園"], a:"広場・正方形", x:"People danced in the town square.", xj:"人々は町の広場で踊った。", e:"「2乗の」の意味もある。square meter は「平方メートル」。"},
+{u:"基礎 セット2", d:1, q:"apartment", p:"名", c:["アパート","一戸建ての家","ホテルの受付","学校の寮"], a:"アパート", x:"They live in a small apartment near the station.", xj:"彼らは駅の近くの小さなアパートに住んでいる。", e:"イギリス英語では flat。建物ではなく1世帯分の部屋を指す。"},
+{u:"基礎 セット2", d:1, q:"pilot", p:"名", c:["操縦士","整備士","管制官","船長"], a:"操縦士", x:"She wants to become an airplane pilot.", xj:"彼女は飛行機の操縦士になりたいと思っている。", e:"形容詞で「試験的な」（a pilot program）の意味もある。"},
+{u:"基礎 セット2", d:1, q:"host", p:"動", c:["主催する","見物する","中止する","予約する"], a:"主催する", x:"Our school will host a speech contest.", xj:"私たちの学校が弁論大会を主催する。", e:"名詞では「主人役」。host family は「受け入れ家庭」。"},
+{u:"基礎 セット2", d:2, q:"venue", p:"名", c:["開催場所","開催日程","参加費用","出場選手"], a:"開催場所", x:"The venue for the event is the city gym.", xj:"その催しの会場は市の体育館だ。", e:"place より改まった語。"},
+{u:"基礎 セット2", d:1, q:"concert", p:"名", c:["演奏会","展覧会","運動会","朗読会"], a:"演奏会", x:"The concert starts at seven.", xj:"演奏会は7時に始まる。", e:"give a concert で「演奏会を開く」。"},
+{u:"基礎 セット2", d:1, q:"tournament", p:"名", c:["勝ち抜き大会","開会式・閉会式","練習試合","地区の祭り"], a:"勝ち抜き大会", x:"Our team won the tennis tournament.", xj:"私たちのチームはテニスの大会で優勝した。", e:"負けたら終わりの形の大会を指すことが多い。"},
+{u:"基礎 セット2", d:2, q:"documentary", p:"名", c:["記録映画","空想の物語","料理番組","連続ドラマ"], a:"記録映画", x:"I watched a documentary about penguins.", xj:"私はペンギンについての記録映画を見た。", e:"document（文書・記録）から。"},
+{u:"基礎 セット2", d:1, q:"episode", p:"名", c:["（番組などの）1話","番組の司会者","番組の主題歌","番組の放送局"], a:"（番組などの）1話", x:"I missed the last episode of the show.", xj:"私はその番組の最終話を見逃した。", e:"「（印象的な）出来事」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"magazine", p:"名", c:["雑誌","新聞","辞典","絵本"], a:"雑誌", x:"She writes for a fashion magazine.", xj:"彼女はファッション雑誌に記事を書いている。", e:"週刊・月刊などで出るもの。"},
+{u:"基礎 セット2", d:1, q:"newsletter", p:"名", c:["会報・お便り","求人広告・ちらし","招待状","申込書"], a:"会報・お便り", x:"The club sends a newsletter every month.", xj:"そのクラブは毎月会報を送っている。", e:"news＋letter。会員などに定期的に送る。"},
+{u:"基礎 セット2", d:1, q:"announcement", p:"名", c:["お知らせ","約束","秘密","質問"], a:"お知らせ", x:"The teacher made an announcement about the trip.", xj:"先生は旅行についてのお知らせをした。", e:"announce（発表する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"broadcast", p:"動", c:["放送する","録音する","編集する","翻訳する"], a:"放送する", x:"The game was broadcast all over the country.", xj:"その試合は全国に放送された。", e:"過去形も broadcast。広く（broad）投げる（cast）。"},
+{u:"基礎 セット2", d:1, q:"interview", p:"名", c:["面接・取材","筆記試験・作文","講演・発表","投票・選挙"], a:"面接・取材", x:"He has a job interview tomorrow.", xj:"彼は明日、仕事の面接がある。", e:"動詞で「面接する・取材する」。"},
+{u:"基礎 セット2", d:1, q:"costume", p:"名", c:["衣装","舞台装置","小道具","台本"], a:"衣装", x:"The children wore animal costumes in the play.", xj:"子どもたちは劇で動物の衣装を着た。", e:"custom（習慣）とつづりが似ているので注意。"},
+{u:"基礎 セット2", d:1, q:"athlete", p:"名", c:["運動選手","体育の先生","応援する人","審判員"], a:"運動選手", x:"The athlete runs ten kilometers every day.", xj:"その運動選手は毎日10キロ走る。", e:"アクセントは最初の a にある。"},
+{u:"基礎 セット2", d:1, q:"musician", p:"名", c:["音楽家","写真家","小説家","俳優"], a:"音楽家", x:"The musician plays three instruments.", xj:"その音楽家は3つの楽器を演奏する。", e:"music＋-ian（人）。"},
+{u:"基礎 セット2", d:2, q:"membership", p:"名", c:["会員資格","会員名簿","会費の未払い","会議の議長"], a:"会員資格", x:"Membership costs 3,000 yen a year.", xj:"会員になるには年に3,000円かかる。", e:"member＋-ship（資格・状態）。"},
+{u:"基礎 セット2", d:2, q:"registration", p:"名", c:["登録","退会","解約","変更"], a:"登録", x:"Registration for the camp ends on Friday.", xj:"キャンプの登録は金曜日に締め切られる。", e:"register（登録する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"reservation", p:"名", c:["（席・部屋の）予約","（席・部屋の）料金","（席・部屋の）番号","（席・部屋の）広さ"], a:"（席・部屋の）予約", x:"I made a reservation for dinner at six.", xj:"私は6時に夕食の予約をした。", e:"reserve（予約する）の名詞形。人に会う約束は appointment。"},
+{u:"基礎 セット2", d:1, q:"reception", p:"名", c:["受付・歓迎会","出口・送別会","会計・忘年会","廊下・開会式"], a:"受付・歓迎会", x:"Leave your key at the reception desk.", xj:"鍵は受付に置いていってください。", e:"receive（受け取る）から。電波の「受信状態」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"entertainment", p:"名", c:["娯楽","労働","教育","医療"], a:"娯楽", x:"The city offers many kinds of entertainment.", xj:"その都市には多くの種類の娯楽がある。", e:"entertain（楽しませる）の名詞形。"},
+{u:"基礎 セット2", d:2, q:"rhythm", p:"名", c:["リズム・調子","音量・音質","歌詞・題名","楽譜・楽器"], a:"リズム・調子", x:"Clap your hands to the rhythm of the song.", xj:"歌のリズムに合わせて手をたたきなさい。", e:"つづりに注意。母音字は y だけ。"},
+{u:"基礎 セット2", d:1, q:"treasure", p:"名", c:["宝物","がらくた","落とし物","贈り物"], a:"宝物", x:"The old photo is my treasure.", xj:"その古い写真は私の宝物だ。", e:"動詞で「大切にする」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"housework", p:"名", c:["家事","宿題","庭仕事","力仕事"], a:"家事", x:"My family shares the housework.", xj:"私の家族は家事を分担している。", e:"数えない名詞。homework（宿題）と区別する。"},
+{u:"基礎 セット2", d:2, q:"chore", p:"名", c:["日課の雑用","特別な行事","家族の旅行","週末の楽しみ"], a:"日課の雑用", x:"Washing the dishes is my daily chore.", xj:"皿洗いは私の毎日の仕事だ。", e:"ふつう複数形 chores で「家の雑用」。"},
+{u:"基礎 セット2", d:1, q:"lifestyle", p:"名", c:["生活様式","住宅事情","平均寿命","人生相談"], a:"生活様式", x:"A healthy lifestyle includes enough sleep.", xj:"健康的な生活様式には十分な睡眠が含まれる。", e:"life＋style。"},
+{u:"基礎 セット2", d:1, q:"habit", p:"名", c:["習慣","才能","規則","失敗"], a:"習慣", x:"He has a habit of reading before bed.", xj:"彼には寝る前に読書をする習慣がある。", e:"個人のくせや習慣。社会の習慣は custom。"},
+{u:"基礎 セット2", d:1, q:"diet", p:"名", c:["食生活・食事制限","睡眠・休養","運動・体操","体重・身長"], a:"食生活・食事制限", x:"A balanced diet is important for growing children.", xj:"成長期の子どもには釣り合いのとれた食事が大切だ。", e:"「やせること」ではなく食事そのものを指すことが多い。"},
+{u:"基礎 セット2", d:1, q:"dish", p:"名", c:["料理・皿","食器棚・台所","食材・調味料","お湯・飲み物"], a:"料理・皿", x:"This dish is made from fish and rice.", xj:"この料理は魚と米で作られている。", e:"do the dishes は「皿洗いをする」。"},
+{u:"基礎 セット2", d:1, q:"plate", p:"名", c:["取り皿・板","湯のみ・びん","さじ・はし","なべ・ふた"], a:"取り皿・板", x:"She put some cake on my plate.", xj:"彼女は私の取り皿にケーキをのせた。", e:"平たい皿や板を指す。"},
+{u:"基礎 セット2", d:1, q:"container", p:"名", c:["容器","中身","包丁","燃料"], a:"容器", x:"Keep the cookies in a plastic container.", xj:"クッキーはプラスチックの容器に入れておきなさい。", e:"contain（含む）＋-er。"},
+{u:"基礎 セット2", d:1, q:"bottom", p:"名", c:["底","頂上","側面","中央"], a:"底", x:"The keys were at the bottom of my bag.", xj:"鍵はかばんの底にあった。", e:"反対は top。"},
+{u:"基礎 セット2", d:1, q:"mirror", p:"名", c:["鏡","窓ガラス","額縁","眼鏡"], a:"鏡", x:"He looked at himself in the mirror.", xj:"彼は鏡で自分の姿を見た。", e:"in the mirror で「鏡に（映った）」。"},
+{u:"基礎 セット2", d:1, q:"fabric", p:"名", c:["布・生地","木材・板","金属・針金","紙・段ボール"], a:"布・生地", x:"This fabric is soft and light.", xj:"この布は柔らかくて軽い。", e:"服などを作る材料としての布。"},
+{u:"基礎 セット2", d:1, q:"cotton", p:"名", c:["綿","絹","羊毛","麻"], a:"綿", x:"I prefer cotton shirts in summer.", xj:"夏は綿のシャツのほうが好きだ。", e:"cotton candy は「綿菓子」。"},
+{u:"基礎 セット2", d:1, q:"wallet", p:"名", c:["財布","手帳","定期券","買い物袋"], a:"財布", x:"I left my wallet on the bus.", xj:"私はバスに財布を置き忘れた。", e:"おもにお札を入れる二つ折りのもの。小銭入れは purse。"},
+{u:"基礎 セット2", d:2, q:"belongings", p:"名", c:["所持品","建築材料","借りた物","不用品"], a:"所持品", x:"Please take all your belongings with you.", xj:"所持品はすべてお持ちください。", e:"belong to（～のものである）から。いつも複数形。"},
+{u:"基礎 セット2", d:1, q:"kit", p:"名", c:["道具一式","取扱説明書","保管場所","完成品"], a:"道具一式", x:"A first-aid kit is kept in the office.", xj:"救急箱は事務所に置いてある。", e:"ある目的のための道具がそろったもの。"},
+{u:"基礎 セット2", d:2, q:"appliance", p:"名", c:["家電製品","木製の家具","手作りの食器","台所用の洗剤"], a:"家電製品", x:"The store sells kitchen appliances.", xj:"その店は台所用の電化製品を売っている。", e:"electrical appliance（電気製品）の形でもよく出る。"},
+{u:"基礎 セット2", d:1, q:"fridge", p:"名", c:["冷蔵庫","電子レンジ","洗濯機","掃除機"], a:"冷蔵庫", x:"There is some juice in the fridge.", xj:"冷蔵庫にジュースがある。", e:"refrigerator を短くした語。"},
+{u:"基礎 セット2", d:1, q:"microphone", p:"名", c:["マイク","録音機","照明","電池"], a:"マイク", x:"Please speak into the microphone.", xj:"マイクに向かって話してください。", e:"短くして mic とも言う。"},
+{u:"基礎 セット2", d:1, q:"screen", p:"名", c:["（機器の）画面","（機器の）電源","（機器の）説明書","（機器の）部品"], a:"（機器の）画面", x:"Do not look at the screen for too long.", xj:"画面を長く見すぎてはいけない。", e:"映画の「スクリーン」もこの語。"},
+{u:"基礎 セット2", d:1, q:"trash", p:"名", c:["ごみ","荷物","材料","宝石"], a:"ごみ", x:"Put the trash in the box by the door.", xj:"ごみはドアのそばの箱に入れなさい。", e:"イギリス英語では rubbish。"},
+{u:"基礎 セット2", d:1, q:"yard", p:"名", c:["庭・中庭","屋根・天井","玄関・廊下","居間・寝室"], a:"庭・中庭", x:"The children are playing in the yard.", xj:"子どもたちが庭で遊んでいる。", e:"長さの単位「ヤード（約91センチ）」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"stuff", p:"名", c:["もの・持ち物","場所・空き地","時間・予定","人々・仲間"], a:"もの・持ち物", x:"I have a lot of stuff to carry.", xj:"運ぶものがたくさんある。", e:"はっきり名前を言わずに物をまとめて指す。数えない名詞。"},
+{u:"基礎 セット2", d:1, q:"gear", p:"名", c:["用具・装備","規則・作戦","選手・仲間","会場・日程"], a:"用具・装備", x:"We rented camping gear at the park.", xj:"私たちは公園でキャンプ用具を借りた。", e:"車の「ギア」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"breath", p:"名", c:["息","声","汗","脈"], a:"息", x:"Take a deep breath before you speak.", xj:"話す前に深く息を吸いなさい。", e:"動詞は breathe（呼吸する）。発音も違う。"},
+{u:"基礎 セット2", d:1, q:"stomach", p:"名", c:["胃・おなか","心臓・胸","肺・のど","腰・背中"], a:"胃・おなか", x:"My stomach hurts because I ate too much.", xj:"食べすぎておなかが痛い。", e:"ch は「ク」と読む。"},
+{u:"基礎 セット2", d:1, q:"skin", p:"名", c:["皮膚","骨","髪","筋肉"], a:"皮膚", x:"Too much sun can damage your skin.", xj:"日光を浴びすぎると皮膚を傷めることがある。", e:"果物などの「皮」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"brain", p:"名", c:["脳","血液","神経","骨格"], a:"脳", x:"Sleep gives your brain time to rest.", xj:"睡眠は脳に休む時間を与える。", e:"「頭脳」の意味でも使う。"},
+{u:"基礎 セット2", d:1, q:"fever", p:"名", c:["発熱","せき","骨折","頭痛"], a:"発熱", x:"She stayed home because she had a fever.", xj:"彼女は熱があったので家にいた。", e:"have a fever で「熱がある」。"},
+{u:"基礎 セット2", d:1, q:"allergy", p:"名", c:["アレルギー","けが・骨折","虫歯","食中毒"], a:"アレルギー", x:"I have an allergy to eggs.", xj:"私は卵のアレルギーがある。", e:"形容詞は allergic（be allergic to ～）。発音は「アラジー」。"},
+{u:"基礎 セット2", d:1, q:"hunger", p:"名", c:["空腹・飢え","のどの渇き","眠気・疲れ","寒さ・震え"], a:"空腹・飢え", x:"Many children in the world suffer from hunger.", xj:"世界の多くの子どもが飢えに苦しんでいる。", e:"hungry の名詞形。"},
+{u:"基礎 セット2", d:1, q:"mood", p:"名", c:["気分","知能","体力","記憶"], a:"気分", x:"Music can change your mood.", xj:"音楽は気分を変えることがある。", e:"in a good mood で「機嫌がよい」。"},
+{u:"基礎 セット2", d:1, q:"spirit", p:"名", c:["精神","身体","知識","外見"], a:"精神", x:"The team showed great fighting spirit.", xj:"そのチームはすばらしい闘志を見せた。", e:"複数形 spirits で「気分・元気」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"passion", p:"名", c:["情熱","冷静さ","無関心","退屈"], a:"情熱", x:"She has a passion for music.", xj:"彼女は音楽への情熱を持っている。", e:"a passion for ～ の形で覚える。"},
+{u:"基礎 セット2", d:1, q:"confidence", p:"名", c:["自信","不安・心配","後悔・反省","才能・能力"], a:"自信", x:"Practice will give you confidence.", xj:"練習すれば自信がつく。", e:"confident（自信のある）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"kindness", p:"名", c:["親切","勇気","正直さ","厳しさ"], a:"親切", x:"I will never forget your kindness.", xj:"あなたの親切を決して忘れません。", e:"kind＋-ness。"},
+{u:"基礎 セット2", d:1, q:"personality", p:"名", c:["性格・個性","外見・身なり","年齢・世代","職業・地位"], a:"性格・個性", x:"He has a cheerful personality.", xj:"彼は明るい性格だ。", e:"person から。character とほぼ同じ意味。"},
+{u:"基礎 セット2", d:1, q:"belief", p:"名", c:["信念","疑問","事実","うわさ"], a:"信念", x:"It is my belief that everyone can learn.", xj:"だれでも学べるというのが私の信念だ。", e:"believe（信じる）の名詞形。複数形は beliefs。"},
+{u:"基礎 セット2", d:1, q:"doubt", p:"名", c:["疑い","確信","証言","同意"], a:"疑い", x:"There is no doubt that he is right.", xj:"彼が正しいことに疑いはない。", e:"b は発音しない。動詞で「疑う」。"},
+{u:"基礎 セット2", d:1, q:"luck", p:"名", c:["運","努力","実力","計画"], a:"運", x:"Good luck on your exam!", xj:"試験、がんばって（幸運を）。", e:"形容詞は lucky。"},
+{u:"基礎 セット2", d:1, q:"surprise", p:"名", c:["驚き","悲しみ","怒り","喜び"], a:"驚き", x:"To my surprise, the shop was closed.", xj:"驚いたことに、その店は閉まっていた。", e:"動詞で「驚かせる」。"},
+{u:"基礎 セット2", d:1, q:"silence", p:"名", c:["沈黙・静けさ","騒音・大声","会話・議論","音楽・歌声"], a:"沈黙・静けさ", x:"They ate dinner in silence.", xj:"彼らは黙って夕食を食べた。", e:"silent（静かな）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"awake", p:"形", c:["目が覚めている","気を失っている","ぐっすり寝ている","横になっている"], a:"目が覚めている", x:"I was still awake at midnight.", xj:"私は真夜中にまだ起きていた。", e:"反対は asleep（眠っている）。名詞の前には置かない。"},
+{u:"基礎 セット2", d:1, q:"bored", p:"形", c:["退屈した","興奮した","満足した","感動した"], a:"退屈した", x:"I was bored because I had nothing to do.", xj:"することがなくて退屈だった。", e:"人が退屈しているときは bored、物が退屈なときは boring。"},
+{u:"基礎 セット2", d:1, q:"scared", p:"形", c:["怖がっている","落ち込んでいる","安心している","うらやましがっている"], a:"怖がっている", x:"My little brother is scared of dogs.", xj:"弟は犬を怖がっている。", e:"be scared of ～ で「～が怖い」。"},
+{u:"基礎 セット2", d:1, q:"upset", p:"形", c:["動揺した","落ち着いた","陽気な","眠そうな"], a:"動揺した", x:"She was upset about losing her phone.", xj:"彼女は電話をなくして動揺していた。", e:"動詞で「動揺させる」。過去形も upset。"},
+{u:"基礎 セット2", d:1, q:"proud", p:"形", c:["誇りに思って","恥ずかしく思って","残念に思って","申し訳なく思って"], a:"誇りに思って", x:"I am proud of my sister.", xj:"私は妹を誇りに思っている。", e:"be proud of ～ の形で覚える。名詞は pride。"},
+{u:"基礎 セット2", d:1, q:"confused", p:"形", c:["混乱した","はっきりした","感心した","集中した"], a:"混乱した", x:"I was confused by the two different maps.", xj:"私は2つの違う地図に混乱した。", e:"confuse（混乱させる）から。"},
+{u:"基礎 セット2", d:1, q:"disappointed", p:"形", c:["がっかりした","ほっとした","わくわくした","感謝した"], a:"がっかりした", x:"He was disappointed with the result.", xj:"彼はその結果にがっかりした。", e:"つづりは s が1つ、p が2つ。"},
+{u:"基礎 セット2", d:1, q:"fond", p:"形", c:["好んで","嫌がって","怖がって","飽きて"], a:"好んで", x:"My father is fond of old movies.", xj:"父は古い映画が好きだ。", e:"be fond of ～ で「～が好きだ」。like より改まった言い方。"},
+{u:"基礎 セット2", d:1, q:"insect", p:"名", c:["昆虫","鳥類","は虫類","魚類"], a:"昆虫", x:"Some insects can carry fifty times their weight.", xj:"自分の体重の50倍を運べる昆虫もいる。", e:"足は6本。くも（spider）は insect ではない。"},
+{u:"基礎 セット2", d:2, q:"bacteria", p:"名", c:["細菌","花粉","寄生虫","カビ"], a:"細菌", x:"Wash your hands to remove bacteria.", xj:"細菌を落とすために手を洗いなさい。", e:"複数形の語。1つなら bacterium。"},
+{u:"基礎 セット2", d:1, q:"cell", p:"名", c:["細胞","血管","遺伝子","内臓"], a:"細胞", x:"The human body has many kinds of cells.", xj:"人体には多くの種類の細胞がある。", e:"「小部屋」がもとの意味。cell phone は「携帯電話」。"},
+{u:"基礎 セット2", d:2, q:"mineral", p:"名", c:["鉱物・無機質","植物・種子","気体・蒸気","動物・家畜"], a:"鉱物・無機質", x:"Milk contains minerals that your bones need.", xj:"牛乳には骨に必要な無機質が含まれている。", e:"栄養の話では「ミネラル」。"},
+{u:"基礎 セット2", d:1, q:"rock", p:"名", c:["岩","砂","泥","氷"], a:"岩", x:"We sat on a big rock by the river.", xj:"私たちは川のそばの大きな岩に座った。", e:"stone より大きいものを指すことが多い。"},
+{u:"基礎 セット2", d:1, q:"sunlight", p:"名", c:["日光","月明かり","雨水","気温"], a:"日光", x:"Plants need sunlight to grow.", xj:"植物が育つには日光が必要だ。", e:"sun＋light。数えない名詞。"},
+{u:"基礎 セット2", d:1, q:"stream", p:"名", c:["小川","滝","池","海岸"], a:"小川", x:"We crossed a small stream in the forest.", xj:"私たちは森の小川を渡った。", e:"「（人や情報の）流れ」の意味もある。動詞で「（動画を）配信する」。"},
+{u:"基礎 セット2", d:1, q:"wave", p:"名", c:["波","風","嵐","島"], a:"波", x:"The waves were too high for swimming.", xj:"波が高すぎて泳げなかった。", e:"動詞で「手を振る」。"},
+{u:"基礎 セット2", d:1, q:"flow", p:"名", c:["流れること・循環","止まること・停止","減ること・減少","固まること・凍結"], a:"流れること・循環", x:"The flow of water stopped suddenly.", xj:"水の流れが急に止まった。", e:"動詞で「流れる」。"},
+{u:"基礎 セット2", d:2, q:"layer", p:"名", c:["層","点","列","穴"], a:"層", x:"Wear several layers of clothing in winter.", xj:"冬は服を何枚も重ねて着なさい。", e:"重なったものの1枚1枚を指す。"},
+{u:"基礎 セット2", d:1, q:"depth", p:"名", c:["深さ","重さ","広さ","硬さ"], a:"深さ", x:"The depth of the lake is 40 meters.", xj:"その湖の深さは40メートルだ。", e:"deep の名詞形。"},
+{u:"基礎 セット2", d:1, q:"length", p:"名", c:["長さ","太さ","重さ","温度"], a:"長さ", x:"Measure the length of the table.", xj:"テーブルの長さを測りなさい。", e:"long の名詞形。時間の「長さ」にも使う。"},
+{u:"基礎 セット2", d:1, q:"speed", p:"名", c:["速さ","高さ","距離","方向"], a:"速さ", x:"The train runs at a speed of 300 kilometers an hour.", xj:"その列車は時速300キロの速さで走る。", e:"at a speed of ～ で「～の速さで」。"},
+{u:"基礎 セット2", d:1, q:"shape", p:"名", c:["形・姿","色・模様","重さ・大きさ","音・におい"], a:"形・姿", x:"The cookies are in the shape of stars.", xj:"クッキーは星の形をしている。", e:"in good shape は「体調がよい」。"},
+{u:"基礎 セット2", d:1, q:"edge", p:"名", c:["端・ふち","中心・真ん中","表・裏","上・下"], a:"端・ふち", x:"Do not stand near the edge of the platform.", xj:"ホームの端の近くに立ってはいけない。", e:"the edge of ～ で「～の端」。"},
+{u:"基礎 セット2", d:1, q:"circle", p:"名", c:["円","直線","四角","三角"], a:"円", x:"Sit in a circle, please.", xj:"輪になって座ってください。", e:"動詞で「丸で囲む」（Circle the answer.）。"},
+{u:"基礎 セット2", d:1, q:"unit", p:"名", c:["単位・構成単位","種類・分類","順番・順位","記号・目印"], a:"単位・構成単位", x:"A meter is a unit of length.", xj:"メートルは長さの単位だ。", e:"教科書の「単元」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"sum", p:"名", c:["金額・足した数","差・引いた数","割合・割った数","順位・並べた数"], a:"金額・足した数", x:"He paid a large sum of money for the car.", xj:"彼はその車に多額のお金を払った。", e:"a sum of money で「（ある）金額」。"},
+{u:"基礎 セット2", d:1, q:"quarter", p:"名", c:["4分の1・15分","2分の1・30分","3分の1・20分","10分の1・6分"], a:"4分の1・15分", x:"It is a quarter past three.", xj:"3時15分だ。", e:"a quarter of ～ で「～の4分の1」。"},
+{u:"基礎 セット2", d:1, q:"invention", p:"名", c:["発明品","発見物","模型","複製品"], a:"発明品", x:"The telephone was a great invention.", xj:"電話は偉大な発明品だった。", e:"invent（発明する）の名詞形。"},
+{u:"基礎 セット2", d:2, q:"innovation", p:"名", c:["技術革新","伝統文化","大量生産","自然保護"], a:"技術革新", x:"Innovation has changed the way we live.", xj:"技術革新は私たちの暮らし方を変えた。", e:"新しい考えや方法を取り入れること。"},
+{u:"基礎 セット2", d:1, q:"search", p:"名", c:["捜索・検索","整理・整頓","計算・測定","保存・記録"], a:"捜索・検索", x:"The search for the lost cat took three days.", xj:"迷子の猫の捜索は3日かかった。", e:"動詞で search for ～「～を探す」。"},
+{u:"基礎 セット2", d:2, q:"trial", p:"名", c:["試すこと・裁判","失敗すること・事故","隠すこと・秘密","終えること・卒業"], a:"試すこと・裁判", x:"You can use the app for a free trial period.", xj:"そのアプリは無料のお試し期間中に使える。", e:"trial and error で「試行錯誤」。"},
+{u:"基礎 セット2", d:2, q:"proof", p:"名", c:["証明","想像","誤解","予想"], a:"証明", x:"Do you have proof of your address?", xj:"住所を証明するものを持っていますか。", e:"動詞は prove（証明する）。"},
+{u:"基礎 セット2", d:1, q:"reality", p:"名", c:["現実","空想","将来","過去"], a:"現実", x:"His dream became a reality.", xj:"彼の夢は現実になった。", e:"real の名詞形。in reality で「実際には」。"},
+{u:"基礎 セット2", d:1, q:"truth", p:"名", c:["真実","作り話","言い訳","冗談"], a:"真実", x:"Please tell me the truth.", xj:"私に本当のことを言ってください。", e:"true の名詞形。"},
+{u:"基礎 セット2", d:1, q:"scientific", p:"形", c:["科学の","文学の","芸術の","宗教の"], a:"科学の", x:"There is no scientific evidence for the story.", xj:"その話に科学的な証拠はない。", e:"science の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"electronic", p:"形", c:["電子の","手作業の","紙の","木製の"], a:"電子の", x:"Turn off all electronic devices.", xj:"電子機器の電源をすべて切りなさい。", e:"電子回路を使うもの。electric（電気の）と区別する。"},
+{u:"基礎 セット2", d:1, q:"environmental", p:"形", c:["環境の","経済の","個人の","教育の"], a:"環境の", x:"We discussed environmental problems in class.", xj:"私たちは授業で環境問題について話し合った。", e:"environment（環境）の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"solar", p:"形", c:["太陽の","月の","風の","地面の"], a:"太陽の", x:"The house uses solar energy.", xj:"その家は太陽エネルギーを使っている。", e:"solar panel は「太陽光パネル」。"},
+{u:"基礎 セット2", d:1, q:"organization", p:"名", c:["組織・団体","個人・本人","建物・施設","規則・法律"], a:"組織・団体", x:"She works for an organization that helps animals.", xj:"彼女は動物を助ける団体で働いている。", e:"organize（組織する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"voter", p:"名", c:["投票者","立候補者","当選者","政治家"], a:"投票者", x:"Young voters are interested in this topic.", xj:"若い有権者はこの話題に関心がある。", e:"vote（投票する）＋-er。"},
+{u:"基礎 セット2", d:1, q:"official", p:"形", c:["公式の","個人どうしの","うわさによる","仮の"], a:"公式の", x:"English is an official language in many countries.", xj:"英語は多くの国で公用語である。", e:"名詞で「役人・当局者」。"},
+{u:"基礎 セット2", d:1, q:"social", p:"形", c:["社会の・人づきあいの","自然の・野生の","家庭の・家の中の","機械の・電気の"], a:"社会の・人づきあいの", x:"Social skills are important at work.", xj:"人づきあいの力は職場で大切だ。", e:"society の形容詞形。social media は「SNS」。"},
+{u:"基礎 セット2", d:1, q:"cultural", p:"形", c:["文化の","農業の","工業の","軍事の"], a:"文化の", x:"They respect cultural differences.", xj:"彼らは文化の違いを尊重している。", e:"culture の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"medical", p:"形", c:["医療の","法律の","金融の","建築の"], a:"医療の", x:"He needs medical care right away.", xj:"彼はすぐに医療を受ける必要がある。", e:"medicine（薬・医学）の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"personal", p:"形", c:["個人的な","集団的な","公共の","国際的な"], a:"個人的な", x:"May I ask you a personal question?", xj:"個人的な質問をしてもいいですか。", e:"person の形容詞形。personnel（職員）とは別の語。"},
+{u:"基礎 セット2", d:1, q:"crime", p:"名", c:["犯罪","事故","災害","戦争"], a:"犯罪", x:"The police are trying to reduce crime.", xj:"警察は犯罪を減らそうとしている。", e:"commit a crime で「罪を犯す」。"},
+{u:"基礎 セット2", d:1, q:"enemy", p:"名", c:["敵","味方","隣人","親友"], a:"敵", x:"The small fish hides from its enemies.", xj:"その小さな魚は敵から隠れる。", e:"複数形は enemies。"},
+{u:"基礎 セット2", d:1, q:"battle", p:"名", c:["戦い","和解","協力","休戦"], a:"戦い", x:"He won the battle against his illness.", xj:"彼は病気との戦いに勝った。", e:"病気や困難との「戦い」にも使う。"},
+{u:"基礎 セット2", d:1, q:"duty", p:"名", c:["義務・職務","権利・自由","報酬・賞金","余暇・休日"], a:"義務・職務", x:"It is our duty to keep the classroom clean.", xj:"教室をきれいに保つのは私たちの義務だ。", e:"on duty で「勤務中」。"},
+{u:"基礎 セット2", d:1, q:"aid", p:"名", c:["援助","妨害","批判","命令"], a:"援助", x:"The country sent aid after the earthquake.", xj:"その国は地震のあとに援助を送った。", e:"first aid は「応急手当」。"},
+{u:"基礎 セット2", d:1, q:"aim", p:"名", c:["狙い","きっかけ","手順","結末"], a:"狙い", x:"The aim of this project is to save energy.", xj:"この計画の狙いはエネルギーを節約することだ。", e:"動詞では aim to do / aim at ～「目指す」。"},
+{u:"基礎 セット2", d:1, q:"target", p:"名", c:["的・ねらう相手","道具・手段","理由・原因","順番・手順"], a:"的・ねらう相手", x:"The target of the ad is young people.", xj:"その広告の対象は若者だ。", e:"「達成したい目標」の意味でも使う。"},
+{u:"基礎 セット2", d:1, q:"response", p:"名", c:["返答","質問","命令","依頼"], a:"返答", x:"I got a quick response to my email.", xj:"メールにすぐ返事が来た。", e:"respond（反応する）の名詞形。in response to ～「～に応えて」。"},
+{u:"基礎 セット2", d:1, q:"description", p:"名", c:["記述・説明文","題名・見出し","質問・疑問文","感想・批評文"], a:"記述・説明文", x:"Read the description of the job carefully.", xj:"仕事の説明をよく読みなさい。", e:"describe（描写する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"suggestion", p:"名", c:["提案","禁止","拒否","命令"], a:"提案", x:"Do you have any suggestions for the party?", xj:"パーティーについて何か提案はありますか。", e:"suggest（提案する）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"recommendation", p:"名", c:["推薦・おすすめ","批判・悪い評判","注意・警告","比較・順位"], a:"推薦・おすすめ", x:"I chose the book on my teacher's recommendation.", xj:"私は先生の推薦でその本を選んだ。", e:"recommend（勧める）の名詞形。"},
+{u:"基礎 セット2", d:1, q:"case", p:"名", c:["場合・事例","規則・決まり","順序・手順","秘密・うわさ"], a:"場合・事例", x:"In this case, you should call the office.", xj:"この場合は事務所に電話するべきだ。", e:"in case of ～ は「～の場合には」。「箱・入れ物」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"state", p:"名", c:["（国の）州","（国の）首都","（国の）通貨","（国の）国境"], a:"（国の）州", x:"She was born in the state of Texas.", xj:"彼女はテキサス州で生まれた。", e:"動詞では「述べる」。設問で the author states ～ と出る。"},
+{u:"基礎 セット2", d:1, q:"form", p:"名", c:["形式・用紙","内容・意味","材料・部品","名前・題名"], a:"形式・用紙", x:"Fill out this form and give it to me.", xj:"この用紙に記入して私に渡してください。", e:"動詞で「形作る」。fill out a form は「用紙に記入する」。"},
+{u:"基礎 セット2", d:1, q:"style", p:"名", c:["様式","材料","値段","大きさ"], a:"様式", x:"I like the style of this building.", xj:"私はこの建物の様式が好きだ。", e:"「やり方・流儀」の意味もある（learning style）。"},
+{u:"基礎 セット2", d:1, q:"type", p:"名", c:["（分けたときの）種類","（並べたときの）順番","（数えたときの）合計","（比べたときの）差"], a:"（分けたときの）種類", x:"What type of music do you like?", xj:"どんな種類の音楽が好きですか。", e:"動詞で「（文字を）打つ」。"},
+{u:"基礎 セット2", d:2, q:"origin", p:"名", c:["起源","結末","発展","目的地"], a:"起源", x:"The origin of this word is not known.", xj:"この単語の起源は分かっていない。", e:"original（もとの）と同じ仲間。"},
+{u:"基礎 セット2", d:2, q:"access", p:"名", c:["利用・接近","禁止・制限","出口・退出","故障・停止"], a:"利用・接近", x:"All students have access to the computers.", xj:"生徒は全員コンピューターを利用できる。", e:"have access to ～ で「～を利用できる」。"},
+{u:"基礎 セット2", d:1, q:"action", p:"名", c:["実際の行動","頭の中の考え","口での約束","昔の記憶"], a:"実際の行動", x:"We must take action now.", xj:"私たちは今、行動を起こさなければならない。", e:"take action で「行動を起こす」。"},
+{u:"基礎 セット2", d:1, q:"media", p:"名", c:["報道機関・メディア","政府機関・役所","交通機関・鉄道","医療機関・病院"], a:"報道機関・メディア", x:"The media reported the news quickly.", xj:"報道機関はそのニュースをすばやく伝えた。", e:"もとは medium の複数形。"},
+{u:"基礎 セット2", d:1, q:"link", p:"名", c:["つながり・リンク","区別・ちがい","競争・争い","障害・じゃま"], a:"つながり・リンク", x:"There is a link between sleep and health.", xj:"睡眠と健康の間にはつながりがある。", e:"動詞で「結びつける」。"},
+{u:"基礎 セット2", d:1, q:"key", p:"形", c:["鍵となる","関係のない","古くさい","目立たない"], a:"鍵となる", x:"Listening is a key part of communication.", xj:"聞くことは意思の伝達の鍵となる部分だ。", e:"名詞では「鍵・手がかり」。"},
+{u:"基礎 セット2", d:1, q:"disadvantage", p:"名", c:["不利な点","意外な点","共通する点","便利な点"], a:"不利な点", x:"One disadvantage of the plan is its cost.", xj:"その計画の不利な点の1つは費用だ。", e:"advantage（有利な点）に dis- をつけた反意語。"},
+{u:"基礎 セット2", d:1, q:"childhood", p:"名", c:["子ども時代","学生時代","老後の生活","独身時代"], a:"子ども時代", x:"He spent his childhood on a farm.", xj:"彼は子ども時代を農場で過ごした。", e:"child＋-hood（時期・状態）。"},
+{u:"基礎 セット2", d:1, q:"adult", p:"名", c:["大人","幼児","孫","若者"], a:"大人", x:"Tickets are 1,000 yen for adults.", xj:"大人の入場券は1,000円だ。", e:"形容詞で「大人の」。"},
+{u:"基礎 セット2", d:1, q:"senior", p:"形", c:["年上の","同い年の","年下の","幼い"], a:"年上の", x:"The class is popular with senior citizens.", xj:"その教室はお年寄りに人気がある。", e:"senior citizen は「高齢者」。反対は junior。"},
+{u:"基礎 セット2", d:1, q:"female", p:"形", c:["女性の・雌の","年配の・高齢の","独身の・未婚の","子どもの・幼い"], a:"女性の・雌の", x:"The female bird sits on the eggs.", xj:"雌の鳥が卵を抱く。", e:"反対は male。人にも動物にも使う。"},
+{u:"基礎 セット2", d:1, q:"male", p:"形", c:["男性の・雄の","若い・年少の","既婚の・家族の","野生の・人になれない"], a:"男性の・雄の", x:"The male lion has long hair around its neck.", xj:"雄のライオンは首の周りに長い毛がある。", e:"反対は female。"},
+{u:"基礎 セット2", d:1, q:"couple", p:"名", c:["夫婦・2人組","親子・3人家族","他人・4人組","兄弟・5人組"], a:"夫婦・2人組", x:"A young couple moved in next door.", xj:"若い夫婦が隣に引っ越してきた。", e:"a couple of ～ は「2、3の～」。"},
+{u:"基礎 セット2", d:1, q:"partner", p:"名", c:["相手・仲間","敵・ライバル","先生・指導者","客・利用者"], a:"相手・仲間", x:"Practice the conversation with your partner.", xj:"相手と会話を練習しなさい。", e:"dance partner、business partner のようにも使う。"},
+{u:"基礎 セット2", d:1, q:"serve", p:"動", c:["（食事を）出す・仕える","（食事を）断る・残す","（食事を）待つ・頼む","（食事を）食べる・味わう"], a:"（食事を）出す・仕える", x:"They serve breakfast from seven.", xj:"そこでは7時から朝食を出している。", e:"名詞は service。serve as ～ は「～として役立つ」。"},
+{u:"基礎 セット2", d:1, q:"publish", p:"動", c:["出版する","翻訳する","図書館で借りる","書き写す"], a:"出版する", x:"Her first book was published in 2020.", xj:"彼女の最初の本は2020年に出版された。", e:"「公表する」の意味もある。"},
+{u:"基礎 セット2", d:1, q:"attach", p:"動", c:["取り付ける","切り離す","置き換える","包み込む"], a:"取り付ける", x:"Attach a photo to the form.", xj:"用紙に写真を貼り付けなさい。", e:"attach A to B。メールにファイルを「添付する」ときにも使う。"},
+{u:"基礎 セット2", d:1, q:"decorate", p:"動", c:["飾る","掃除する","片づける","取り壊す"], a:"飾る", x:"We decorated the room with flowers.", xj:"私たちは部屋を花で飾った。", e:"decorate A with B で「AをBで飾る」。"},
+{u:"基礎 セット2", d:2, q:"scatter", p:"動", c:["まき散らす","拾い集める","積み重ねる","きれいに並べる"], a:"まき散らす", x:"The wind scattered the papers.", xj:"風が書類をまき散らした。", e:"seeds（種）や toys（おもちゃ）などが目的語によく来る。"},
+{u:"基礎 セット2", d:1, q:"rush", p:"動", c:["急いで行く","ゆっくり歩く","立ち止まる","引き返す"], a:"急いで行く", x:"She rushed to the station.", xj:"彼女は駅へ急いだ。", e:"rush hour は「混雑する時間帯」。"},
+{u:"基礎 セット2", d:1, q:"burn", p:"動", c:["燃やす・燃える","冷やす・冷える","ぬらす・ぬれる","壊す・壊れる"], a:"燃やす・燃える", x:"Be careful not to burn the toast.", xj:"トーストを焦がさないように気をつけて。", e:"burn calories で「カロリーを消費する」。"},
+{u:"基礎 セット2", d:2, q:"boost", p:"動", c:["押し上げる","引き下げる","食い止める","そのまま保つ"], a:"押し上げる", x:"A short walk can boost your energy.", xj:"短い散歩は元気を高めてくれる。", e:"increase や improve に近い前向きな語。"},
+{u:"基礎 セット2", d:1, q:"compete", p:"動", c:["競争する","協力する","降参する","応援する"], a:"競争する", x:"Ten teams will compete for the prize.", xj:"10チームが賞をかけて競争する。", e:"compete with ～「～と競う」、compete for ～「～を求めて競う」。"},
+{u:"基礎 セット2", d:1, q:"exist", p:"動", c:["存在する","消滅する","発生する","増加する"], a:"存在する", x:"Many old customs still exist in this village.", xj:"この村には古い習慣が今も多く存在する。", e:"進行形にしない動詞。"},
+{u:"基礎 セット2", d:1, q:"upgrade", p:"動", c:["性能を上げる","電源を切る","分解して直す","安く売る"], a:"性能を上げる", x:"I want to upgrade my computer.", xj:"私はコンピューターの性能を上げたい。", e:"up（上へ）＋grade（等級）。"},
+{u:"基礎 セット2", d:1, q:"reuse", p:"動", c:["再利用する","すぐに捨てる","新しく買う","半分に減らす"], a:"再利用する", x:"We reuse glass bottles at home.", xj:"私たちは家でガラスびんを再利用している。", e:"re-（再び）＋use。recycle は作り直して使うこと。"},
+{u:"基礎 セット2", d:1, q:"fold", p:"動", c:["折りたたむ","広げる","丸める","切り分ける"], a:"折りたたむ", x:"Fold the paper in half.", xj:"紙を半分に折りなさい。", e:"fold one's arms は「腕を組む」。"},
+{u:"基礎 セット2", d:2, q:"claim", p:"動", c:["主張する","否定する","質問する","謝罪する"], a:"主張する", x:"The company claims that the drink is healthy.", xj:"その会社はその飲み物が健康によいと主張している。", e:"日本語の「クレーム（苦情）」の意味ではない。"},
+{u:"基礎 セット2", d:1, q:"inform", p:"動", c:["知らせる","だます","尋ねる","隠す"], a:"知らせる", x:"Please inform us of any changes.", xj:"変更があれば私たちに知らせてください。", e:"inform A of B で「AにBを知らせる」。"},
+{u:"基礎 セット2", d:1, q:"repair", p:"動", c:["修理する","設計する","壊す","組み立てる"], a:"修理する", x:"It took a week to repair the roof.", xj:"屋根を修理するのに1週間かかった。", e:"fix とほぼ同じ意味。"},
+{u:"基礎 セット2", d:1, q:"behave", p:"動", c:["ふるまう","考えこむ","我慢する","まねをする"], a:"ふるまう", x:"The children behaved well at the restaurant.", xj:"子どもたちはレストランで行儀よくふるまった。", e:"名詞は behavior（行動）。"},
+{u:"基礎 セット2", d:1, q:"disappear", p:"動", c:["姿を消す","姿を現す","姿を変える","姿を映す"], a:"姿を消す", x:"The rabbit disappeared into the bushes.", xj:"うさぎは茂みの中へ姿を消した。", e:"appear（現れる）に dis- をつけた反意語。"},
+{u:"基礎 セット2", d:1, q:"escape", p:"動", c:["逃げる","追いかける","立ち向かう","捕まえる"], a:"逃げる", x:"The bird escaped from its cage.", xj:"その鳥はかごから逃げた。", e:"escape from ～ で「～から逃げる」。"},
+{u:"基礎 セット2", d:1, q:"freeze", p:"動", c:["凍る","蒸発する","沸騰する","乾く"], a:"凍る", x:"The lake freezes in January.", xj:"その湖は1月に凍る。", e:"freeze - froze - frozen。"},
+{u:"基礎 セット2", d:1, q:"quit", p:"動", c:["やめる","始める","続ける","引き受ける"], a:"やめる", x:"He quit his job last month.", xj:"彼は先月仕事をやめた。", e:"過去形も quit。quit doing で「～するのをやめる」。"},
+{u:"基礎 セット2", d:1, q:"sort", p:"動", c:["分類する","混ぜ合わせる","数え直す","捨てる"], a:"分類する", x:"Sort the bottles by color.", xj:"びんを色で分類しなさい。", e:"名詞では「種類」。a sort of ～ は「一種の～」。"},
+{u:"基礎 セット2", d:1, q:"appeal", p:"動", c:["訴える・心に響く","無視する・聞き流す","命令する・従わせる","断る・はねつける"], a:"訴える・心に響く", x:"The design appeals to young people.", xj:"そのデザインは若者の心に響く。", e:"appeal to ～ の形で使う。"},
+{u:"基礎 セット2", d:1, q:"argue", p:"動", c:["言い争う・論じる","賛成する・ほめる","黙りこむ・聞き入る","謝る・仲直りする"], a:"言い争う・論じる", x:"The author argues that sleep is important.", xj:"筆者は睡眠が大切だと論じている。", e:"名詞は argument（議論）。argue with 人 は「人と言い争う」。"},
+{u:"基礎 セット2", d:1, q:"bury", p:"動", c:["埋める","掘り出す","水に浮かべる","積み上げる"], a:"埋める", x:"The dog buried a bone in the garden.", xj:"犬は庭に骨を埋めた。", e:"発音は「ベリ」（berry と同じ）。"},
+{u:"基礎 セット2", d:2, q:"discourage", p:"動", c:["やる気をそぐ","勇気づける","許可を与える","仕事を任せる"], a:"やる気をそぐ", x:"Do not let one mistake discourage you.", xj:"1つの失敗でやる気をなくしてはいけない。", e:"encourage（励ます）の反意語。"},
+{u:"基礎 セット2", d:1, q:"frighten", p:"動", c:["怖がらせる","笑わせる","安心させる","怒らせる"], a:"怖がらせる", x:"The loud noise frightened the baby.", xj:"大きな音が赤ん坊を怖がらせた。", e:"be frightened of ～ で「～を怖がる」。"},
+{u:"基礎 セット2", d:1, q:"melt", p:"動", c:["（熱で）溶ける","（寒さで）固まる","（強火で）焦げる","（水に）沈む"], a:"（熱で）溶ける", x:"The ice cream melted in the sun.", xj:"アイスクリームは日なたで溶けた。", e:"熱で溶けること。水などに溶けるのは dissolve。"},
+{u:"基礎 セット2", d:1, q:"pack", p:"動", c:["荷造りする","荷物をほどく","荷物を預ける","荷物を受け取る"], a:"荷造りする", x:"I packed my bag the night before the trip.", xj:"私は旅行の前の晩に荷造りをした。", e:"名詞では「1包み」。"},
+{u:"基礎 セット2", d:2, q:"renew", p:"動", c:["更新する","取り消す","書き写す","放置する"], a:"更新する", x:"You need to renew your library card every year.", xj:"図書館カードは毎年更新する必要がある。", e:"re-（再び）＋new（新しい）。"},
+{u:"基礎 セット2", d:2, q:"vary", p:"動", c:["さまざまだ","一定である","同時に起こる","徐々に消える"], a:"さまざまだ", x:"Prices vary from store to store.", xj:"値段は店によってさまざまだ。", e:"various（さまざまな）、variety（種類の豊富さ）と同じ仲間。"},
+{u:"基礎 セット2", d:2, q:"witness", p:"動", c:["目撃する","予告する","忘れる","解決する"], a:"目撃する", x:"Two people witnessed the accident.", xj:"2人がその事故を目撃した。", e:"名詞で「目撃者・証人」。"},
+{u:"基礎 セット2", d:1, q:"single", p:"形", c:["たった一つの","いくつもの","すべての","半分の"], a:"たった一つの", x:"There was not a single cloud in the sky.", xj:"空には雲1つなかった。", e:"not a single ～ で「1つの～もない」。"},
+{u:"基礎 セット2", d:1, q:"false", p:"形", c:["誤った・うその","正確な・本当の","明らかな・確かな","古い・昔の"], a:"誤った・うその", x:"Decide if each sentence is true or false.", xj:"それぞれの文が正しいか誤りかを決めなさい。", e:"true の反対。"},
+{u:"基礎 セット2", d:1, q:"successful", p:"形", c:["成功した","退屈な","未完成の","予想外の"], a:"成功した", x:"The event was very successful.", xj:"その催しは大成功だった。", e:"success（成功）＋-ful。"},
+{u:"基礎 セット2", d:1, q:"helpful", p:"形", c:["助けになる","迷惑な","不必要な","わかりにくい"], a:"助けになる", x:"Thank you for your helpful advice.", xj:"役に立つ助言をありがとう。", e:"help＋-ful。"},
+{u:"基礎 セット2", d:1, q:"smart", p:"形", c:["賢い","怠けた","頑固な","不器用な"], a:"賢い", x:"She is smart and learns quickly.", xj:"彼女は賢くて、覚えるのが早い。", e:"「やせた」という意味ではない。"},
+{u:"基礎 セット2", d:1, q:"fair", p:"形", c:["公平な","不正な","厳しい","身勝手な"], a:"公平な", x:"The rule is fair to everyone.", xj:"その規則はだれにとっても公平だ。", e:"名詞では「見本市」（a book fair）。"},
+{u:"基礎 セット2", d:1, q:"active", p:"形", c:["活動的な","静かな","内気な","慎重な"], a:"活動的な", x:"My grandmother is still active at 80.", xj:"祖母は80歳でも活動的だ。", e:"act（行動する）から。反対は inactive / passive。"},
+{u:"基礎 セット2", d:2, q:"virtual", p:"形", c:["仮想の","実物の","手書きの","歴史上の"], a:"仮想の", x:"We took a virtual tour of the museum.", xj:"私たちはその博物館の仮想ツアーに参加した。", e:"コンピューター上で本物のように見せるもの。"},
+{u:"基礎 セット2", d:1, q:"extra", p:"形", c:["余分の","不足した","正規の","無料の"], a:"余分の", x:"Bring an extra pair of socks.", xj:"靴下を1足余分に持ってきなさい。", e:"「追加の」と考えると訳しやすい（extra charge「追加料金」）。"},
+{u:"基礎 セット2", d:1, q:"brief", p:"形", c:["短時間の・簡潔な","長時間の・くどい","複雑な・難解な","大声の・にぎやかな"], a:"短時間の・簡潔な", x:"He gave a brief explanation.", xj:"彼は簡潔な説明をした。", e:"short に近い改まった語。"},
+{u:"基礎 セット2", d:1, q:"everyday", p:"形", c:["毎日の・日常の","特別な・まれな","週末の・休日の","未来の・将来の"], a:"毎日の・日常の", x:"Smartphones are part of everyday life.", xj:"スマートフォンは日常生活の一部だ。", e:"1語なら形容詞。every day（2語）は副詞で「毎日」。"},
+{u:"基礎 セット2", d:1, q:"ideal", p:"形", c:["理想的な","最悪な","平凡な","不十分な"], a:"理想的な", x:"This park is ideal for a picnic.", xj:"この公園はピクニックに理想的だ。", e:"be ideal for ～ で「～に理想的だ」。"},
+{u:"基礎 セット2", d:1, q:"inner", p:"形", c:["内側の","外側の","上部の","周辺の"], a:"内側の", x:"The inner part of the fruit is sweet.", xj:"その果物の内側の部分は甘い。", e:"反対は outer（外側の）。"},
+{u:"基礎 セット2", d:1, q:"intelligent", p:"形", c:["知能の高い","体力のある","人気の高い","気の短い"], a:"知能の高い", x:"Dolphins are intelligent animals.", xj:"イルカは知能の高い動物だ。", e:"名詞は intelligence（知能）。"},
+{u:"基礎 セット2", d:1, q:"major", p:"形", c:["大きな・重大な","小さな・ささいな","秘密の・隠れた","一時的な・仮の"], a:"大きな・重大な", x:"Traffic is a major problem in this city.", xj:"この都市では交通が大きな問題だ。", e:"反対は minor。動詞では major in ～「～を専攻する」。"},
+{u:"基礎 セット2", d:1, q:"minor", p:"形", c:["ささいな・小さな","巨大な・目立つ","緊急の・急ぎの","最初の・もとの"], a:"ささいな・小さな", x:"We made some minor changes to the plan.", xj:"私たちは計画に小さな変更をいくつか加えた。", e:"major の反対。"},
+{u:"基礎 セット2", d:1, q:"mechanical", p:"形", c:["機械の","植物の","手作りの","精神の"], a:"機械の", x:"The train stopped because of a mechanical problem.", xj:"機械の不具合で列車が止まった。", e:"machine（機械）の仲間。"},
+{u:"基礎 セット2", d:1, q:"practical", p:"形", c:["実用的な","理論上の","美術的な","高価な"], a:"実用的な", x:"The book is full of practical advice.", xj:"その本は実用的な助言でいっぱいだ。", e:"practice（実践・練習）の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"careless", p:"形", c:["不注意な","几帳面な","勇敢な","親切な"], a:"不注意な", x:"It was a careless mistake.", xj:"それは不注意な間違いだった。", e:"care（注意）＋-less（～がない）。"},
+{u:"基礎 セット2", d:1, q:"raw", p:"形", c:["生の","焼いた","腐った","冷凍の"], a:"生の", x:"Some people do not eat raw fish.", xj:"生の魚を食べない人もいる。", e:"raw material は「原料」。"},
+{u:"基礎 セット2", d:1, q:"upcoming", p:"形", c:["もうすぐ行われる","すでに終わった","急に中止された","毎年行われる"], a:"もうすぐ行われる", x:"Let's talk about the upcoming school trip.", xj:"もうすぐ行われる修学旅行について話そう。", e:"名詞の前に置いて使う。"},
+{u:"基礎 セット2", d:1, q:"nearby", p:"形", c:["近くの","遠くの","海外の","有名な"], a:"近くの", x:"We had lunch at a nearby restaurant.", xj:"私たちは近くのレストランで昼食をとった。", e:"副詞で「近くに」（live nearby）の意味もある。"},
+{u:"基礎 セット2", d:1, q:"actual", p:"形", c:["実際の","想像上の","見かけの","予定の"], a:"実際の", x:"The actual cost was higher than we expected.", xj:"実際の費用は予想より高かった。", e:"副詞は actually（実は）。"},
+{u:"基礎 セット2", d:1, q:"northern", p:"形", c:["北の","東の","西の","中央の"], a:"北の", x:"It snows a lot in northern Japan.", xj:"北日本では雪がたくさん降る。", e:"north（北）の形容詞形。"},
+{u:"基礎 セット2", d:1, q:"southern", p:"形", c:["南の","東の","西の","中央の"], a:"南の", x:"They live in the southern part of the island.", xj:"彼らは島の南部に住んでいる。", e:"south（南）の形容詞形。発音は「サザン」。"},
+{u:"基礎 セット2", d:2, q:"optional", p:"形", c:["選択できる・任意の","必ず必要な・必修の","全員共通の・一律の","期限つきの・短期の"], a:"選択できる・任意の", x:"The dinner after the meeting is optional.", xj:"会議のあとの夕食は参加自由だ。", e:"option（選択肢）の形容詞形。反対は required（必須の）。"},
+{u:"基礎 セット2", d:1, q:"outdoor", p:"形", c:["屋外の","屋内の","水中の","地下の"], a:"屋外の", x:"Hiking is a popular outdoor activity.", xj:"ハイキングは人気のある屋外の活動だ。", e:"副詞は outdoors（屋外で）。"},
+{u:"基礎 セット2", d:1, q:"rude", p:"形", c:["失礼な","礼儀正しい","控えめな","陽気な"], a:"失礼な", x:"It is rude to talk with your mouth full.", xj:"口に物を入れて話すのは失礼だ。", e:"反対は polite（礼儀正しい）。"},
+{u:"基礎 セット2", d:1, q:"spicy", p:"形", c:["辛い・香辛料のきいた","脂っこい","塩気のない","甘くて冷たい"], a:"辛い・香辛料のきいた", x:"I cannot eat very spicy food.", xj:"私はとても辛い食べ物が食べられない。", e:"spice（香辛料）＋-y。"},
+{u:"基礎 セット2", d:1, q:"tasty", p:"形", c:["おいしい","まずい","硬い","冷たい"], a:"おいしい", x:"The soup was simple but tasty.", xj:"そのスープは簡単だがおいしかった。", e:"taste（味）＋-y。"},
+{u:"基礎 セット2", d:2, q:"alert", p:"形", c:["警戒している","油断している","居眠りしている","くつろいでいる"], a:"警戒している", x:"Drivers must stay alert at night.", xj:"運転する人は夜は気を抜いてはいけない。", e:"名詞・動詞で「警報（を出す）」。"},
+{u:"基礎 セット2", d:2, q:"extreme", p:"形", c:["極端な","平均的な","控えめな","適度な"], a:"極端な", x:"People cannot work in extreme heat.", xj:"人は極端な暑さの中では働けない。", e:"副詞は extremely（極度に）。"},
+{u:"基礎 セット2", d:1, q:"fake", p:"形", c:["にせの","本物の","古風な","高価な"], a:"にせの", x:"The painting turned out to be fake.", xj:"その絵はにせものだと分かった。", e:"fake news で「にせのニュース」。"},
+{u:"基礎 セット2", d:2, q:"portable", p:"形", c:["持ち運べる","固定された","組み立て式の","使い捨ての"], a:"持ち運べる", x:"I bought a portable speaker.", xj:"私は持ち運びできるスピーカーを買った。", e:"port（運ぶ）＋-able（できる）。"},
+{u:"基礎 セット2", d:2, q:"solid", p:"形", c:["固体の・しっかりした","液体の・流れやすい","気体の・目に見えない","空洞の・こわれやすい"], a:"固体の・しっかりした", x:"Ice is water in solid form.", xj:"氷は固体の状態の水だ。", e:"liquid（液体）、gas（気体）と合わせて覚える。"},
+{u:"基礎 セット2", d:1, q:"unable", p:"形", c:["できない","すぐにできる","しなくてよい","したがる"], a:"できない", x:"He was unable to attend the meeting.", xj:"彼は会議に出席できなかった。", e:"be unable to do で「～できない」。"},
+{u:"基礎 セット2", d:1, q:"crowded", p:"形", c:["混雑した","空いている","静かな","清潔な"], a:"混雑した", x:"The train was crowded this morning.", xj:"今朝の電車は混んでいた。", e:"crowd（群衆）から。be crowded with ～。"},
+{u:"基礎 セット2", d:2, q:"endangered", p:"形", c:["絶滅しそうな","数が増えている","人に飼われている","人に害を与える"], a:"絶滅しそうな", x:"We must protect endangered animals.", xj:"私たちは絶滅のおそれがある動物を守らなければならない。", e:"danger（危険）が入っている。endangered species は「絶滅危惧種」。"},
+{u:"基礎 セット2", d:2, q:"historic", p:"形", c:["歴史的に重要な","新しく建てられた","個人的に大切な","商業的に成功した"], a:"歴史的に重要な", x:"The town has many historic buildings.", xj:"その町には歴史的に重要な建物が多い。", e:"historical は「歴史に関する」。"},
+{u:"基礎 セット2", d:1, q:"noisy", p:"形", c:["騒がしい","薄暗い","きれいな","安全な"], a:"騒がしい", x:"The street is noisy at night.", xj:"その通りは夜は騒がしい。", e:"noise（騒音）＋-y。"},
+{u:"基礎 セット2", d:1, q:"pure", p:"形", c:["純粋な","混ざった","汚れた","人工の"], a:"純粋な", x:"The ring is made of pure gold.", xj:"その指輪は純金でできている。", e:"副詞は purely。"},
+{u:"基礎 セット2", d:2, q:"rural", p:"形", c:["農村の","都会の","海上の","工業の"], a:"農村の", x:"Few buses run in rural areas.", xj:"農村地域ではバスの本数が少ない。", e:"反対は urban（都市の）。"},
+{u:"基礎 セット2", d:1, q:"thick", p:"形", c:["厚い・濃い","細長い・軽い","薄い・透明な","短い・小さい"], a:"厚い・濃い", x:"She wore a thick coat.", xj:"彼女は厚いコートを着ていた。", e:"反対は thin（薄い）。"},
+{u:"基礎 セット2", d:1, q:"unwanted", p:"形", c:["不要な","とても人気の","買ったばかりの","大切な"], a:"不要な", x:"We collected unwanted clothes for the sale.", xj:"私たちはバザーのために不要な服を集めた。", e:"un-（～でない）＋wanted（求められる）。"},
+{u:"基礎 セット2", d:1, q:"wet", p:"形", c:["ぬれた","乾いた","温かい","硬い"], a:"ぬれた", x:"My shoes got wet in the rain.", xj:"雨で靴がぬれた。", e:"反対は dry。"},
+{u:"基礎 セット2", d:1, q:"least", p:"副", c:["最も少なく","最も早く","最も高く","最も多く"], a:"最も少なく", x:"This is the least expensive ticket.", xj:"これは最も安い切符だ。", e:"little の最上級。at least は「少なくとも」。"},
+{u:"基礎 セット2", d:1, q:"forward", p:"副", c:["前へ","後ろへ","横へ","下へ"], a:"前へ", x:"Please move forward.", xj:"前へ進んでください。", e:"look forward to ～ は「～を楽しみに待つ」。"},
+{u:"基礎 セット2", d:1, q:"further", p:"副", c:["もっと遠くに・一段と","すぐ近くに・手前に","反対側に・逆向きに","同じ所に・そのままに"], a:"もっと遠くに・一段と", x:"We walked further into the forest.", xj:"私たちはさらに森の奥へ歩いた。", e:"far の比較級。形容詞で「それ以上の」（further information）。"},
+{u:"基礎 セット2", d:2, q:"throughout", p:"前", c:["～の間ずっと","～の直前に","～の代わりに","～の近くで"], a:"～の間ずっと", x:"It rains throughout the year here.", xj:"ここでは一年中雨が降る。", e:"through を強めた語。時間にも場所にも使う。"},
+{u:"基礎 セット2", d:1, q:"apart", p:"副", c:["離れて","いっしょに","重なって","まっすぐに"], a:"離れて", x:"The two towns are ten kilometers apart.", xj:"その2つの町は10キロ離れている。", e:"apart from ～ は「～は別として」。"},
+{u:"基礎 セット2", d:1, q:"truly", p:"副", c:["心から・実に","おそらく・たぶん","めったに・ほとんど","わざと・こっそり"], a:"心から・実に", x:"I am truly sorry for my mistake.", xj:"私の間違いを心から申し訳なく思います。", e:"true の副詞形。e が取れるので注意。"},
+{u:"基礎 セット2", d:1, q:"simply", p:"副", c:["簡単に","複雑に・細かく","慎重に・丁寧に","無理に・強引に"], a:"簡単に", x:"He explained the rule simply.", xj:"彼はその規則を簡単に説明した。", e:"simple の副詞形。"},
+{u:"基礎 セット2", d:1, q:"pretty", p:"副", c:["けっこう","まったく","少しも","たまに"], a:"けっこう", x:"The test was pretty easy.", xj:"テストはけっこう簡単だった。", e:"形容詞では「かわいい」。形容詞の前に置くと「けっこう」。"},
+{u:"基礎 セット2", d:1, q:"indoors", p:"副", c:["屋内で","水中で","屋上で","山奥で"], a:"屋内で", x:"We stayed indoors because of the rain.", xj:"雨のため私たちは屋内にいた。", e:"形容詞は indoor。反対は outdoors。"},
+{u:"基礎 セット2", d:1, q:"beforehand", p:"副", c:["事前に","直後に","同時に","後日に"], a:"事前に", x:"Please read the document beforehand.", xj:"事前に書類を読んでおいてください。", e:"before から。in advance とほぼ同じ。"},
+{u:"基礎 セット2", d:1, q:"everywhere", p:"副", c:["どこでも","どこかで","別の場所で","ある所だけで"], a:"どこでも", x:"I looked everywhere for my key.", xj:"私は鍵をあらゆる所で探した。", e:"every＋where。"},
+{u:"基礎 セット2", d:1, q:"automatically", p:"副", c:["自動的に","手動で","意識して","不規則に"], a:"自動的に", x:"The door closes automatically.", xj:"そのドアは自動的に閉まる。", e:"automatic（自動の）の副詞形。"},
+{u:"基礎 セット2", d:1, q:"smoothly", p:"副", c:["なめらかに・順調に","乱暴に・急激に","不規則に・ばらばらに","遅れて・途中で"], a:"なめらかに・順調に", x:"The meeting went smoothly.", xj:"会議は順調に進んだ。", e:"smooth（なめらかな）の副詞形。"},
+{u:"基礎 セット2", d:1, q:"perhaps", p:"副", c:["もしかすると","まちがいなく","当然のように","残念なことに"], a:"もしかすると", x:"Perhaps he forgot the time.", xj:"ひょっとすると彼は時間を忘れたのかもしれない。", e:"maybe より少し改まった語。"},
+{u:"基礎 セット2", d:2, q:"via", p:"前", c:["～を経由して","～を除いて","～を求めて","～に反対して"], a:"～を経由して", x:"We flew to London via Dubai.", xj:"私たちはドバイ経由でロンドンへ飛んだ。", e:"「～を使って」の意味もある（via email）。"},
 ];
 
 <\/script>
@@ -14899,7 +15245,7 @@ var IIKAE = (function () {
               '</div>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (split) {
@@ -15243,7 +15589,7 @@ var IIKAE = (function () {
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (o.quickPos) {
@@ -15575,8 +15921,30 @@ var IIKAE = (function () {
     TEST_LEVELS.push({ name: IIKAE_UNIT, units: [IIKAE_UNIT], per: PER_LEVEL,
       sub: '同じ意味の語句を選ぶ（共通テストの言い換え）　（全50問・45問で合格）', short: IIKAE_UNIT });
   }
+  /* 基礎のセット2（2026-12-25 先生の依頼：300語で1セット）。過去の記録は番号（levelIdx）で残っているので、
+     テストは必ず最後に足し、見せる順だけ SHOW_UNITS / showLevels() で「基礎」の次にする。
+     セット1の区分名は、これまでの記録がつながるように「基礎」のまま（画面では「基礎 セット1」と出す） */
+  var SET2 = '基礎 セット2';
+  TEST_LEVELS.push({ name: SET2, units: [SET2], per: PER_LEVEL,
+    sub: '過去問に3回以上出ている300語　（全50問・45問で合格）', short: SET2 });
+  var SHOW_UNITS = ['基礎', SET2].concat(UNIT_ORDER.filter(function (u) { return u !== '基礎' && u !== SET2; }));
+  function unitLabel(u) { return u === '基礎' ? '基礎 セット1' : u; }
+  /** 見せる順に cb(テスト, 番号) */
+  function showLevels(cb) {
+    SHOW_UNITS.forEach(function (u) {
+      TEST_LEVELS.forEach(function (lv, li) { if (lv.units[0] === u) cb(lv, li); });
+    });
+  }
+  /** 自動で足す誤答から、意味の近い語（words.js の NEAR_WORDS）を除く */
+  var NEAR = {};
+  NEAR_WORDS.forEach(function (g) {
+    var ws = g.split(' ').map(function (s) { return s.replace(/_/g, ' '); });
+    ws.forEach(function (a) { ws.forEach(function (b) { if (a !== b) NEAR[a + '/' + b] = 1; }); });
+  });
   function isIikae(q) { return HAS_IIKAE && q && q.u === IIKAE_UNIT; }
   function withIikae(list) {
+    /* 前に取ったシートの単語データにはセット2が無い。そのときはこのファイルの分を足す */
+    if (!list.some(function (w) { return w && w.u === SET2; })) list = list.concat(WORDS.filter(function (w) { return w.u === SET2; }));
     if (!HAS_IIKAE) return list;
     return list.filter(function (w) { return !w || w.u !== IIKAE_UNIT; }).concat(IIKAE);
   }
@@ -15645,6 +16013,7 @@ var IIKAE = (function () {
     }
     for (var j = 0; j < UNIT_ORDER.length; j++) {
       if (HAS_IIKAE && UNIT_ORDER[j] === IIKAE_UNIT) continue;   /* 言い換えはシートに無い（iikae.js から足す） */
+      if (UNIT_ORDER[j] === SET2 && !perUnit[SET2]) continue;                /* 前の形のシート（words.js から足す） */
       if ((perUnit[UNIT_ORDER[j]] || 0) < 10) {
         return UNIT_ORDER[j] + 'の単語が10語未満です（貼り付け漏れかもしれません）';
       }
@@ -15978,7 +16347,7 @@ var IIKAE = (function () {
    */
   function englishChoices(q) {
     var pool = (BANK[q.u] || []).filter(function (w) {
-      return w.q !== q.q && !meaningClash(w.a, q.a);
+      return w.q !== q.q && !NEAR[w.q + '/' + q.q] && !meaningClash(w.a, q.a);
     });
     var same = pool.filter(function (w) { return w.p && q.p && w.p === q.p; });
     var picked = shuffle(same.slice()).slice(0, 3);
@@ -16154,6 +16523,19 @@ var IIKAE = (function () {
   /* ---------------------------------------------------------
      出題データの組み立て
      --------------------------------------------------------- */
+  /** 「問題・発行する」のように意味が2つある語を、意味ごとに比べる（自動で足す誤答を選ぶとき用） */
+  function partsJa(s) {
+    return String(s).split('・').map(function (x) {
+      return x.replace(/（[^）]*）/g, '').replace(/～/g, '').replace(/(する|な|の|に|を|と|が)$/, '');
+    }).filter(function (x) { return x.length >= 2; });
+  }
+  function partClash(a, b) {
+    var y = partsJa(b);
+    return partsJa(a).some(function (p) {
+      return y.some(function (r) { return p.indexOf(r) >= 0 || r.indexOf(p) >= 0; });
+    });
+  }
+
   /**
    * 英→日の4択を組み立てます。
    * **手で書いた誤答から2つ ＋ 同じレベルの他の語から自動で1つ**（半々）。
@@ -16161,6 +16543,10 @@ var IIKAE = (function () {
    *   ・狙って置いた誤答（effect と effort など）の質も半分は残る
    * 自動の1つは、意味が正解と近い語を除いてから選びます。
    * 除かないと正解が2つある問題ができてしまうためで、ここは緩めないこと。
+   *
+   * 正解が手書きの誤答より長いときは、手書き1つ＋**正解と同じくらいの長さの語**2つにします（2026-12-25）。
+   * 「いちばん長いものを選ぶ」だけで当たるのを防ぐため。逆に「長いものは必ず外れ」にもならないよう、
+   * 正解以上の長さの語を入れるのは半分だけ。残りの半分は正解が少しだけ長いままにします（全体で4回に1回くらい最長）。
    */
   function japaneseChoices(q) {
     /* 言い換えは手書きの4つだけ（ほかの項目の答えは同じ意味になりうるので混ぜない） */
@@ -16170,15 +16556,32 @@ var IIKAE = (function () {
 
     var pool = (BANK[q.u] || []).filter(function (w) {
       if (w.q === q.q) return false;
-      if (w.a === q.a) return false;
+      if (w.a === q.a || NEAR[w.q + '/' + q.q]) return false;
       if (picked.indexOf(w.a) >= 0) return false;
       if (q.c.indexOf(w.a) >= 0) return false;      /* 手書きの誤答と重複させない */
-      return !meaningClash(w.a, q.a);
+      return !meaningClash(w.a, q.a) && !partClash(w.a, q.a);
     });
     var same = pool.filter(function (w) { return w.p && q.p && w.p === q.p; });
     var src  = same.length ? same : pool;
 
-    var out = [q.a].concat(picked);
+    var L = q.a.length, out = [q.a].concat(picked);
+    if (picked.every(function (s) { return s.length < L; })) {
+      /* 同じ品詞が少ないときは、最初の品詞が同じ語（名・形 と 名 など）まで広げる */
+      var kin = src.length >= 12 ? src : pool.filter(function (w) {
+        return w.p && q.p && w.p.split('・')[0] === q.p.split('・')[0];
+      });
+      var near = function (list, n) {      /* 長さの近い順に n 語取り、その中から1つ */
+        var top = shuffle(list.filter(function (w) { return out.indexOf(w.a) < 0; })).sort(function (a, b) {
+          return Math.abs(a.a.length - L) - Math.abs(b.a.length - L);
+        }).slice(0, n);
+        if (top.length) out.push(top[Math.floor(Math.random() * top.length)].a);
+      };
+      out.pop();
+      var over = Math.random() < 0.5;
+      near(over ? kin : kin.filter(function (w) { return w.a.length < L; }), 10);
+      near(kin.filter(function (w) { return over ? w.a.length >= L : w.a.length < L; }), 10);
+      src = out.length < 4 ? src.filter(function (w) { return out.indexOf(w.a) < 0; }) : [];
+    }
     if (src.length) out.push(src[Math.floor(Math.random() * src.length)].a);
 
     /* 自動の1つが取れなかったときは、手書きの残りで4つに埋めます */
@@ -16289,7 +16692,7 @@ var IIKAE = (function () {
     host.innerHTML = '';
     host.className = 'menu-list' + (mode === 'pretest' ? ' pre' : '');
 
-    TEST_LEVELS.forEach(function (level, li) {
+    showLevels(function (level, li) {
       var pool = 0;
       level.units.forEach(function (u) { pool += (BANK[u] || []).length; });
 
@@ -16297,7 +16700,7 @@ var IIKAE = (function () {
       item.className = 'menu-item';
       item.innerHTML =
         '<div class="menu-head">' +
-          '<span class="menu-name">' + esc(level.name) + '</span>' +
+          '<span class="menu-name">' + esc(unitLabel(level.name)) + '</span>' +
           '<span class="menu-sub">' + esc(level.sub || '') + '</span>' +
         '</div>' +
         '<div class="menu-note">' + pool + '語の中から毎回ランダムに出題されます</div>' +
@@ -16346,13 +16749,13 @@ var IIKAE = (function () {
 
     $('style-note').textContent = STYLE_NOTE[practiceDir][practiceStyle];
 
-    UNIT_ORDER.forEach(function (unit) {
+    SHOW_UNITS.forEach(function (unit) {
       var total = (BANK[unit] || []).length;
       var item = document.createElement('div');
       item.className = 'menu-item';
       item.innerHTML =
         '<div class="menu-head">' +
-          '<span class="menu-name">' + esc(unit) + '</span>' +
+          '<span class="menu-name">' + esc(unitLabel(unit)) + '</span>' +
           '<span class="menu-sub">収録 ' + total + '語</span>' +
         '</div>' +
         '<div class="menu-note">選んだ問題数だけランダムに出題されます</div>' +
@@ -16435,9 +16838,9 @@ var IIKAE = (function () {
     h.push('<p class="hint" style="margin-top:-6px">1回でも合格すれば「合格」と表示されます。</p>');
     h.push('<div class="rec-table"><table><thead><tr>' +
            '<th>レベル</th><th>プレテスト</th><th>テスト</th></tr></thead><tbody>');
-    TEST_LEVELS.forEach(function (level, li) {
-      h.push('<tr><td class="lv">' + esc(level.name) + '<small>' +
-             esc(level.short || level.units.join('・')) + '</small></td>' +
+    showLevels(function (level, li) {
+      h.push('<tr><td class="lv">' + esc(unitLabel(level.name)) + '<small>' +
+             esc(unitLabel(level.short || level.units.join('・'))) + '</small></td>' +
              judgeCell(hist, 'pretest', li) + judgeCell(hist, 'test', li) + '</tr>');
     });
     h.push('</tbody></table></div>');
@@ -16447,16 +16850,16 @@ var IIKAE = (function () {
     h.push('<p class="hint" style="margin-top:-6px">これまでに解いた全問題の通算です。' +
            '色は4択の合格ライン（' + PASS_RATE_CHOICE + '%）で分けています。</p>');
     h.push('<div class="unit-stats">');
-    UNIT_ORDER.forEach(function (u) {
+    SHOW_UNITS.forEach(function (u) {
       var s = record.units[u];
       if (!s || !s.total) {
-        h.push('<div class="ustat none"><span class="un">' + esc(u) + '</span>' +
+        h.push('<div class="ustat none"><span class="un">' + esc(unitLabel(u)) + '</span>' +
                '<span class="uv">未挑戦</span></div>');
         return;
       }
       var rate = Math.round(s.correct / s.total * 100);
       h.push('<div class="ustat ' + (rate >= PASS_RATE_CHOICE ? 'ok' : 'ng') + '">' +
-               '<span class="un">' + esc(u) + '</span>' +
+               '<span class="un">' + esc(unitLabel(u)) + '</span>' +
                '<span class="uv">' + s.correct + '/' + s.total + '問　' + rate + '%</span>' +
                '<div class="ubar"><div class="ubar-fill" style="width:' + rate + '%"></div></div>' +
              '</div>');
@@ -16605,7 +17008,7 @@ var IIKAE = (function () {
     if (spec.kind === 'weak') {
       var seen = [];
       questions.forEach(function (q) { if (seen.indexOf(q.u) < 0) seen.push(q.u); });
-      seen.sort(function (a, b) { return UNIT_ORDER.indexOf(a) - UNIT_ORDER.indexOf(b); });
+      seen.sort(function (a, b) { return SHOW_UNITS.indexOf(a) - SHOW_UNITS.indexOf(b); });
       spec.units = seen;
       spec.label = '苦手単語　' + questions.length + '問（' +
                    (spec.dir === 'j2e' ? '意味→英語' : '英語→意味') +
@@ -17405,7 +17808,7 @@ var IIKAE = (function () {
      ・順位は親（英検アプリ）の window.emRating.rank('v4q') に聞く。
      --------------------------------------------------------- */
   var RT_CATS = ['全体', '基礎', '標準', 'ハイレベル'];
-  var RT_VALUE = { '基礎': [850, 950], '標準': [1000, 1100], 'ハイレベル': [1150, 1250] };
+  var RT_VALUE = { '基礎': [850, 950], '基礎 セット2': [850, 950], '標準': [1000, 1100], 'ハイレベル': [1150, 1250] };
   var rtSel = '全体';
   var rtTimer = null;
   var rtRanker = null;
@@ -17418,6 +17821,7 @@ var IIKAE = (function () {
   }
   function rtValue(q) { var v = RT_VALUE[q.u] || [1000, 1100]; return q.d === 2 ? v[1] : v[0]; }
   function rtPool(cat) {
+    if (cat === '基礎') return (BANK[cat] || []).concat(BANK[SET2] || []);   // 基礎のレート戦は1つのまま、2セットの600語から出す
     if (cat !== '全体') return (BANK[cat] || []).slice();
     var out = [];
     UNIT_ORDER.forEach(function (u) { if (!(HAS_IIKAE && u === IIKAE_UNIT)) out = out.concat(BANK[u] || []); });
@@ -17448,7 +17852,7 @@ var IIKAE = (function () {
     var R = EMRating, c = R.get(record, rtSel), label = '共通テスト単語・' + rtSel;
     var html = R.cardHtml(label, c, 'rt-rank', R.left(record, rtSel)) + '<div class="menu-list">';
     RT_CATS.forEach(function (cat) {
-      html += R.rowHtml(record, cat, cat, cat === '全体' ? '3レベルすべて' : '', cat === rtSel);
+      html += R.rowHtml(record, cat, cat, cat === '全体' ? '3レベルすべて' : cat === '基礎' ? 'セット1・2' : '', cat === rtSel);
     });
     host.innerHTML = html + '</div>' + R.ladderHtml(c) + R.rulesHtml();   // 挑戦するボタンを先に（2026-12-24）
     R.bindSee(host, c, label);
@@ -17556,13 +17960,13 @@ var IIKAE = (function () {
     if (tangoUi) { tangoUi.refresh(); return; }
     tangoUi = EMTango.mount(host, {
       groups: function () {
-        var names = [], by = {};
+        var by = {};
         wordList.forEach(function (w) {
           if (!w || !w.q || !w.a) return;
-          if (!by[w.u]) { by[w.u] = []; names.push(w.u); }
+          if (!by[w.u]) by[w.u] = [];
           by[w.u].push({ k: w.q, en: w.q, ja: w.a, pos: w.p || '', ex: w.x || '', exj: w.xj || '', note: w.e || '' });
         });
-        return names.map(function (n) { return { name: n, words: by[n] }; });
+        return SHOW_UNITS.filter(function (n) { return by[n]; }).map(function (n) { return { name: n, label: unitLabel(n), words: by[n] }; });
       },
       marks: function () {
         if (!record.tango || typeof record.tango !== 'object') record.tango = {};
@@ -20334,7 +20738,7 @@ var WORDS = [
               '</div>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (split) {
@@ -20678,7 +21082,7 @@ var WORDS = [
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (o.quickPos) {
@@ -29813,7 +30217,7 @@ var MENSETSU = {
               '</div>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn" data-g="' + esc(x.name) + '"' + (x.name === g.name ? ' data-on="1"' : '') + '>' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (split) {
@@ -30157,7 +30561,7 @@ var MENSETSU = {
               '②<b>分からなかった語だけ</b>を、下の単語帳（Anki 形式）で覚えます。じっくり単語帳とは記録が別です。</p>';
       if (c.list.length > 1) {
         h += '<div class="tg-groups">' + c.list.map(function (x) {
-          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.name) + '</button>';
+          return '<button class="tg-gbtn' + (x.name === g.name ? ' is-on' : '') + '" data-g="' + esc(x.name) + '">' + esc(x.label || x.name) + '</button>';
         }).join('') + '</div>';
       }
       if (o.quickPos) {
@@ -30838,7 +31242,7 @@ var MENSETSU = {
   function wmOf(p) { return WM[p.wm] ? p.wm : 'quiz'; }
   function isEk(p) { return p.focus === 'ek'; }
   function kName(p) { return isEk(p) ? '🎯 英検 ' + p.grade + ' 計画' : '🌱 基礎力アップ計画'; }
-  var WL = ['中学必修', '基礎', '標準', 'ハイレベル'], MINS = [10, 15, 20, 30, 45, 60];
+  var WL = ['中学必修', '基礎', '基礎 セット2', '標準', 'ハイレベル'], MINS = [10, 15, 20, 30, 45, 60];
   function wItem(p) { return isEk(p) ? 'word' : p.wl === '中学必修' ? 'chu' : 'tango'; }
   function gItem(p) { return p.units && p.units.length ? 'kbun' : 'bunpo'; }
   function r5(x) { return Math.max(5, Math.round(x / 5) * 5); }
@@ -30884,7 +31288,7 @@ var MENSETSU = {
     return us.slice(0, 3).map(function (id) { var u = all.filter(function (x) { return x.id === id; })[0]; return u ? '第' + u.no + '回 ' + u.title : ''; })
       .filter(Boolean).join('、') + (us.length > 3 ? ' など' + us.length + '回分' : '');
   }
-  function wlName(wl) { return wl === '中学必修' ? '中学必修単語' : '共通テスト単語・' + wl; }
+  function wlName(wl) { return wl === '中学必修' ? '中学必修単語' : '共通テスト単語・' + (wl === '基礎' ? '基礎 セット1' : wl); }
   /** 1日の分数を、単語・第1問・文法の問題数にする。c＝{ focus, wm }、a＝advice */
   function perDay(mins, c, a) {
     var s = c.focus === 'ek' ? (a.miss ? [0.5, 0.3, 0.2] : [0.5, 0.5, 0]) : [1 - a.share, 0, a.share];
@@ -34767,7 +35171,7 @@ var KISO_KDIAG = [
      EM_BUILD は「1ファイル版を作成.ps1」が作った日時に差し替える（4ファイルのまま開くと「開発版」と出る）。
      SCHEMA_VERSION は送るデータの形の版（GASコード.gs の SCHEMA_MAX_ とそろえる） */
   var EM_VERSION = '2.1';
-  var EM_BUILD = '2026-12-25 08:25';
+  var EM_BUILD = '2026-12-25 10:00';
   var SCHEMA_VERSION = 2;
 
   /* 結果の送信先（スプレッドシート「英検第１問対策」／2026-09-01 設定）。
@@ -38699,12 +39103,12 @@ var KISO_KDIAG = [
   }
 
   /* ---- 試験までの計画（2026-12-23。画面と計算は keikaku.js、記録は record.gp）：ここは各アプリの記録を渡すだけ ---- */
-  var PLAN_RANGE = { '基礎': 297, '基礎＋標準': 648, '基礎〜ハイレベル': 815 };   // 共通テスト単語の範囲と収録語数（単語データは iframe の中にだけあるので数で持つ。語を足したらここも直す）
+  var PLAN_RANGE = { '基礎': 600, '基礎＋標準': 951, '基礎〜ハイレベル': 1118 };   // 共通テスト単語の範囲と収録語数（単語データは iframe の中にだけあるので数で持つ。語を足したらここも直す）
   var PLAN_BUNPO = 480;                                                   // 英文法の1周の目安（16項目×30問）
-  var CHU_POS = ['動詞', '名詞', '形容詞', '副詞', 'その他'], PLAN_CHU = 664, PLAN_RANGE_ALL = 815, PLAN_KEYS = 'em_kyotsu_keys_v1';   // 中学必修単語の収録語数／共通テスト単語のレベルごとの語の一覧（あちらのアプリが書く）
+  var CHU_POS = ['動詞', '名詞', '形容詞', '副詞', 'その他'], PLAN_CHU = 664, PLAN_RANGE_ALL = 1118, PLAN_KEYS = 'em_kyotsu_keys_v1';   // 中学必修単語の収録語数／共通テスト単語のレベルごとの語の一覧（あちらのアプリが書く）
   function planPool(kind, goal) {
     if (kind === 'eiken') return { q1: BANK[goal].all.length, word: (WBANK[goal] || []).length + (PBANK[goal] || []).length };
-    return { tango: PLAN_RANGE[goal] || 815, bunpo: PLAN_BUNPO };
+    return { tango: PLAN_RANGE[goal] || PLAN_RANGE_ALL, bunpo: PLAN_BUNPO };
   }
   /** 日ごとにやった数 { 日付: { 項目: 数 } }。英検は受ける級の分だけ（苦手・単語帳は級を分けて記録していないので全部） */
   function planDone(kind, goal, p) {
